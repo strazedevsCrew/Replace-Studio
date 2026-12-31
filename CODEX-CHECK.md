@@ -1,3 +1,9 @@
+## 2026-12-31 / 2.0.671
+
+- Installierte npm-CLI und npm latest jeweils 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modelle](https://learn.chatgpt.com/docs/models) geprüft. Alle sieben Modelle sind laut check-model-freshness.cjs im Renderer vorhanden.
+- main.js, preload.js, renderer.js sowie exec- und app-server-Hilfe geprüft. JSONL, Sandbox und stdio bleiben kompatibel. Das optionale --effort erfordert keinen Wechsel von model_reasoning_effort. Die Mikrofonänderung benötigt keine neuen MCP-Fortschrittsereignisse oder geänderten Berechtigungen.
+- Syntaxprüfung, Electron-Test check-voice-667.cjs und Offline-Erkennung einer deutschen WAV-Testdatei bestanden. Kein Live-Mikrofontest.
+
 ## 2026-12-31 / 2.0.670
 
 - Codex CLI aus dem npm-Pfad und npm latest jeweils 0.180.0. [Changelog](https://learn.chatgpt.com/docs/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. check-model-freshness.cjs bestätigt alle sieben Modelle im Renderer.

@@ -3965,12 +3965,30 @@ promptInput.addEventListener('blur', hideMentions);
 /* ---------- Persönliche Prompt-Bibliothek und Sprache ---------- */
 let dictation = null;
 const voiceButton = $('#voice-input');
+const voicePause = $('#voice-pause');
+voicePause.onclick = () => stopVoice();
 const voiceWave = voiceButton.querySelector('.voice-wave');
 const voiceLine = voiceWave.querySelector('path');
 const levels = Array(81).fill(0);
-function drawVoiceLine() {
+function drawVoiceLine(progress = 0) {
   voiceLine.setAttribute('d', 'M' + levels.map((level, i) =>
-    (4 * i) + ' ' + (12 + (i % 2 ? level : -level))).join(' L'));
+    (4 * i) + ' ' + (12 + (i % 2 ? 1 : -1) *
+      (level + ((levels[i + 1] ?? level) - level) * progress)).toFixed(2)).join(' L'));
+}
+function animateVoice(now) {
+  const session = dictation;
+  if (!session || session.stopping) return;
+  const step = 40;
+  session.tick ??= now;
+  session.tick = Math.max(session.tick, now - step * levels.length);
+  while (now - session.tick >= step) {
+    levels.shift();
+    levels.push(10 * Math.sqrt(Math.min(100, session.peak) / 100));
+    session.peak *= .6;
+    session.tick += step;
+  }
+  drawVoiceLine((now - session.tick) / step);
+  session.frame = requestAnimationFrame(animateVoice);
 }
 function updateVoiceTitle() {
   voiceButton.title = (localStorage.voiceMode === 'windows' ? 'Windows-Spracheingabe (Win + H)' : 'Spracheingabe') + ' · Rechtsklick zum Wechseln';
@@ -3985,7 +4003,9 @@ voiceButton.oncontextmenu = async event => {
 };
 function resetVoice() {
   updateVoiceTitle();
-  clearInterval(dictation?.timer);
+  cancelAnimationFrame(dictation?.frame);
+  clearTimeout(dictation?.preview);
+  voicePause.hidden = true;
   dictation?.resolve();
   dictation = null;
   voiceButton.classList.remove('listening');
@@ -3999,17 +4019,40 @@ function stopVoice(discard = false) {
     dictation.discard = true;
     dictation.segment = null;
   }
+  if (dictation.stopping) return;
+  dictation.stopping = true;
+  cancelAnimationFrame(dictation.frame);
+  voicePause.disabled = true;
   voiceButton.disabled = true;
-  api.voiceStop().catch(resetVoice);
+  api.voiceStop().catch(error => {
+    if (dictation) dictation.review = true;
+    resetVoice();
+    say(errMsg(error));
+  });
 }
-api.onVoice(({ type, value }) => {
+api.onVoice(function handleVoice({ type, value }) {
   if (!dictation) return;
+  // Coalesce unstable hypotheses. A final result always wins immediately.
+  if (!dictation.discard && type === 'partial') {
+    dictation.pending = value;
+    dictation.preview ??= setTimeout(() => {
+      dictation.preview = null;
+      handleVoice({ type: 'preview', value: dictation.pending });
+    }, 250);
+    return;
+  }
+  if (['text', 'retry', 'end'].includes(type)) {
+    clearTimeout(dictation.preview);
+    dictation.preview = null;
+    if (!value?.trim() && dictation.pending) handleVoice({ type: 'preview', value: dictation.pending });
+    dictation.pending = null;
+  }
   if (type === 'end') {
     if (dictation.segment) dictation.review = true;
     return resetVoice();
   }
   if (dictation.discard) return;
-  if (['partial', 'text', 'retry'].includes(type)) {
+  if (['preview', 'text', 'retry'].includes(type)) {
     // Only revise our own untouched phrase. Keep edits and rejected hypotheses.
     if (value?.trim()) {
       if (!dictation.segment) {
@@ -4019,25 +4062,21 @@ api.onVoice(({ type, value }) => {
         dictation.segment = { node, prefix, last: '' };
       }
       const segment = dictation.segment;
-      if (segment.node.parentNode === promptInput && segment.node.data === segment.last) {
+      if (segment.node.parentNode === promptInput && segment.node.data === segment.last &&
+          segment.last !== segment.prefix + value.trim()) {
         segment.node.data = segment.last = segment.prefix + value.trim();
         if (document.activeElement === promptInput) getSelection().collapse(segment.node, segment.last.length);
         promptInput.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: value }));
         promptInput.scrollTop = promptInput.scrollHeight;
       }
     }
-    if (type !== 'partial') dictation.segment = null;
+    if (type !== 'preview') dictation.segment = null;
   }
   if (type === 'error' || type === 'retry') dictation.review = true;
   if (type === 'error') return say('Spracheingabe – prüfe Mikrofon und Windows-Sprachpaket. ' + value);
-  if (type === 'ready') {
+  if (type === 'ready' && !dictation.stopping) {
     voiceButton.setAttribute('aria-label', 'Spracheingabe beenden');
-    dictation.timer = setInterval(() => {
-      levels.shift();
-      levels.push(10 * Math.sqrt(Math.min(100, dictation.peak) / 100));
-      drawVoiceLine();
-      dictation.peak *= .48;
-    }, 65);
+    dictation.frame = requestAnimationFrame(animateVoice);
   }
   if (type === 'level') dictation.peak = Math.max(dictation.peak, Number(value) || 0);
   if (type === 'retry') say('Unsicher erkannt. Bitte prüfe den Text.');
@@ -4062,6 +4101,8 @@ voiceButton.onclick = async () => {
   } catch (error) { say(errMsg(error)); return; }
   finally { voiceButton.disabled = false; }
   dictation = { peak: 0 };
+  voicePause.hidden = false;
+  voicePause.disabled = false;
   dictation.done = new Promise(resolve => { dictation.resolve = resolve; });
   levels.fill(0);
   drawVoiceLine();

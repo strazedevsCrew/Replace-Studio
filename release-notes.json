@@ -1,16 +1,16 @@
 {
-  "version": "2.0.670",
+  "version": "2.0.671",
   "date": "2026-12-31",
-  "title": "Neue Icons im Chat",
-  "intro": "Im Chat und Mini-Chat erkennst du GitHub-Links und erfolgreiche Prüfungen an eigenen Symbolen.",
+  "title": "Lokales Diktat pausieren",
+  "intro": "Mit der Pause-Taste links neben Senden stoppst du die Aufnahme. Dein Text bleibt im Eingabefeld.",
   "sections": [
     {
-      "title": "Aktivitäten auf einen Blick",
-      "text": "Während Code Studio arbeitet, zeigen passende Icons Git-Befehle, Tests und Builds an. Nach Abschluss erscheint ein Haken, bei Fehlern ein Fehlersymbol."
+      "title": "Weiterdiktieren",
+      "text": "Klicke erneut auf das Mikrofon, um den Text zu ergänzen. Beim Pausieren wird keine Nachricht gesendet."
     },
     {
-      "title": "Emojis in Antworten",
-      "text": "Für häufige Emojis verwendet Code Studio jetzt das mitgelieferte Icon-Set. Deine Nachrichten und Codebeispiele bleiben unverändert."
+      "title": "Ruhigere Anzeige",
+      "text": "Die Welle bewegt sich flüssiger. Schnell aufeinanderfolgende Wortkorrekturen erscheinen gebündelt im Text."
     }
   ]
 }

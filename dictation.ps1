@@ -16,6 +16,8 @@ public static class Dictation {
     using (var engine = new SpeechRecognitionEngine(info))
     using (var done = new ManualResetEvent(false)) {
       engine.LoadGrammar(new DictationGrammar());
+      engine.EndSilenceTimeout = TimeSpan.FromMilliseconds(350);
+      engine.EndSilenceTimeoutAmbiguous = TimeSpan.FromMilliseconds(750);
       if (String.IsNullOrEmpty(file)) engine.SetInputToDefaultAudioDevice();
       else engine.SetInputToWaveFile(file);
       engine.AudioLevelUpdated += (s,e) => Console.WriteLine("level " + e.AudioLevel);
@@ -27,7 +29,7 @@ public static class Dictation {
           || result.Words.Count(w => w.Confidence < .1f) * 3 > result.Words.Count;
         Console.WriteLine((uncertain ? "retry " : "text ") + result.Text);
       };
-      engine.SpeechRecognitionRejected += (s,e) => Console.WriteLine("retry ");
+      engine.SpeechRecognitionRejected += (s,e) => Console.WriteLine("retry " + (e.Result == null ? "" : e.Result.Text));
       engine.RecognizeCompleted += (s,e) => {
         if (e.Error != null) Console.WriteLine("error " + e.Error.Message);
         done.Set();

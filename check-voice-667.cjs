@@ -7,17 +7,20 @@ const src=fs.readFileSync('renderer.js','utf8');
 const range=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 const result=await w.webContents.executeJavaScript(`(async()=>{
 const $=s=>document.querySelector(s), promptInput=$('#q'), hideMentions=()=>{},say=()=>{};
-let emit, windows=0;
-const api={voiceChoose:async()=> 'local',voiceWindows:async()=>++windows,onVoice:f=>emit=(type,value)=>f({type,value}),voiceStart:async()=>true,voiceStop:async()=>{}};
+let emit, windows=0, stops=0;
+const api={voiceChoose:async()=> 'local',voiceWindows:async()=>++windows,onVoice:f=>emit=(type,value)=>f({type,value}),voiceStart:async()=>true,voiceStop:async()=>{stops++}};
 ${range('const isPromptBlock','function slicePromptParts')}
 ${range('function renderPromptParts','function promptSelection')}
 ${range('let dictation = null','const folderFilter =')}
 const cmp=$('#cmp');document.body.append(cmp);cmp.style.cssText='display:block;width:360px';
-await voiceButton.onclick();emit('ready');emit('partial','Heute');
+await voiceButton.onclick();emit('ready');emit('partial','H');emit('partial','Heute');
+if(promptText() || !voicePause.offsetWidth || voicePause.getBoundingClientRect().right > $('#send').getBoundingClientRect().left) throw Error('preview or pause layout');
+await new Promise(r=>setTimeout(r,300));
 const out=[voiceWave.offsetWidth,voiceLine.getTotalLength(),promptText()];
 emit('level',80);await new Promise(r=>setTimeout(r,150));out.push(voiceLine.getTotalLength()>320);
 emit('partial','Heute ist');emit('text','Heute ist es schön');emit('partial','Hallo');emit('retry');
-out.push(promptText(),dictation.review);emit('partial','Welt');stopVoice();emit('end');out.push(promptText());
+out.push(promptText(),dictation.review);emit('partial','Welt');voicePause.click();voicePause.click();emit('end');out.push(promptText());
+if(stops!==1 || !voicePause.hidden || dictation) throw Error('pause');
 await voiceButton.onclick();emit('partial','Test');promptInput.dispatchEvent(new InputEvent('beforeinput'));promptInput.textContent='Korrektur';emit('text','Fehler');emit('end');out.push(promptText());
 localStorage.voiceMode='windows';await voiceButton.onclick();out.push(windows,document.activeElement===promptInput);return out;
 })()`);
