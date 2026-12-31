@@ -1,3 +1,8 @@
+## 2026-12-31 / 2.0.678
+
+- Installierte Codex CLI und npm latest 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. Alle sieben Modell-IDs im Renderer vorhanden.
+- main.js, preload.js und renderer.js geprüft. Lokale CLI-Hilfe bestätigt Sandbox, JSONL und app-server über stdio. Die dokumentierten MCP-Fortschrittsmeldungen betreffen die Darstellung lokaler Dateien und älterer Nachrichten nicht. Keine Anpassung an Modellen, Denkstufen, Rechten oder Ereignissen erforderlich. Prompt-Regression und isolierter Electron-Test mit 5.003 Dateien bestanden.
+
 ## 2026-12-31 / 2.0.677
 
 - Installierte CLI und npm latest 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) abgerufen. Alle sieben Modelle im Renderer vorhanden.

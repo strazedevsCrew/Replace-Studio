@@ -130,7 +130,7 @@ function scheduleSideFit() {
   cancelAnimationFrame(sideFitFrame);
   sideFitFrame = requestAnimationFrame(fitSideToContents);
 }
-new MutationObserver(scheduleSideFit).observe($('#pf'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+new MutationObserver(scheduleSideFit).observe($('#pf'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 sideResizer.addEventListener('dblclick', () => { autoSideWidth = true; scheduleSideFit(); });
 document.fonts.ready.then(scheduleSideFit);
 const chatResizer = $('#chat-resizer');
@@ -1889,9 +1889,20 @@ function draw(nodes, d, box, parent = '') {
     groups.get(type).push(n);
   }
   const sortedFiles = [...groups.keys()].sort(treeNameOrder.compare);
+  let batch = box, count = 0;
   for (const type of sortedFiles) {
     groups.get(type).sort((a, b) => treeNameOrder.compare(a.name, b.name))
-      .forEach(n => drawNode(n, d, box));
+      .forEach(n => {
+        if (nodes.length - folders.length > 128 && count++ % 48 === 0) {
+          batch = el('div', 'file-batch');
+          box.append(batch);
+        }
+        drawNode(n, d, batch);
+      });
+  }
+  if (batch !== box) {
+    // Keep the final partial batch at its exact height too.
+    batch.style.setProperty('--rows', String(batch.childElementCount));
   }
 }
 function drawNode(n, d, box) {
@@ -5798,9 +5809,16 @@ async function refreshGit(fetchRemote = false) {
   try {
     if (fetchRemote && prefs.gitFetch) await api.preferencesGit(project, 'fetch');
     if (prefs.gitName || prefs.gitEmail) await api.preferencesGit(project, 'identity');
-    document.querySelectorAll('#tree .row').forEach(row => row.classList.remove('git-modified','git-untracked'));
-    if (prefs.gitDecorations) { const status = await api.preferencesGit(project, 'status'); if (root !== project) return;
-      for (const line of status.split('\n')) { if (!line) continue; const name = line.slice(3).replace(/^"|"$/g,''); for (const row of document.querySelectorAll('#tree .row')) if (row.dataset.path === name) row.classList.add(line.startsWith('??') ? 'git-untracked' : 'git-modified'); }
+    const status = prefs.gitDecorations ? await api.preferencesGit(project, 'status') : '';
+    if (root !== project) return;
+    const changes = new Map();
+    for (const line of status.split('\n')) {
+      if (line) changes.set(line.slice(3).replace(/^"|"$/g,''), line.startsWith('??') ? 'git-untracked' : 'git-modified');
+    }
+    for (const row of document.querySelectorAll('#tree .row')) {
+      const state = changes.get(row.dataset.path);
+      row.classList.toggle('git-modified', state === 'git-modified');
+      row.classList.toggle('git-untracked', state === 'git-untracked');
     }
   } catch (error) { /* A project does not have to be a Git repository. */ }
   finally { gitBusy = false; }

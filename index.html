@@ -109,7 +109,8 @@ body.resizing-chat,body.resizing-chat *{cursor:col-resize!important;user-select:
 #side .bar button svg{width:18px;height:18px}
 @property --tree-scroll-thumb{syntax:"<color>";initial-value:transparent;inherits:true}
 #tree,#sres{--tree-scroll-thumb:transparent;scrollbar-width:auto;scrollbar-color:auto}
-#tree{transition:--tree-scroll-thumb .22s ease}
+#tree .file-batch{content-visibility:auto;contain-intrinsic-height:calc(var(--rows,48) * 28px)}
+body.compact-files #tree .file-batch{contain-intrinsic-height:calc(var(--rows,48) * 20px)}
 #sres{contain:paint;overscroll-behavior:contain}
 #tree:hover,#tree:focus-within,#tree:active,#sres:hover,#sres:focus-within,#sres:active{--tree-scroll-thumb:rgba(255,255,255,.28)}
 #tree::-webkit-scrollbar,#sres::-webkit-scrollbar{width:8px;height:12px}
@@ -697,6 +698,8 @@ main{grid-template-columns:min(var(--side-width,236px),calc(100% - 460px)) minma
 .ah #upopen.update-loading{background:linear-gradient(180deg,#424d60,#343d4d);color:#e5eaf2}
 @media(prefers-reduced-motion:reduce){.ah #upopen{transition:none}.ah #upopen:hover,.ah #upopen:active{transform:none}}
 #msgs{padding:16px 18px;gap:16px}
+#msgs > .m{flex:none}
+#msgs > .m.a:nth-last-child(n+9):not(.running){content-visibility:auto;contain-intrinsic-height:auto 160px}
 #ai.chat-empty .ah{padding-bottom:0;border-bottom:1px solid var(--bd)}
 #ai.chat-empty #msgs{padding:14px 16px}
 .chat-recent{font-size:16px;line-height:1.4;color:#cccccc;padding:10px 8px;width:100%;min-height:44px;gap:12px}
