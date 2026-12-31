@@ -1,3 +1,9 @@
+## 2026-12-31 / 2.0.669
+
+- Installierte Codex CLI und npm latest jeweils 0.180.0. [Changelog](https://learn.chatgpt.com/docs/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. check-model-freshness.cjs bestätigt alle sieben Modelle im Renderer.
+- main.js, preload.js und renderer.js sowie die CLI-Hilfe für exec und app-server geprüft. JSONL, Sandbox, Reasoning und stdio erfordern keine Anpassung gegenüber 2.0.668.
+- Hinweis bei verfügbarem Update entfernt. Node-Syntaxprüfung und Electron-Test check-update-669.cjs für Text, Platzbedarf, Fehlermeldung und laufende Aufträge bestanden.
+
 ## 2026-12-31 / 2.0.668
 
 - Codex CLI und npm latest jeweils 0.180.0. [Changelog](https://learn.chatgpt.com/docs/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modelle](https://learn.chatgpt.com/docs/models) geprüft. check-model-freshness.cjs bestätigt alle sieben IDs.

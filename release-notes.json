@@ -1,12 +1,12 @@
 {
-  "version": "2.0.668",
+  "version": "2.0.669",
   "date": "2026-12-31",
-  "title": "Code Studio",
-  "intro": "Dein Editor heißt jetzt Code Studio.",
+  "title": "Kürzerer Update-Dialog",
+  "intro": "Bei verfügbaren Updates entfällt der Erklärungstext unter der Überschrift.",
   "sections": [
     {
-      "title": "Neuer Name unter Windows",
-      "text": "Im Startmenü, auf dem Desktop und in der Taskleiste findest du den Editor unter Code Studio. Deine Chats und Einstellungen bleiben erhalten."
+      "title": "Hinweise bei Bedarf",
+      "text": "Wenn noch ein Auftrag läuft oder ein Fehler auftritt, zeigt der Dialog weiterhin einen Hinweis an."
     }
   ]
 }

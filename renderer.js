@@ -1025,7 +1025,6 @@ function drawUpdate() {
   if (installing) { m.hidden = false; m.classList.remove('is-closing'); }
   const messages = {
     disabled: 'In der Entwicklungsversion sind Updates deaktiviert. Installierte Versionen können direkt hier aktualisiert werden.',
-    available: 'Code Studio lädt das Update herunter, speichert deine Änderungen und startet neu.',
     ready: update.message,
     error: (update.phase === 'download' ? 'Der Download konnte nicht abgeschlossen werden. ' : update.phase === 'install' ? 'Die Installation konnte nicht gestartet werden. ' : 'Die Update-Quelle ist gerade nicht erreichbar. ') + 'Bitte versuche es erneut.'
   };
