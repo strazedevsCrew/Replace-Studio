@@ -1,10 +1,10 @@
 {
-  "version": "2.0.681",
+  "version": "2.0.682",
   "date": "2026-12-31",
-  "title": "Live-Vorschau beim Diktieren",
-  "intro": "Eine Zeile über dem Eingabefeld zeigt den erkannten Text.",
+  "title": "Schnellere Projektsuche",
+  "intro": "Die Suche startet direkt beim Tippen.",
   "sections": [
-    {"title": "Fortlaufendes Diktat", "text": "Bestätigte Abschnitte werden im selben Eingabefeld angehängt. Windows bearbeitet Zwischenstände in der Vorschau."},
-    {"title": "Schmale Scrollleiste", "text": "Bei langen Eingaben siehst du einen abgerundeten Schieber ohne Pfeile auf transparenter Spur."}
+    {"title": "Sofort suchen", "text": "Die bisherige Wartezeit von 300 Millisekunden nach jeder Eingabe entfällt."},
+    {"title": "Dateien parallel prüfen", "text": "Die Projektsuche liest bis zu acht Dateien gleichzeitig und behält die Reihenfolge der Treffer bei."}
   ]
 }

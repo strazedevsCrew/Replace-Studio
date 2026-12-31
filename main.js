@@ -578,22 +578,37 @@ ipcMain.handle('fs:search', async ({ sender }, root, q, cs, sidebar) => {
   const res = [], needle = cs ? q : q.toLowerCase(), norm = s => cs ? s : s.toLowerCase();
   const excluded = new Set(String(preferences.get().excluded ?? [...IGN].join(',')).split(',').map(s => s.trim()));
   const encoding = editorEncoding();
+  async function readCandidate(p) {
+    try {
+      const st = await fs.stat(p);
+      if (canceled() || st.size > 1024 * 1024) return;
+      return await fs.readFile(p);
+    } catch { return; }
+  }
   async function go(abs, rel, d) {
     let es; try { es = await fs.readdir(abs, { withFileTypes: true }); } catch { return; }
-    for (const e of es) {
+    // Prefetch adjacent files while preserving traversal and result order.
+    const reads = new Map();
+    for (let i = 0; i < es.length; i++) {
+      const e = es[i];
       if (res.length >= 300 || canceled()) return;
       if (excluded.has(e.name)) continue;
       const r = rel ? rel + '/' + e.name : e.name, p = path.join(abs, e.name);
       if (e.isDirectory()) { if (d < 8) await go(p, r, d + 1); continue; }
       if (!e.isFile()) continue;
       if (norm(e.name).includes(needle)) res.push({ path: r, line: 0, text: '(Dateiname)' });
-      let st; try { st = await fs.stat(p); } catch { continue; }
+      if (res.length >= 300) return;
+      for (let j = i; j < Math.min(i + 8, es.length) && !es[j].isDirectory(); j++) {
+        if (!reads.has(j) && es[j].isFile() && !excluded.has(es[j].name))
+          reads.set(j, readCandidate(path.join(abs, es[j].name)));
+      }
+      const b = await reads.get(i);
+      reads.delete(i);
       if (canceled()) return;
-      if (st.size > 1024 * 1024) continue;
-      let b; try { b = await fs.readFile(p); } catch { continue; }
-      if (canceled()) return;
-      if (encoding !== 'utf16le' && b.includes(0)) continue;
-      const ls = b.toString(encoding).replace(/^\uFEFF/, '').split('\n');
+      if (!b || (encoding !== 'utf16le' && b.includes(0))) continue;
+      const content = b.toString(encoding).replace(/^\uFEFF/, '');
+      if (!norm(content).includes(needle)) continue;
+      const ls = content.split('\n');
       for (let i = 0; i < ls.length && res.length < 300; i++) {
         const normalized = norm(ls[i]);
         let hit = normalized.indexOf(needle);

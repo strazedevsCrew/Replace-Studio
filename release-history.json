@@ -1,5 +1,21 @@
 [
     {
+        "version":  "2.0.682",
+        "date":  "2026-12-31",
+        "title":  "Schnellere Projektsuche",
+        "intro":  "Die Suche startet direkt beim Tippen.",
+        "sections":  [
+                         {
+                             "title":  "Sofort suchen",
+                             "text":  "Die bisherige Wartezeit von 300 Millisekunden nach jeder Eingabe entfällt."
+                         },
+                         {
+                             "title":  "Dateien parallel prüfen",
+                             "text":  "Die Projektsuche liest bis zu acht Dateien gleichzeitig und behält die Reihenfolge der Treffer bei."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.681",
         "date":  "2026-12-31",
         "title":  "Live-Vorschau beim Diktieren",

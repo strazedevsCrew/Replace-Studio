@@ -4827,17 +4827,14 @@ $('#chat-back').onclick = openNewChat;
 $('#newc').onclick = openNewChat;
 
 /* ---------- Projektsuche ---------- */
-let st, searchSerial = 0;
+let searchSerial = 0;
 function cancelSidebarSearch() {
-  clearTimeout(st);
   searchSerial++;
   if (root) api.search(root, '', false, true).catch(() => {});
 }
 $('#si').oninput = () => {
-  clearTimeout(st);
-  searchSerial++;
-  if ($('#si').value) st = setTimeout(doSearch, 300);
-  else { cancelSidebarSearch(); doSearch(); }
+  if (!$('#si').value) cancelSidebarSearch();
+  return doSearch();
 };
 function appendHighlighted(parent, value, needle, length) {
   const textValue = String(value), lower = textValue.toLowerCase();
@@ -4860,7 +4857,6 @@ function drawSearchFiles(list) {
   }
 }
 async function doSearch() {
-  clearTimeout(st);
   const q = $('#si').value, results = $('#sres'), project = root, serial = ++searchSerial;
   if (sideView !== 's' || !ready) return;
   const b = el('div', 'search-list');

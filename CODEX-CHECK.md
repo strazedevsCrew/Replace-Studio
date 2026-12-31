@@ -1,3 +1,7 @@
+## 2026-12-31 / 2.0.682
+
+Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models abgerufen. Modellprüfung für alle sieben Modelle bestanden. CLI-Hilfe bestätigt JSONL und Sandbox. Die lokale Dateisuche nutzt keine Codex-Aufrufe. Keine Anpassungen an Modellen, Denkstufen, Berechtigungen oder app-server erforderlich.
+
 ## 2026-12-31 / 2.0.680
 
 Codex CLI und npm latest 0.180.0. Changelog, CLI, Konfigurationsreferenz und Modellkatalog wie bei 2.0.678 erneut abgerufen. Alle sieben Modelle vorhanden. Die Kontokarte verwendet bestehende Nutzungsdaten. Keine Änderungen an CLI, JSONL, Berechtigungen oder app-server erforderlich. Syntax und isolierter Test der Mausereignisse bestanden.
