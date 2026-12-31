@@ -1,16 +1,12 @@
 {
-  "version": "2.0.672",
+  "version": "2.0.673",
   "date": "2026-12-31",
-  "title": "Bei Diktatproblemen zu Windows wechseln",
-  "intro": "Wähle am Mikrofon „Automatisch“. Wenn das lokale Diktat scheitert oder kein Signal ankommt, öffnet Code Studio die Windows-Spracheingabe und merkt sich den Wechsel.",
+  "title": "Ruhigere Animationen beim Überfahren mit der Maus",
+  "intro": "In der Titelleiste, der Seitenleiste und im Chat vergrößern sich nur noch die Symbole leicht. Beschriftungen und Klickflächen bleiben an ihrem Platz.",
   "sections": [
     {
-      "title": "Dein Entwurf bleibt erhalten",
-      "text": "Warte, bis Windows zuhört, und wiederhole den fehlenden Satz. Die bisherige Aufnahme wird nicht nachträglich übertragen. Zum Pausieren nutzt du dann das Mikrofon in der Windows-Leiste."
-    },
-    {
-      "title": "Auswahl ändern",
-      "text": "Windows kann Sprache online bei Microsoft verarbeiten. Per Rechtsklick auf das Mikrofon kannst du auch direkt „Windows“ oder „Nur offline“ wählen."
+      "title": "Sanftere Übergänge",
+      "text": "Die Symbole wachsen um sechs Prozent und werden beim Verlassen wieder sanft kleiner. Bei reduzierter Bewegung bleibt die Vergrößerung aus."
     }
   ]
 }

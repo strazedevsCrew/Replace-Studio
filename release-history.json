@@ -1,5 +1,17 @@
 [
     {
+        "version":  "2.0.673",
+        "date":  "2026-12-31",
+        "title":  "Ruhigere Animationen beim Überfahren mit der Maus",
+        "intro":  "In der Titelleiste, der Seitenleiste und im Chat vergrößern sich nur noch die Symbole leicht. Beschriftungen und Klickflächen bleiben an ihrem Platz.",
+        "sections":  [
+                         {
+                             "title":  "Sanftere Übergänge",
+                             "text":  "Die Symbole wachsen um sechs Prozent und werden beim Verlassen wieder sanft kleiner. Bei reduzierter Bewegung bleibt die Vergrößerung aus."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.672",
         "date":  "2026-12-31",
         "title":  "Bei Diktatproblemen zu Windows wechseln",

@@ -1222,13 +1222,19 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
     #titlebar .title-logo,#titlebar .title-menu,#titlebar #upopen,#titlebar #codex-open,
     #activity-bar button,.project-actions .ib,#ai .ah .ib,#cmp .cr .composer-icon,#cmp #send
   ){
-    transition:scale 160ms ease-out,background-color 180ms ease,color 150ms ease,border-color 180ms ease,opacity 180ms ease;
-    &:is(.title-menu,#upopen,#pe){--hover-scale:1.05}
-    &:hover:not(:disabled,.listening){scale:var(--hover-scale,1.12)}
+    transition:background-color 180ms ease,color 150ms ease,border-color 180ms ease,opacity 180ms ease;
   }
-  body:not(.pref-reduceMotion) #titlebar .window-button{
-    & svg{transition:scale 160ms ease-out}
-    &:hover:enabled svg{scale:1.12}
+  /* Keep labels and hit areas fixed while the icon eases in and out. */
+  body:not(.pref-reduceMotion) :is(
+    #titlebar .window-button,#titlebar #upopen,#titlebar #codex-open,
+    #activity-bar button,.project-actions .ib,#ai .ah .ib,#cmp .cr .composer-icon,#cmp #send
+  ){
+    & > :is(svg,img,.ic,.codex-limit-ring,.send-stop){
+      pointer-events:none;
+      transform-origin:center;
+      transition:scale 180ms ease-in-out,opacity 180ms ease,transform 180ms ease;
+    }
+    &:hover:not(:disabled,.listening) > :is(svg,img,.ic,.codex-limit-ring,.send-stop){scale:1.06}
   }
 }
 </style>

@@ -1,3 +1,9 @@
+## 2026-12-31 / 2.0.673
+
+- CLI und npm latest jeweils 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. check-model-freshness.cjs bestätigt alle sieben Modell-IDs im Renderer.
+- main.js, preload.js und renderer.js mit der Hilfe für exec und app-server abgeglichen. JSONL, Sandbox, reasoning_effort über model_reasoning_effort und stdio sind weiterhin verfügbar. Die Hinweise zum MCP-Fortschritt erfordern für die Kontoverbindung keine Anpassung. Modelle, Berechtigungen und gespeicherte Einstellungen bleiben unverändert.
+- check-hover-673.cjs in Electron bestanden. Bei 14 Elementen wurden Geometrie, Rückkehr zum Ausgangszustand und reduzierte Bewegung geprüft. Zwischenstände der Symbolanimation wurden gezielt angesteuert. Keine Messung der Bildrate.
+
 ## 2026-12-31 / 2.0.672
 
 - Installierte npm-CLI und stabiles npm-Tag jeweils 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. Online-Abgleich mit dem Renderer für alle sieben Modell-IDs bestanden.

@@ -68,8 +68,8 @@
 #upcard #updismiss{transition:none}
 #upcard #updismiss:hover:not(:disabled){background:#ffffff12;color:#fff}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
-  body:not(.pref-reduceMotion) #upcard #updismiss svg{transition:transform .16s ease-out}
-  body:not(.pref-reduceMotion) #upmodal:not(.is-closing) #upcard #updismiss:hover:not(:disabled) svg{transform:scale(1.2)}
+  body:not(.pref-reduceMotion) #upcard #updismiss svg{pointer-events:none;transition:transform 180ms ease-in-out}
+  body:not(.pref-reduceMotion) #upmodal:not(.is-closing) #upcard #updismiss:hover:not(:disabled) svg{transform:scale(1.06)}
 }
 #upmodal #upcard #upactions #upbtn{transition:transform .2s,background .2s,color .2s,box-shadow .2s}
 #upmodal #upcard #upactions #upbtn:hover:not(:disabled){transform:none;box-shadow:0 6px 18px #0003}
