@@ -1010,8 +1010,6 @@ function drawUpdate() {
   $('#upversion').textContent = update.latest || (s === 'current' ? update.version : '–') || '–';
   $('#upversion-label').textContent = s === 'current' ? 'Neueste Version' : 'Verfügbar';
   $('#upchecked').textContent = update.checkedAt ? 'Geprüft um ' + new Date(update.checkedAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : 'Noch nicht geprüft';
-  const icon = ['ready', 'current'].includes(s) ? '<path d="m5 12 4 4L19 6"/>' : s === 'error' ? '<path d="M12 5v8m0 5h.01"/>' : '<path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/>';
-  $('#upicon').innerHTML = '<svg viewBox="0 0 24 24">' + icon + '</svg>';
   const progress = $('#up-progress'), downloading = s === 'downloading';
   const downloaded = s === 'ready' || installing;
   const percent = downloading ? Math.max(0, Math.min(100, Number(update.percent) || 0)) : downloaded ? 100 : 0;
@@ -1048,7 +1046,13 @@ function drawUpdate() {
   trigger.dataset.status = s;
   trigger.style.setProperty('--update-progress', buttonPercent + '%');
   const title = titles[s];
-  $('#uptitle').textContent = title || 'Updates';
+  const heading = $('#uptitle');
+  const statusIcon = { checking: 'stoppuhr_gelb', available: 'download', downloading: 'download',
+    ready: 'haken', current: 'haken', installing: 'rakete', error: 'warnung' }[s] || 'info';
+  if (heading.dataset.status !== s || !heading.firstElementChild) {
+    heading.replaceChildren(chatIcons.image(statusIcon), title || 'Updates');
+    heading.dataset.status = s;
+  }
   trigger.setAttribute('aria-label', title ? title + (s === 'downloading' ? ': ' + buttonPercent + ' %' : '') + ' – Update-Dialog öffnen' : 'Update-Dialog öffnen');
   $('#upopen').classList.toggle('update-loading', loading);
   $('#upopen').classList.toggle('update-ready', s === 'ready');

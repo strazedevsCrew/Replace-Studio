@@ -1,5 +1,17 @@
 [
     {
+        "version":  "2.0.677",
+        "date":  "2026-12-31",
+        "title":  "Nodus-Icons im Update-Dialog",
+        "intro":  "Ein Symbol neben der Überschrift zeigt den aktuellen Update-Status.",
+        "sections":  [
+                         {
+                             "title":  "Vom Download bis zum Neustart",
+                             "text":  "Während des Downloads erscheint der Download-Pfeil. Ein Haken zeigt an, dass das Update bereit ist. Auch die Schließen-Schaltfläche verwendet jetzt das Nodus-Icon."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.676",
         "date":  "2026-12-31",
         "title":  "Updates auf einen Blick",

@@ -1,3 +1,8 @@
+## 2026-12-31 / 2.0.677
+
+- Installierte CLI und npm latest 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) abgerufen. Alle sieben Modelle im Renderer vorhanden.
+- main.js, preload.js und renderer.js geprüft. CLI-Hilfe bestätigt JSONL, Sandbox und app-server über stdio. Die Icons erfordern keine Anpassung von Modellen, Denkstufen, Rechten oder Ereignissen. Vier Update-Tests bestanden.
+
 ## 2026-12-31 / 2.0.676
 
 - Codex CLI und npm latest 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modelle](https://learn.chatgpt.com/docs/models) geprüft. Der Katalogtest bestätigt alle sieben Modell-IDs im Renderer.

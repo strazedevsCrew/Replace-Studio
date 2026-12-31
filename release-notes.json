@@ -1,16 +1,12 @@
 {
-  "version": "2.0.676",
+  "version": "2.0.677",
   "date": "2026-12-31",
-  "title": "Updates auf einen Blick",
-  "intro": "Der Update-Dialog zeigt dir, ob eine neuere Version verfügbar ist.",
+  "title": "Nodus-Icons im Update-Dialog",
+  "intro": "Ein Symbol neben der Überschrift zeigt den aktuellen Update-Status.",
   "sections": [
     {
-      "title": "Update-Button",
-      "text": "Ein dezenter Hintergrund reagiert auf Mauszeiger und Klick. Verfügbare Updates sind grün hervorgehoben."
-    },
-    {
-      "title": "Versionsvergleich",
-      "text": "Wenn deine Installation neuer ist als die veröffentlichte Version, siehst du beide Versionsnummern und einen Hinweis im Dialog."
+      "title": "Vom Download bis zum Neustart",
+      "text": "Während des Downloads erscheint der Download-Pfeil. Ein Haken zeigt an, dass das Update bereit ist. Auch die Schließen-Schaltfläche verwendet jetzt das Nodus-Icon."
     }
   ]
 }
