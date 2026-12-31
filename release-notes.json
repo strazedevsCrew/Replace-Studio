@@ -1,16 +1,16 @@
 {
-  "version": "2.0.671",
+  "version": "2.0.672",
   "date": "2026-12-31",
-  "title": "Lokales Diktat pausieren",
-  "intro": "Mit der Pause-Taste links neben Senden stoppst du die Aufnahme. Dein Text bleibt im Eingabefeld.",
+  "title": "Bei Diktatproblemen zu Windows wechseln",
+  "intro": "Wähle am Mikrofon „Automatisch“. Wenn das lokale Diktat scheitert oder kein Signal ankommt, öffnet Code Studio die Windows-Spracheingabe und merkt sich den Wechsel.",
   "sections": [
     {
-      "title": "Weiterdiktieren",
-      "text": "Klicke erneut auf das Mikrofon, um den Text zu ergänzen. Beim Pausieren wird keine Nachricht gesendet."
+      "title": "Dein Entwurf bleibt erhalten",
+      "text": "Warte, bis Windows zuhört, und wiederhole den fehlenden Satz. Die bisherige Aufnahme wird nicht nachträglich übertragen. Zum Pausieren nutzt du dann das Mikrofon in der Windows-Leiste."
     },
     {
-      "title": "Ruhigere Anzeige",
-      "text": "Die Welle bewegt sich flüssiger. Schnell aufeinanderfolgende Wortkorrekturen erscheinen gebündelt im Text."
+      "title": "Auswahl ändern",
+      "text": "Windows kann Sprache online bei Microsoft verarbeiten. Per Rechtsklick auf das Mikrofon kannst du auch direkt „Windows“ oder „Nur offline“ wählen."
     }
   ]
 }

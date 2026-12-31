@@ -11,10 +11,10 @@ module.exports = function registerDictation(ipcMain, getWindow) {
     if (!allowed(event)) return;
     const { response } = await require('electron').dialog.showMessageBox(getWindow(), {
       title: 'Spracheingabe', message: 'Wie möchtest du diktieren?',
-      detail: 'Windows (Win + H) kann Sprache online bei Microsoft verarbeiten. Wähle Deutsch als Eingabesprache. Das lokale Diktat funktioniert offline. Per Rechtsklick auf das Mikrofon kannst du wechseln.',
-      buttons: ['Windows', 'Lokal', 'Abbrechen'], cancelId: 2
+      detail: 'Automatisch startet lokal und wechselt bei Problemen dauerhaft zur Windows-Spracheingabe (Win + H). Windows kann deine Sprache online bei Microsoft verarbeiten. Per Rechtsklick auf das Mikrofon kannst du die Auswahl ändern.',
+      buttons: ['Automatisch', 'Windows', 'Nur offline', 'Abbrechen'], cancelId: 3
     });
-    return ['windows', 'local'][response];
+    return ['auto', 'windows', 'offline'][response];
   });
   ipcMain.handle('voice:windows', event => {
     if (!allowed(event)) return false;
@@ -51,7 +51,7 @@ foreach ($key in 16,17,18,91,92,72) { if ([Nodus.VoiceTyping]::GetAsyncKeyState(
   ipcMain.handle('voice:stop', ({ sender }) => {
     if (active?.sender === sender) active.stop();
   });
-  ipcMain.handle('voice:start', ({ sender, senderFrame }) => {
+  ipcMain.handle('voice:start', ({ sender, senderFrame }, automatic) => {
     if (sender !== getWindow()?.webContents || senderFrame !== sender.mainFrame || active) return false;
     if (process.platform !== 'win32') throw new Error('Das lokale Diktat benötigt Windows.');
     const script = fs.readFileSync(path.join(__dirname, 'dictation.ps1'), 'utf8');
@@ -70,7 +70,15 @@ foreach ($key in 16,17,18,91,92,72) { if ([Nodus.VoiceTyping]::GetAsyncKeyState(
       timeout = setTimeout(() => child.kill(), 3200);
     };
     active = { child, sender, stop };
-    timeout = setTimeout(() => { send('error', 'Die Spracherkennung reagiert nicht.'); stop(); }, 12000);
+    const fail = message => {
+      if (stopping) return;
+      failed = true;
+      send('error', message);
+      stop();
+    };
+    const stalled = () => fail('Die lokale Spracherkennung liefert keinen Text.');
+    timeout = setTimeout(stalled, automatic ? 6000 : 12000);
+    let rejected = 0, loudSamples = 0, waitingForSignal = false;
     sender.once('destroyed', stop);
     sender.once('render-process-gone', stop);
     sender.once('did-start-navigation', stop);
@@ -78,14 +86,32 @@ foreach ($key in 16,17,18,91,92,72) { if ([Nodus.VoiceTyping]::GetAsyncKeyState(
     child.on('error', error => { failed = true; send('error', error.message); });
     createInterface({ input: child.stdout }).on('line', line => {
       const [type, ...words] = line.split(' ');
-      if (type === 'ready' && !stopping) clearTimeout(timeout);
-      if (type === 'error') failed = true;
+      if (type === 'error') return fail(words.join(' '));
+      if (!stopping && (type === 'ready' || type === 'text' || type === 'partial')) {
+        clearTimeout(timeout);
+        loudSamples = 0;
+        if (type === 'text') rejected = 0;
+        waitingForSignal = automatic && type === 'ready';
+        if (waitingForSignal) timeout = setTimeout(() => fail('Kein Mikrofonsignal.'), 12000);
+      }
+      if (automatic && !stopping) {
+        if (waitingForSignal && type === 'level' && Number(words[0]) > 0) {
+          waitingForSignal = false;
+          clearTimeout(timeout);
+        }
+        if (type === 'level' && Number(words[0]) >= 10 && ++loudSamples === 5)
+          timeout = setTimeout(stalled, 8000);
+        if (type === 'retry' && ++rejected >= 2) {
+          send(type, words.join(' '));
+          return stalled();
+        }
+      }
       send(type, words.join(' '));
     });
     child.once('close', code => {
       clearTimeout(timeout);
       for (const event of ['destroyed', 'render-process-gone', 'did-start-navigation']) sender.off(event, stop);
-      if (code && !failed && !stopping) send('error', 'Windows konnte das Mikrofon nicht starten.');
+      if (!failed && !stopping) send('error', 'Die lokale Spracherkennung wurde unerwartet beendet.');
       send('end');
       active = null;
     });

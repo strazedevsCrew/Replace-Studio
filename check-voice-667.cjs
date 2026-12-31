@@ -6,7 +6,7 @@ await w.loadFile('index.html');
 const src=fs.readFileSync('renderer.js','utf8');
 const range=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 const result=await w.webContents.executeJavaScript(`(async()=>{
-const $=s=>document.querySelector(s), promptInput=$('#q'), hideMentions=()=>{},say=()=>{};
+const $=s=>document.querySelector(s), promptInput=$('#q'), hideMentions=()=>{},say=()=>{},errMsg=e=>e.message;
 let emit, windows=0, stops=0;
 const api={voiceChoose:async()=> 'local',voiceWindows:async()=>++windows,onVoice:f=>emit=(type,value)=>f({type,value}),voiceStart:async()=>true,voiceStop:async()=>{stops++}};
 ${range('const isPromptBlock','function slicePromptParts')}
@@ -22,7 +22,25 @@ emit('partial','Heute ist');emit('text','Heute ist es schön');emit('partial','H
 out.push(promptText(),dictation.review);emit('partial','Welt');voicePause.click();voicePause.click();emit('end');out.push(promptText());
 if(stops!==1 || !voicePause.hidden || dictation) throw Error('pause');
 await voiceButton.onclick();emit('partial','Test');promptInput.dispatchEvent(new InputEvent('beforeinput'));promptInput.textContent='Korrektur';emit('text','Fehler');emit('end');out.push(promptText());
-localStorage.voiceMode='windows';await voiceButton.onclick();out.push(windows,document.activeElement===promptInput);return out;
+localStorage.voiceMode='windows';await voiceButton.onclick();out.push(windows,document.activeElement===promptInput);
+api.voiceChoose=async()=> 'auto';
+localStorage.voiceMode='local';
+await voiceButton.onclick();emit('partial','weiter');emit('error','Fehler');
+if(windows!==1 || !dictation.automatic) throw Error('early fallback');
+emit('end');emit('end');
+await new Promise(r=>setTimeout(r,0));
+if(windows!==2 || localStorage.voiceMode!=='windows' || promptText()!=='Korrektur weiter') throw Error('fallback');
+await voiceButton.onclick();
+if(windows!==3 || dictation) throw Error('remember Windows');
+for(const mode of ['offline','auto','auto']){
+  localStorage.voiceMode=mode;await voiceButton.onclick();emit('error','Fehler');
+  if(mode==='auto') stopVoice(stops>2);
+  emit('end');
+  if(windows!==3 || dictation) throw Error('unexpected restart');
+}
+api.voiceStart=async()=>false;await voiceButton.onclick();
+if(windows!==4 || dictation) throw Error('failed start');
+return out;
 })()`);
 console.log(result);assert(result[0]>160);assert.deepStrictEqual(result.slice(1),[320,'Heute',true,'Heute ist es schön Hallo',true,'Heute ist es schön Hallo Welt','Korrektur',1,true]);
 app.quit();

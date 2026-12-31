@@ -1,5 +1,21 @@
 [
     {
+        "version":  "2.0.672",
+        "date":  "2026-12-31",
+        "title":  "Bei Diktatproblemen zu Windows wechseln",
+        "intro":  "Wähle am Mikrofon „Automatisch“. Wenn das lokale Diktat scheitert oder kein Signal ankommt, öffnet Code Studio die Windows-Spracheingabe und merkt sich den Wechsel.",
+        "sections":  [
+                         {
+                             "title":  "Dein Entwurf bleibt erhalten",
+                             "text":  "Warte, bis Windows zuhört, und wiederhole den fehlenden Satz. Die bisherige Aufnahme wird nicht nachträglich übertragen. Zum Pausieren nutzt du dann das Mikrofon in der Windows-Leiste."
+                         },
+                         {
+                             "title":  "Auswahl ändern",
+                             "text":  "Windows kann Sprache online bei Microsoft verarbeiten. Per Rechtsklick auf das Mikrofon kannst du auch direkt „Windows“ oder „Nur offline“ wählen."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.671",
         "date":  "2026-12-31",
         "title":  "Lokales Diktat pausieren",

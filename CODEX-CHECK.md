@@ -1,3 +1,9 @@
+## 2026-12-31 / 2.0.672
+
+- Installierte npm-CLI und stabiles npm-Tag jeweils 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. Online-Abgleich mit dem Renderer für alle sieben Modell-IDs bestanden.
+- main.js, preload.js, renderer.js und lokale CLI-Hilfe für exec und app-server geprüft. JSONL, Sandbox, model_reasoning_effort und die Kontoverbindung über stdio bleiben kompatibel. Keine Änderungen an Modellen, Einstellungen oder Codex-Berechtigungen für die Spracheingabe erforderlich.
+- Syntax und check-dictation-672.cjs bestanden. check-voice-667.cjs nach GPU-Startfehler außerhalb der Sandbox bestanden. Fehler, Wechsel, Pause und Entwurf mit simulierten Ereignissen getestet. Kein Live-Diktat über Microsoft.
+
 ## 2026-12-31 / 2.0.671
 
 - Installierte npm-CLI und npm latest jeweils 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modelle](https://learn.chatgpt.com/docs/models) geprüft. Alle sieben Modelle sind laut check-model-freshness.cjs im Renderer vorhanden.

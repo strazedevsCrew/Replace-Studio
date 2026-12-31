@@ -3991,7 +3991,8 @@ function animateVoice(now) {
   session.frame = requestAnimationFrame(animateVoice);
 }
 function updateVoiceTitle() {
-  voiceButton.title = (localStorage.voiceMode === 'windows' ? 'Windows-Spracheingabe (Win + H)' : 'Spracheingabe') + ' · Rechtsklick zum Wechseln';
+  const modes = { windows: 'Windows-Spracheingabe (Win + H)', auto: 'Diktat mit automatischem Wechsel zu Windows', offline: 'Nur offline diktieren' };
+  voiceButton.title = (modes[localStorage.voiceMode] || 'Spracheingabe') + ' · Rechtsklick zum Wechseln';
 }
 updateVoiceTitle();
 voiceButton.oncontextmenu = async event => {
@@ -4001,6 +4002,26 @@ voiceButton.oncontextmenu = async event => {
   if (mode) localStorage.voiceMode = mode;
   updateVoiceTitle();
 };
+async function startWindowsVoice(fallback = false) {
+  voiceButton.disabled = true;
+  try {
+    localStorage.voiceMode = 'windows';
+    updateVoiceTitle();
+    promptInput.focus();
+    if (fallback) {
+      getSelection().collapse(promptInput, promptInput.childNodes.length);
+      say('Wechsel zur Windows-Spracheingabe. Bitte wiederhole den letzten Satz, sobald Windows zuhört.');
+    }
+    if (!await api.voiceWindows()) say('Klicke ins Eingabefeld und drücke Win + H.');
+  } catch (error) { say(errMsg(error)); }
+  finally { voiceButton.disabled = false; }
+}
+function finishVoice(error) {
+  const fallback = error && dictation.automatic && !dictation.stopping && !dictation.discard;
+  resetVoice();
+  if (fallback) return startWindowsVoice(true);
+  if (error) say('Spracheingabe – ' + error);
+}
 function resetVoice() {
   updateVoiceTitle();
   cancelAnimationFrame(dictation?.frame);
@@ -4049,7 +4070,7 @@ api.onVoice(function handleVoice({ type, value }) {
   }
   if (type === 'end') {
     if (dictation.segment) dictation.review = true;
-    return resetVoice();
+    return finishVoice(dictation.error);
   }
   if (dictation.discard) return;
   if (['preview', 'text', 'retry'].includes(type)) {
@@ -4073,7 +4094,10 @@ api.onVoice(function handleVoice({ type, value }) {
     if (type !== 'preview') dictation.segment = null;
   }
   if (type === 'error' || type === 'retry') dictation.review = true;
-  if (type === 'error') return say('Spracheingabe – prüfe Mikrofon und Windows-Sprachpaket. ' + value);
+  if (type === 'error') {
+    dictation.error = value || 'Lokales Diktat fehlgeschlagen.';
+    return;
+  }
   if (type === 'ready' && !dictation.stopping) {
     voiceButton.setAttribute('aria-label', 'Spracheingabe beenden');
     dictation.frame = requestAnimationFrame(animateVoice);
@@ -4089,18 +4113,20 @@ voiceButton.onclick = async () => {
   if (voiceButton.disabled) return;
   voiceButton.disabled = true;
   try {
-    const mode = localStorage.voiceMode || await api.voiceChoose();
+    // Older "local" selections did not include permission for online fallback.
+    const saved = localStorage.voiceMode;
+    const mode = ['auto', 'offline', 'windows'].includes(saved) ? saved : await api.voiceChoose();
     if (!mode) return;
     localStorage.voiceMode = mode;
     updateVoiceTitle();
     promptInput.focus();
     if (mode === 'windows') {
-      if (!await api.voiceWindows()) say('Klicke ins Eingabefeld und drücke Win + H.');
+      await startWindowsVoice();
       return;
     }
   } catch (error) { say(errMsg(error)); return; }
   finally { voiceButton.disabled = false; }
-  dictation = { peak: 0 };
+  dictation = { peak: 0, automatic: localStorage.voiceMode === 'auto' };
   voicePause.hidden = false;
   voicePause.disabled = false;
   dictation.done = new Promise(resolve => { dictation.resolve = resolve; });
@@ -4111,8 +4137,8 @@ voiceButton.onclick = async () => {
   voiceButton.setAttribute('aria-label', 'Mikrofon wird gestartet');
   voiceButton.setAttribute('aria-pressed', 'true');
   try {
-    if (!await api.voiceStart()) throw new Error('Das Mikrofon ist noch belegt.');
-  } catch (error) { resetVoice(); say(errMsg(error)); }
+    if (!await api.voiceStart(dictation.automatic)) throw new Error('Das Mikrofon ist noch belegt.');
+  } catch (error) { if (dictation) finishVoice(errMsg(error)); }
 };
 const folderFilter = el('select'); folderFilter.id = 'chat-folder-filter'; folderFilter.setAttribute('aria-label', 'Chatordner filtern');
 $('#hist-filters').append(folderFilter); folderFilter.onchange = drawHist;
