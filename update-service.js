@@ -48,7 +48,7 @@ module.exports = function createUpdateService({ version, updater, emit = () => {
         if (!result?.updateInfo || !semver.valid(result.updateInfo.version)) throw new Error('Die Update-Quelle hat keine gültige Versionsinformation geliefert.');
         const info = result.updateInfo;
         const checkedAt = new Date().toISOString();
-        if (!semver.gt(info.version, version)) return set('current', { latest: null, releaseDate: null, checkedAt, percent: 0 });
+        if (!semver.gt(info.version, version)) return set('current', { latest: info.version, releaseDate: null, checkedAt, percent: 0 });
         return set(downloaded === info.version ? 'ready' : 'available', { latest: info.version, releaseDate: info.releaseDate || null, checkedAt, percent: downloaded === info.version ? 100 : 0 });
       } catch (error) {
         if (!reportCheckError) return set(previous.status, { phase: previous.phase, message: previous.message });

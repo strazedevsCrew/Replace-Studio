@@ -1,5 +1,9 @@
 const { build } = require('./package.json');
 
+// Windows x64 uses prebuilt Node-API binaries for Sharp and ONNX.
+// Discord IPC never calls the optional native register-scheme helper.
+if (process.platform === 'win32' && process.arch === 'x64') build.npmRebuild = false;
+
 // The update feed is embedded into each installer.
 build.publish = [{
   provider: 'github',

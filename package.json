@@ -1,6 +1,6 @@
 {
   "name": "code-studio",
-  "version": "2.0.675",
+  "version": "2.0.676",
   "description": "Code Studio – Code-Editor mit Codex",
   "main": "main.js",
   "scripts": {
@@ -14,7 +14,9 @@
   "build": {
     "appId": "de.replacestudio.app",
     "productName": "Code Studio",
-    "asarUnpack": ["node_modules/onnxruntime-node/bin/**"],
+    "asarUnpack": [
+      "node_modules/onnxruntime-node/bin/**"
+    ],
     "files": [
       "main.js",
       "dictation.js",

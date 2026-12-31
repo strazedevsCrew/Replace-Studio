@@ -1,3 +1,8 @@
+## 2026-12-31 / 2.0.676
+
+- Codex CLI und npm latest 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modelle](https://learn.chatgpt.com/docs/models) geprüft. Der Katalogtest bestätigt alle sieben Modell-IDs im Renderer.
+- main.js, preload.js und renderer.js geprüft. Lokale Hilfe bestätigt Sandbox, JSONL und app-server über stdio. Für den Update-Dialog sind keine Änderungen an Protokoll, Berechtigungen, Modellen oder Denkstufen erforderlich. Alle vier Update-Tests bestanden.
+
 ## 2026-12-31 / 2.0.674
 
 - Codex CLI aus npm und npm latest jeweils 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. check-model-freshness.cjs bestätigt alle sieben IDs in renderer.js.

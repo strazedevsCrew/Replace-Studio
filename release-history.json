@@ -1,5 +1,21 @@
 [
     {
+        "version":  "2.0.676",
+        "date":  "2026-12-31",
+        "title":  "Updates auf einen Blick",
+        "intro":  "Der Update-Dialog zeigt dir, ob eine neuere Version verfügbar ist.",
+        "sections":  [
+                         {
+                             "title":  "Update-Button",
+                             "text":  "Ein dezenter Hintergrund reagiert auf Mauszeiger und Klick. Verfügbare Updates sind grün hervorgehoben."
+                         },
+                         {
+                             "title":  "Versionsvergleich",
+                             "text":  "Wenn deine Installation neuer ist als die veröffentlichte Version, siehst du beide Versionsnummern und einen Hinweis im Dialog."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.674",
         "date":  "2026-12-31",
         "title":  "Pegelanzeige für die Windows-Spracheingabe",

@@ -30,6 +30,8 @@ class Fake extends EventEmitter {
   const newer = new Fake(); newer.info.version = '2.0.460';
   const current = create({ version: '2.0.461', updater: newer });
   await current.check(); assert.equal(current.snapshot().status, 'current');
+  assert.equal(current.snapshot().latest, '2.0.460');
+  assert.equal((await current.download()).status, 'current');
   newer.info.version = 'garbage'; await current.check(); assert.equal(current.snapshot().status, 'error');
   const offline = new Fake();
   offline.checkError = true;

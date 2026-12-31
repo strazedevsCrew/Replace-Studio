@@ -90,7 +90,7 @@ body.pref-screenreader #code-view{visibility:hidden}
 body.pref-no-lines #code-view{left:0}
 body.pref-no-minimap #code-view{right:0}body.pref-no-minimap #ta{padding-right:14px}
 
-.pref-light #activity-bar #account-avatar:hover:not(:disabled),.pref-light #ai .ah button[aria-expanded="false"]:hover,.pref-light #ai #usgb:hover,.pref-light #cmp .cr .composer-icon:not(.listening):hover,.pref-light #title-menu-popup [aria-haspopup="menu"]:hover,.pref-light #titlebar :is(.title-menu[aria-expanded="false"],#upopen,#codex-open):hover{filter:brightness(.65);color:#111!important}
+.pref-light #activity-bar #account-avatar:hover:not(:disabled),.pref-light #ai .ah button[aria-expanded="false"]:hover,.pref-light #ai #usgb:hover,.pref-light #cmp .cr .composer-icon:not(.listening):hover,.pref-light #title-menu-popup [aria-haspopup="menu"]:hover,.pref-light #titlebar :is(.title-menu[aria-expanded="false"],#codex-open):hover{filter:brightness(.65);color:#111!important}
 .pref-light :is(#codex-open,#chat-account,#account-avatar):hover img{filter:brightness(0)}
 
 :is(#account-menu,#chat-actions,#chat-account-menu,#composer-add-menu) button:is(.account-menu-item,.add-item):enabled {

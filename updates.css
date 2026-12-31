@@ -28,14 +28,6 @@
 #upcard #upbtn:hover{background:#e9e9e9;filter:none}
 #upcard #upactions button:disabled{opacity:.45;cursor:default}
 #upmodal #upcard button:focus-visible,#titlebar #upopen:focus-visible{outline:2px solid #fff;outline-offset:3px}
-#titlebar #upopen{width:auto;min-width:64px;flex:0 0 auto}
-#titlebar #upopen,#titlebar #upopen.update-loading,#titlebar #upopen[data-status="error"]{background:#464646;color:#dedede}
-#titlebar #upopen:hover:not(:disabled),#titlebar #upopen.update-loading:hover:not(:disabled){background:#505050;color:#fff}
-#titlebar #upopen.update-available:not(.update-ready){background:#fff;color:#202020}
-#titlebar #upopen.update-available:not(.update-ready):hover:not(:disabled){background:#e9e9e9;color:#202020}
-#titlebar #upopen.update-ready{background:#ffffff0e;color:#dedede}
-#titlebar #upopen.update-ready:hover:not(:disabled){background:#ffffff19;color:#fff}
-#titlebar #upopen.update-ready::before{background:currentColor}
 @media(max-width:480px){#upmodal{padding:16px}#upmodal #upcard{padding:22px;max-height:calc(100dvh - 32px)}#upcard #uptitle{font-size:23px}#upcard .up-versions{padding:15px;gap:10px}#upcard #upactions{flex-wrap:wrap}#upcard #upactions button{max-width:100%;height:auto;min-height:38px}}
 @media(prefers-reduced-motion:reduce){#upmodal,#upmodal #upcard{animation:none!important}#upmodal #upcard .install-track i{transition:none}}
 .pref-reduceMotion #upmodal #upcard .install-track i{transition:none}
@@ -78,14 +70,6 @@
 @keyframes up-content-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#upmodal #upcard,#upmodal #upcard>*{animation:none!important}#upmodal #upcard button{transition:none!important}#upmodal #upcard button:hover,#upmodal #upcard button:active{transform:none!important}}
 
-.pref-light #titlebar #upopen,
-.pref-light #titlebar #upopen.update-loading,
-.pref-light #titlebar #upopen.update-ready,
-.pref-light #titlebar #upopen[data-status="error"]{background:#e9e9e9;color:#202020}
-.pref-light #titlebar #upopen:hover:not(:disabled),
-.pref-light #titlebar #upopen.update-ready:hover:not(:disabled){background:#dedede;color:#202020}
-.pref-light #titlebar #upopen.update-available:not(.update-ready){background:#202020;color:#fff}
-.pref-light #titlebar #upopen.update-available:not(.update-ready):hover:not(:disabled){background:#383838;color:#fff}
 .pref-light #upmodal #upcard{background:var(--dialog-bg);color:#202020;box-shadow:0 12px 34px #0003,0 2px 8px #0001}
 .pref-light #upmodal #upcard :is(#uptitle,.up-versions span){color:#202020}
 .pref-light #upmodal #upcard :is(#uptext,#upinstalled,#updismiss,#up-progress>span){color:#5c5c5c}
@@ -123,3 +107,20 @@
 .pref-light #update-notice #update-notice-open{background:#ededed}
 .pref-light #update-notice #update-notice-open:hover{background:#dedede}
 .pref-light #update-notice #update-notice-open:focus-visible{outline-color:#202020}
+
+/* Title bar update action */
+body #titlebar #upopen.sm{
+  --ink:235 238 244;--tint:.065;
+  width:auto;min-width:0;flex:0 0 auto;height:28px;padding:0 11px;gap:7px;
+  border:0;border-radius:9px;overflow:hidden;font-size:12px;font-weight:500;
+  background:rgb(var(--ink) / var(--tint))!important;color:rgb(var(--ink))!important;
+  filter:none;box-shadow:none;transform:none;cursor:pointer;-webkit-app-region:no-drag
+}
+body.pref-light #titlebar #upopen.sm{--ink:36 41 50}
+body #titlebar #upopen.sm.update-available{--ink:143 224 183;--tint:.12}
+body.pref-light #titlebar #upopen.sm.update-available{--ink:12 106 71}
+body #titlebar #upopen.sm:hover:not(:disabled){--tint:.15}
+body #titlebar #upopen.sm:active:not(:disabled){--tint:.23}
+body #titlebar #upopen.sm svg{width:15px;height:15px;opacity:1}
+body #titlebar #upopen.sm.update-ready::before{background:currentColor}
+body #titlebar #upopen.sm:focus-visible{outline:2px solid currentColor;outline-offset:2px}

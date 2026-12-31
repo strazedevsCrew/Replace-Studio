@@ -1004,7 +1004,7 @@ function drawUpdate() {
   const installing = s === 'installing';
   m.classList.toggle('installing', installing);
   m.dataset.status = s;
-  const titles = { checking: 'Nach Updates wird gesucht', available: 'Update verfügbar', downloading: 'Download läuft', ready: 'Update bereit', installing: 'Code Studio startet neu', error: 'Update fehlgeschlagen' };
+  const titles = { current: 'Kein neues Update', checking: 'Nach Updates wird gesucht', available: 'Update verfügbar', downloading: 'Download läuft', ready: 'Update bereit', installing: 'Code Studio startet neu', error: 'Update fehlgeschlagen' };
   $('#upinstalled').textContent = update.version || '–';
   $('#upversion').hidden = false;
   $('#upversion').textContent = update.latest || (s === 'current' ? update.version : '–') || '–';
@@ -1024,6 +1024,7 @@ function drawUpdate() {
     : installing ? 'Installation wird gestartet …' : downloaded ? 'Download abgeschlossen' : '0 % · ' + bytes(0);
   if (installing) { m.hidden = false; m.classList.remove('is-closing'); }
   const messages = {
+    current: update.latest && update.latest !== update.version ? 'Deine installierte Version ist neuer als die veröffentlichte Version. Ein Downgrade ist nicht nötig.' : 'Code Studio ist auf dem neuesten Stand.',
     disabled: 'In der Entwicklungsversion sind Updates deaktiviert. Installierte Versionen können direkt hier aktualisiert werden.',
     ready: update.message,
     error: (update.phase === 'download' ? 'Der Download konnte nicht abgeschlossen werden. ' : update.phase === 'install' ? 'Die Installation konnte nicht gestartet werden. ' : 'Die Update-Quelle ist gerade nicht erreichbar. ') + 'Bitte versuche es erneut.'
