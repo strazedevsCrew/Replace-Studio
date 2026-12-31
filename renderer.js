@@ -1471,7 +1471,7 @@ $('#sketch-dialog').addEventListener('keydown', event => {
 const LIMITEXPRESS = 'limitexpress';
 const CLAUDE = 'claude-code';
 const MODELS = [
-  { id: CLAUDE, n: 'Claude Code', d: 'Nur lesen · Anmeldung über claude auth login im Terminal' },
+  { id: CLAUDE, n: 'Claude Code', d: 'Nur lesen · Text und Bilder' },
   { id: LIMITEXPRESS, n: 'Limitexpress' },
   { id: 'gpt-6.3-astra', n: 'GPT-6.3 Astra' },
   { id: 'gpt-6.2-sol', n: 'GPT-6.2 Sol' }, { id: 'gpt-6.2-astra', n: 'GPT-6.2 Astra' },
@@ -1587,6 +1587,18 @@ function effortMenu(btn) {
     option.dataset.model = item.id;
     option.setAttribute('aria-pressed', String(item.id === set.model));
     option.append(icon('check', 15));
+    if (item.id === CLAUDE) {
+      const auth = modelButton({ n: 'Claude-Anmeldung prüfen …' }, () => refresh(true));
+      async function refresh(login) {
+        auth.disabled = true;
+        const label = auth.querySelector('.mn');
+        if (login) label.textContent = 'Anmeldung im Browser abschließen …';
+        try { label.textContent = await api.claudeAuth(login); }
+        catch { label.textContent = 'Anmeldung erneut versuchen'; }
+        finally { auth.disabled = false; }
+      }
+      refresh(false);
+    }
   }
   modelButton({ n: 'Eigenes Modell hinzufügen …', d: 'Modellnamen selbst eintragen' }, () => {
     closeMenu();

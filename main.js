@@ -850,6 +850,7 @@ ipcMain.handle('codex:check', async () => {
     return { ok: false, err: String(error.message || error) };
   }
 });
+ipcMain.handle('claude:auth', (_, login) => require('./claude').auth(login === true));
 ipcMain.handle('codex:login', async e => run(['login'], { sender: e.sender }));
 ipcMain.handle('codex:run', async (e, { root, prompt, mode, effort, model, fast, images = [] }) => {
   if (proc) return { code: -1, err: 'Es läuft bereits ein Auftrag.' };
@@ -858,8 +859,15 @@ ipcMain.handle('codex:run', async (e, { root, prompt, mode, effort, model, fast,
   const eff = ['low', 'medium', 'high'].includes(effort) ? effort : 'medium';
   safe(root);
   if (model === 'claude-code') {
-    if (images.length) return { code: 1, err: 'Claude unterstützt hier nur Text. Bitte Bilder entfernen.' };
-    const job = require('./claude')(root, prompt, preferences.get());
+    if (!Array.isArray(images) || images.length > 15) throw new Error('Höchstens 15 Bilder pro Nachricht');
+    const attachments = [];
+    for (const id of images) {
+      const bytes = await fs.readFile(imagePath(id));
+      attachments.push({ type: 'image', source: { type: 'base64',
+        media_type: imageTypes[path.extname(id).slice(1)], data: bytes.toString('base64') } });
+    }
+    if (proc) return { code: -1, err: 'Es läuft bereits ein Auftrag.' };
+    const job = require('./claude')(root, prompt, preferences.get(), attachments);
     if (!job.child) return job.result;
     proc = job.child;
     try { return await job.result; }

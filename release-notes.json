@@ -1,10 +1,16 @@
 {
-  "version": "2.0.682",
+  "version": "2.0.683",
   "date": "2026-12-31",
-  "title": "Schnellere Projektsuche",
-  "intro": "Die Suche startet direkt beim Tippen.",
+  "title": "Claude direkt anmelden",
+  "intro": "Die Modellauswahl zeigt den Anmeldestatus von Claude Code.",
   "sections": [
-    {"title": "Sofort suchen", "text": "Die bisherige Wartezeit von 300 Millisekunden nach jeder Eingabe entfällt."},
-    {"title": "Dateien parallel prüfen", "text": "Die Projektsuche liest bis zu acht Dateien gleichzeitig und behält die Reihenfolge der Treffer bei."}
+    {
+      "title": "Claude Code",
+      "text": "Starte die Browser-Anmeldung im Modellmenü und sende Bilder zusammen mit deiner Nachricht."
+    },
+    {
+      "title": "Dezenter Hover",
+      "text": "Beim Kopieren und in der Modellauswahl wird nur der Inhalt heller."
+    }
   ]
 }
