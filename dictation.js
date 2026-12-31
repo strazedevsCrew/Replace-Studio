@@ -39,7 +39,35 @@ foreach ($key in 16,17,18,91,92,72) { if ([Nodus.VoiceTyping]::GetAsyncKeyState(
       { windowsHide: true, timeout: 6000, stdio: ['pipe', 'pipe', 'ignore'] });
     return new Promise(resolve => {
       child.once('error', () => resolve(false));
-      child.once('close', code => resolve(code === 0));
+      child.once('close', code => {
+        if (code !== 0 || !allowed(event) || !win.isFocused()) return resolve(false);
+        const sender = event.sender;
+        const meter = fs.readFileSync(path.join(__dirname, 'voice-meter.ps1'), 'utf8');
+        const monitor = spawn(exe, ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(meter, 'utf16le').toString('base64')],
+          { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+        const stop = () => {
+          if (active?.child !== monitor) return;
+          active = null;
+          sender.off('destroyed', stop);
+          sender.off('did-start-navigation', stop);
+          sender.off('render-process-gone', stop);
+          win.off('blur', stop);
+          if (monitor.exitCode === null) monitor.kill();
+          if (!sender.isDestroyed()) sender.send('voice:event', { type: 'meter-end' });
+        };
+        active = { child: monitor, sender, stop };
+        sender.once('destroyed', stop);
+        sender.once('did-start-navigation', stop);
+        sender.once('render-process-gone', stop);
+        win.once('blur', stop);
+        monitor.once('error', stop);
+        monitor.once('close', stop);
+        createInterface({ input: monitor.stdout }).on('line', line => {
+          if (active?.child === monitor && !sender.isDestroyed())
+            sender.send('voice:event', { type: 'meter', value: Number(line) });
+        });
+        resolve(true);
+      });
       child.stdin.on('error', () => {});
       child.stdout.once('data', async () => {
         const focused = allowed(event) && win.isFocused() &&

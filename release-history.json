@@ -1,5 +1,21 @@
 [
     {
+        "version":  "2.0.674",
+        "date":  "2026-12-31",
+        "title":  "Pegelanzeige für die Windows-Spracheingabe",
+        "intro":  "Wenn du das Diktat über das Mikrofon startest, siehst du unten im Eingabefeld eine Linie aus Punkten und Balken. Die Balken reagieren auf die Lautstärke am Standardmikrofon.",
+        "sections":  [
+                         {
+                             "title":  "Automatischer Wechsel",
+                             "text":  "Die Anzeige erscheint auch beim Wechsel vom lokalen Diktat zu Windows. Über die Windows-Sprachleiste kannst du das Diktat beenden."
+                         },
+                         {
+                             "title":  "Mehr Platz in der Chatleiste",
+                             "text":  "Das ChatGPT-Logo entfällt oben im Chat. Dein Konto findest du über die drei Punkte."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.673",
         "date":  "2026-12-31",
         "title":  "Ruhigere Animationen beim Überfahren mit der Maus",

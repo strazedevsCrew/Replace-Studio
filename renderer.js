@@ -3282,7 +3282,6 @@ function syncChatHome() {
   const empty = !chat || !chat.msgs.length;
   $('#chat-back').hidden = empty;
   $('#chat-title').textContent = chat?.title || 'Neuer Chat';
-  $('#chat-more').disabled = !chat;
   $('#ai').classList.toggle('chat-empty', empty);
   promptInput.setAttribute('aria-placeholder', empty ? 'Leg einfach los' : 'Bereit wenn du es bist');
 }
@@ -3969,16 +3968,18 @@ const voicePause = $('#voice-pause');
 voicePause.onclick = () => stopVoice();
 const voiceWave = voiceButton.querySelector('.voice-wave');
 const voiceLine = voiceWave.querySelector('path');
-const levels = Array(81).fill(0);
+const levels = Array(48).fill(0);
 function drawVoiceLine(progress = 0) {
-  voiceLine.setAttribute('d', 'M' + levels.map((level, i) =>
-    (4 * i) + ' ' + (12 + (i % 2 ? 1 : -1) *
-      (level + ((levels[i + 1] ?? level) - level) * progress)).toFixed(2)).join(' L'));
+  const count = Math.min(levels.length, Math.max(5, Math.floor(voiceWave.clientWidth / 6.7)));
+  voiceLine.setAttribute('d', levels.slice(-count).map((level, i, data) => {
+    const height = Math.max(.05, level + ((data[i + 1] ?? level) - level) * progress);
+    return 'M' + ((i + .5) * 320 / count).toFixed(2) + ' ' + (12 - height).toFixed(2) + 'v' + (2 * height).toFixed(2);
+  }).join(''));
 }
 function animateVoice(now) {
   const session = dictation;
   if (!session || session.stopping) return;
-  const step = 40;
+  const step = 72;
   session.tick ??= now;
   session.tick = Math.max(session.tick, now - step * levels.length);
   while (now - session.tick >= step) {
@@ -4012,7 +4013,12 @@ async function startWindowsVoice(fallback = false) {
       getSelection().collapse(promptInput, promptInput.childNodes.length);
       say('Wechsel zur Windows-Spracheingabe. Bitte wiederhole den letzten Satz, sobald Windows zuhört.');
     }
-    if (!await api.voiceWindows()) say('Klicke ins Eingabefeld und drücke Win + H.');
+    if (!await api.voiceWindows()) return say('Klicke ins Eingabefeld und drücke Win + H.');
+    if (document.activeElement !== promptInput) return api.voiceStop();
+    showVoice(true);
+    voiceButton.title = 'Pegelanzeige beenden und Eingabefeld verlassen';
+    voiceButton.setAttribute('aria-label', voiceButton.title);
+    dictation.frame = requestAnimationFrame(animateVoice);
   } catch (error) { say(errMsg(error)); }
   finally { voiceButton.disabled = false; }
 }
@@ -4036,6 +4042,12 @@ function resetVoice() {
 }
 function stopVoice(discard = false) {
   if (!dictation) return;
+  if (dictation.windows) {
+    resetVoice();
+    promptInput.blur();
+    api.voiceStop().catch(error => say(errMsg(error)));
+    return;
+  }
   if (discard) {
     dictation.discard = true;
     dictation.segment = null;
@@ -4053,6 +4065,11 @@ function stopVoice(discard = false) {
 }
 api.onVoice(function handleVoice({ type, value }) {
   if (!dictation) return;
+  if (dictation.windows) {
+    if (type === 'meter') dictation.peak = Math.max(dictation.peak, Number(value) || 0);
+    if (type === 'meter-end') resetVoice();
+    return;
+  }
   // Coalesce unstable hypotheses. A final result always wins immediately.
   if (!dictation.discard && type === 'partial') {
     dictation.pending = value;
@@ -4106,8 +4123,16 @@ api.onVoice(function handleVoice({ type, value }) {
   if (type === 'retry') say('Unsicher erkannt. Bitte prüfe den Text.');
 });
 promptInput.addEventListener('beforeinput', () => {
-  if (dictation && !dictation.discard) stopVoice(true);
+  if (dictation && !dictation.windows && !dictation.discard) stopVoice(true);
 });
+promptInput.addEventListener('blur', () => {
+  if (dictation?.windows) stopVoice();
+});
+for (const button of [voiceButton, voicePause]) {
+  button.addEventListener('mousedown', event => {
+    if (dictation?.windows) event.preventDefault();
+  });
+}
 voiceButton.onclick = async () => {
   if (dictation) return stopVoice();
   if (voiceButton.disabled) return;
@@ -4126,20 +4151,25 @@ voiceButton.onclick = async () => {
     }
   } catch (error) { say(errMsg(error)); return; }
   finally { voiceButton.disabled = false; }
-  dictation = { peak: 0, automatic: localStorage.voiceMode === 'auto' };
-  voicePause.hidden = false;
-  voicePause.disabled = false;
-  dictation.done = new Promise(resolve => { dictation.resolve = resolve; });
-  levels.fill(0);
-  drawVoiceLine();
-  voiceButton.title = 'Diktat beenden';
-  voiceButton.classList.add('listening');
-  voiceButton.setAttribute('aria-label', 'Mikrofon wird gestartet');
-  voiceButton.setAttribute('aria-pressed', 'true');
+  showVoice(false);
   try {
     if (!await api.voiceStart(dictation.automatic)) throw new Error('Das Mikrofon ist noch belegt.');
   } catch (error) { if (dictation) finishVoice(errMsg(error)); }
 };
+function showVoice(windows) {
+  dictation = { windows, peak: 0, automatic: localStorage.voiceMode === 'auto' };
+  voicePause.hidden = false;
+  voicePause.title = windows ? 'Eingabefeld verlassen und Pegelanzeige beenden' : 'Diktat pausieren';
+  voicePause.setAttribute('aria-label', voicePause.title);
+  voicePause.disabled = false;
+  dictation.done = new Promise(resolve => { dictation.resolve = resolve; });
+  voiceButton.title = 'Diktat beenden';
+  voiceButton.classList.add('listening');
+  levels.fill(0);
+  drawVoiceLine();
+  voiceButton.setAttribute('aria-label', 'Mikrofon wird gestartet');
+  voiceButton.setAttribute('aria-pressed', 'true');
+}
 const folderFilter = el('select'); folderFilter.id = 'chat-folder-filter'; folderFilter.setAttribute('aria-label', 'Chatordner filtern');
 $('#hist-filters').append(folderFilter); folderFilter.onchange = drawHist;
 function syncFolderFilter() {
@@ -4578,7 +4608,7 @@ function setChatPopover(popover, open, trigger = popover.buttons[0]) {
     closeChatPopovers(popover);
     closeMenu();
     setUsageOpen(false);
-    popover.trigger = trigger;
+    popover.trigger = popover === chatAccount ? $('#chat-more') : trigger;
   } else if (panel.contains(document.activeElement)) popover.trigger.focus({ preventScroll: true });
   const resting = { opacity: 1, transform: 'none' };
   const folded = { opacity: 0, transform: 'translateY(-3px) scale(.99)' };
@@ -4633,7 +4663,11 @@ $('#hist').onclick = toggleHist;
 $('#hs').oninput = $('#hfilter').onchange = $('#hscope').onchange = drawHist;
 
 $('#chat-more').onclick = () => {
-  if (!chat) return;
+  if (!chat) {
+    setChatPopover(chatAccount, true);
+    $('#usgb').focus({ preventScroll: true });
+    return;
+  }
   const open = $('#chat-more').getAttribute('aria-expanded') !== 'true';
   if (open) {
     $('#chat-copy-options').hidden = true;

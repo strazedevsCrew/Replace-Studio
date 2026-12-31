@@ -1,3 +1,9 @@
+## 2026-12-31 / 2.0.674
+
+- Codex CLI aus npm und npm latest jeweils 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. check-model-freshness.cjs bestätigt alle sieben IDs in renderer.js.
+- main.js, preload.js und renderer.js geprüft. Die lokale Hilfe bestätigt JSONL, Sandbox und app-server über stdio. Die Dokumentation zum MCP-Fortschritt erfordert keine Änderung am Kontoabruf. Modellauswahl, Berechtigungen und model_reasoning_effort bleiben erhalten.
+- Windows Core Audio lieferte wechselnde Pegelwerte. Electron-Test mit simuliertem Win + H und Pegelereignissen sowie Tests für den automatischen Wechsel bestanden. Kein vollständiger Diktattest mit der Windows-Sprachleiste.
+
 ## 2026-12-31 / 2.0.673
 
 - CLI und npm latest jeweils 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. check-model-freshness.cjs bestätigt alle sieben Modell-IDs im Renderer.

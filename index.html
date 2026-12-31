@@ -74,7 +74,6 @@ main{flex:1;display:grid;grid-template-columns:48px var(--side-width,260px) minm
 #account-avatar .account-fallback svg{width:15px;height:15px;stroke-width:1.75}
 #account-avatar>.account-fallback,#account-avatar .account-fallback img{width:21px;height:21px;border-radius:0}
 .account-menu-avatar .account-fallback img{width:32px;height:32px;border-radius:0}
-#chat-account img{pointer-events:none;width:21px;height:21px;flex:none}
 #activity-bar #account-avatar{padding:0}
 #account-avatar span{display:grid;place-items:center;background:#444;color:#eee;font-size:11px;font-weight:600}
 .project-empty{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin:20px 16px;color:var(--mut);font-size:12px;line-height:1.5}
@@ -1042,7 +1041,10 @@ main.codex-closed #mid{border-top-right-radius:var(--workspace-radius);border-bo
 #voice-input{position:relative;width:30px;overflow:hidden}
 #voice-input .voice-wave{display:none;align-items:center;gap:0;width:100%;height:24px;overflow:hidden}
 #cmp .cr:has(#voice-input.listening) :is(.sp,#pe){display:none}
-#cmp .cr #voice-input.listening{flex:1 1 0;min-width:80px;color:#fff!important;background:transparent}
+#cmp .cr #voice-input.listening{flex:1 1 0;min-width:40px;background:transparent}
+#voice-input .voice-wave svg{width:100%;height:24px;max-width:320px;margin-left:auto}
+#voice-input.listening + #voice-pause{color:var(--composer-control,#bcbcbc)}
+#voice-input .voice-wave path{stroke:currentColor;stroke-linecap:round}
 #voice-input.listening .voice-mic{display:none}
 #voice-input.listening .voice-wave{display:flex}
 #voice-pause{order:5;width:28px;height:28px;border-radius:50%;color:#fff;background:#ffffff1a}
@@ -1320,7 +1322,6 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
     <button id="chat-back" type="button" class="ib" data-i="arrow-left" aria-label="Zurück zur Chatübersicht" hidden></button><span id="chat-title">Neuer Chat</span>
     <button id="chat-more" type="button" class="ib" data-i="ellipsis" aria-label="Chat-Aktionen" aria-controls="chat-actions" aria-expanded="false"></button>
     <button id="hist" type="button" class="ib" data-i="recent" aria-label="Chatverlauf" aria-controls="histp" aria-expanded="false"></button>
-    <button id="chat-account" type="button" class="ib" aria-label="ChatGPT-Konto" aria-controls="chat-account-menu" aria-expanded="false"><img class="account-chatgpt-logo" src="logos/codex.svg" alt=""></button>
     <button id="newc" type="button" class="ib" data-i="square-pen" aria-label="Neuer Chat"></button>
    </div>
   </div>
@@ -1335,6 +1336,8 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
    </div>
    <div class="account-menu-separator"></div>
    <button id="chat-archive" class="account-menu-item" data-i="archive" type="button"><span>Archivieren</span></button>
+   <div class="account-menu-separator"></div>
+   <button id="chat-account" type="button" class="account-menu-item" data-i="user" aria-controls="chat-account-menu" aria-expanded="false">ChatGPT-Konto</button>
   </div>
   <div id="histp" class="codex-popover" role="group" aria-label="Chatverlauf" hidden>
    <div class="hist-card">
