@@ -1,5 +1,21 @@
 [
     {
+        "version":  "2.0.658",
+        "date":  "2026-12-31",
+        "title":  "Nodus mit einem Klick aktualisieren",
+        "intro":  "Wenn du „Updates“ öffnest, prüft Nodus, ob eine neue Version verfügbar ist.",
+        "sections":  [
+                         {
+                             "title":  "Download und Neustart",
+                             "text":  "Mit „Jetzt aktualisieren“ lädt Nodus das Update herunter, speichert deine Änderungen und startet mit der neuen Version neu. Während des Downloads kannst du den Neustart mit „Später“ verschieben."
+                         },
+                         {
+                             "title":  "Laufende Aufträge bleiben geschützt",
+                             "text":  "Wenn ein Auftrag läuft oder eine Datei noch gespeichert werden muss, bleibt das Update für die spätere Installation bereit."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.657",
         "date":  "2026-12-31",
         "title":  "Einstellungen schneller erfassen",

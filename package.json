@@ -1,6 +1,6 @@
 {
   "name": "nodus",
-  "version": "2.0.657",
+  "version": "2.0.658",
   "description": "Nodus – Code-Editor mit Codex",
   "main": "main.js",
   "scripts": {
