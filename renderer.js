@@ -984,7 +984,7 @@ function drawUpdateNotice() {
   updateNotice.hidden = !visible;
   if (visible) {
     const details = $('#update-notice-text');
-    const text = 'Nodus ' + update.latest + ' steht zum Download bereit.';
+    const text = 'Code Studio ' + update.latest + ' steht zum Download bereit.';
     if (details.textContent !== text) details.textContent = text;
   }
 }
@@ -1004,7 +1004,7 @@ function drawUpdate() {
   const installing = s === 'installing';
   m.classList.toggle('installing', installing);
   m.dataset.status = s;
-  const titles = { checking: 'Nach Updates wird gesucht', available: 'Update verfügbar', downloading: 'Download läuft', ready: 'Update bereit', installing: 'Nodus startet neu', error: 'Update fehlgeschlagen' };
+  const titles = { checking: 'Nach Updates wird gesucht', available: 'Update verfügbar', downloading: 'Download läuft', ready: 'Update bereit', installing: 'Code Studio startet neu', error: 'Update fehlgeschlagen' };
   $('#upinstalled').textContent = update.version || '–';
   $('#upversion').hidden = false;
   $('#upversion').textContent = update.latest || (s === 'current' ? update.version : '–') || '–';
@@ -1025,7 +1025,7 @@ function drawUpdate() {
   if (installing) { m.hidden = false; m.classList.remove('is-closing'); }
   const messages = {
     disabled: 'In der Entwicklungsversion sind Updates deaktiviert. Installierte Versionen können direkt hier aktualisiert werden.',
-    available: 'Nodus lädt das Update herunter, speichert deine Änderungen und startet neu.',
+    available: 'Code Studio lädt das Update herunter, speichert deine Änderungen und startet neu.',
     ready: update.message,
     error: (update.phase === 'download' ? 'Der Download konnte nicht abgeschlossen werden. ' : update.phase === 'install' ? 'Die Installation konnte nicht gestartet werden. ' : 'Die Update-Quelle ist gerade nicht erreichbar. ') + 'Bitte versuche es erneut.'
   };
@@ -1310,7 +1310,7 @@ function composerAddMenu() {
     row.append(icon(symbol, 16));
     row.append(el('span', '', name));
     if (description) row.append(el('span', 'add-description', description));
-    if (!action) { row.disabled = true; row.title = name + ': Noch nicht in Nodus verfügbar'; }
+    if (!action) { row.disabled = true; row.title = name + ': Noch nicht in Code Studio verfügbar'; }
     else row.onclick = () => { closeMenu(); action(); };
     panel.append(row);
   };
@@ -3478,7 +3478,7 @@ async function reloadOpen() {
 }
 
 /* ---------- Codex: Status, Anmeldung, Limits ---------- */
-const HELP = 'Codex wurde nicht gefunden. Installiere es einmalig im Terminal mit:\n\nnpm install -g @openai/codex\n\nStarte Nodus danach neu.';
+const HELP = 'Codex wurde nicht gefunden. Installiere es einmalig im Terminal mit:\n\nnpm install -g @openai/codex\n\nStarte Code Studio danach neu.';
 let accountProfile = null;
 function drawAccount() {
   $('#login').hidden = !codexOK || loggedIn === true; $('#usgb').hidden = false;
@@ -3964,10 +3964,25 @@ promptInput.addEventListener('blur', hideMentions);
 let dictation = null;
 const voiceButton = $('#voice-input');
 const voiceWave = voiceButton.querySelector('.voice-wave');
-const voiceBars = Array.from({ length: 64 }, () => document.createElement('i'));
-voiceWave.replaceChildren(...voiceBars);
+const voiceLine = voiceWave.querySelector('path');
+const levels = Array(81).fill(0);
+function drawVoiceLine() {
+  voiceLine.setAttribute('d', 'M' + levels.map((level, i) =>
+    (4 * i) + ' ' + (12 + (i % 2 ? level : -level))).join(' L'));
+}
+function updateVoiceTitle() {
+  voiceButton.title = (localStorage.voiceMode === 'windows' ? 'Windows-Spracheingabe (Win + H)' : 'Spracheingabe') + ' · Rechtsklick zum Wechseln';
+}
+updateVoiceTitle();
+voiceButton.oncontextmenu = async event => {
+  event.preventDefault();
+  if (dictation || voiceButton.disabled) return;
+  const mode = await api.voiceChoose();
+  if (mode) localStorage.voiceMode = mode;
+  updateVoiceTitle();
+};
 function resetVoice() {
-  delete promptInput.dataset.voice;
+  updateVoiceTitle();
   clearInterval(dictation?.timer);
   dictation?.resolve();
   dictation = null;
@@ -3980,45 +3995,75 @@ function stopVoice(discard = false) {
   if (!dictation) return;
   if (discard) {
     dictation.discard = true;
-    delete promptInput.dataset.voice;
+    dictation.segment = null;
   }
   voiceButton.disabled = true;
   api.voiceStop().catch(resetVoice);
 }
 api.onVoice(({ type, value }) => {
   if (!dictation) return;
-  if (type === 'end') return resetVoice();
-  if (dictation.discard) return;
-  if (type === 'partial' && value) {
-    promptInput.dataset.voice = (/\S$/.test(promptInput.textContent) ? ' ' : '') + value;
-    promptInput.scrollTop = promptInput.scrollHeight;
+  if (type === 'end') {
+    if (dictation.segment) dictation.review = true;
+    return resetVoice();
   }
-  if (['error', 'retry', 'text'].includes(type)) delete promptInput.dataset.voice;
+  if (dictation.discard) return;
+  if (['partial', 'text', 'retry'].includes(type)) {
+    // Only revise our own untouched phrase. Keep edits and rejected hypotheses.
+    if (value?.trim()) {
+      if (!dictation.segment) {
+        const node = document.createTextNode('');
+        const prefix = /\S$/.test(promptInput.textContent) ? ' ' : '';
+        promptInput.append(node);
+        dictation.segment = { node, prefix, last: '' };
+      }
+      const segment = dictation.segment;
+      if (segment.node.parentNode === promptInput && segment.node.data === segment.last) {
+        segment.node.data = segment.last = segment.prefix + value.trim();
+        if (document.activeElement === promptInput) getSelection().collapse(segment.node, segment.last.length);
+        promptInput.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: value }));
+        promptInput.scrollTop = promptInput.scrollHeight;
+      }
+    }
+    if (type !== 'partial') dictation.segment = null;
+  }
   if (type === 'error' || type === 'retry') dictation.review = true;
   if (type === 'error') return say('Spracheingabe – prüfe Mikrofon und Windows-Sprachpaket. ' + value);
   if (type === 'ready') {
     voiceButton.setAttribute('aria-label', 'Spracheingabe beenden');
     dictation.timer = setInterval(() => {
-      for (let i = 1; i < voiceBars.length; i++) {
-        voiceBars[i - 1].style.height = voiceBars[i].style.height;
-      }
-      voiceBars.at(-1).style.height = (2 + 19 * Math.sqrt(Math.min(100, dictation.peak) / 100)) + 'px';
+      levels.shift();
+      levels.push(10 * Math.sqrt(Math.min(100, dictation.peak) / 100));
+      drawVoiceLine();
       dictation.peak *= .48;
     }, 65);
   }
   if (type === 'level') dictation.peak = Math.max(dictation.peak, Number(value) || 0);
-  if (type === 'retry') say('Nicht verstanden. Bitte sprich noch einmal.');
-  if (type === 'text' && value) {
-    appendPrompt((/\S$/.test(promptInput.textContent) ? ' ' : '') + value);
-    promptInput.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: value }));
-  }
+  if (type === 'retry') say('Unsicher erkannt. Bitte prüfe den Text.');
+});
+promptInput.addEventListener('beforeinput', () => {
+  if (dictation && !dictation.discard) stopVoice(true);
 });
 voiceButton.onclick = async () => {
   if (dictation) return stopVoice();
-  promptInput.focus();
+  if (voiceButton.disabled) return;
+  voiceButton.disabled = true;
+  try {
+    const mode = localStorage.voiceMode || await api.voiceChoose();
+    if (!mode) return;
+    localStorage.voiceMode = mode;
+    updateVoiceTitle();
+    promptInput.focus();
+    if (mode === 'windows') {
+      if (!await api.voiceWindows()) say('Klicke ins Eingabefeld und drücke Win + H.');
+      return;
+    }
+  } catch (error) { say(errMsg(error)); return; }
+  finally { voiceButton.disabled = false; }
   dictation = { peak: 0 };
   dictation.done = new Promise(resolve => { dictation.resolve = resolve; });
-  voiceBars.forEach(bar => bar.style.height = '2px');
+  levels.fill(0);
+  drawVoiceLine();
+  voiceButton.title = 'Diktat beenden';
   voiceButton.classList.add('listening');
   voiceButton.setAttribute('aria-label', 'Mikrofon wird gestartet');
   voiceButton.setAttribute('aria-pressed', 'true');

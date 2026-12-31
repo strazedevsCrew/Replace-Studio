@@ -1,7 +1,7 @@
 {
-  "name": "nodus",
-  "version": "2.0.663",
-  "description": "Nodus – Code-Editor mit Codex",
+  "name": "code-studio",
+  "version": "2.0.668",
+  "description": "Code Studio – Code-Editor mit Codex",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -13,7 +13,7 @@
   },
   "build": {
     "appId": "de.replacestudio.app",
-    "productName": "Nodus",
+    "productName": "Code Studio",
     "files": [
       "main.js",
       "dictation.js",
@@ -67,8 +67,8 @@
       "perMachine": false,
       "createStartMenuShortcut": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Nodus",
-      "artifactName": "Nodus-Setup-${version}.exe",
+      "shortcutName": "Code Studio",
+      "artifactName": "Code-Studio-Setup-${version}.exe",
       "guid": "41d7899d-2818-514c-a27f-7bed24ef385b"
     },
     "linux": {

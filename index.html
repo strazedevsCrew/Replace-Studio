@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; frame-src about: data:">
-<title>Nodus</title>
+<title>Code Studio</title>
 <link rel="icon" type="image/png" href="build/icon.png">
 <link rel="stylesheet" href="typography.css">
 <style>
@@ -260,13 +260,13 @@ body.resizing-chat,body.resizing-chat *{cursor:col-resize!important;user-select:
 #ed.syntax-loading #ta,#ed.syntax-loading #code-view,#ed.syntax-loading #ln,#ed.syntax-loading #code-minimap{visibility:hidden}
 #code-minimap{position:absolute;right:0;top:0;bottom:var(--editor-scrollbar-height);width:80px;overflow:hidden;z-index:2;background:linear-gradient(to bottom,rgba(30,30,30,.92) 0%,rgba(30,30,30,0) 100%) top / 100% var(--minimap-code-end,0px) no-repeat;cursor:pointer;touch-action:none;user-select:none}
 #minimap-code{position:absolute;left:5px;top:0;padding:12px 0;tab-size:2;white-space:pre;color:var(--code-fg);opacity:.85;transform-origin:top left;pointer-events:none}
-#minimap-viewport{position:absolute;left:0;right:0;top:0;background:rgba(128,128,128,.20);pointer-events:none}
-#code-minimap:hover #minimap-viewport{background:rgba(128,128,128,.28)}
+#minimap-viewport{position:absolute;left:0;right:0;top:0;background:rgba(128,128,128,.08);pointer-events:none}
+#code-minimap:hover #minimap-viewport{background:rgba(128,128,128,.15)}
 #minimap-errors{position:absolute;inset:0;pointer-events:none;z-index:1}
 #minimap-cursor{position:absolute;left:5px;right:5px;background:rgba(205,205,205,.26);pointer-events:none}
 .minimap-error{position:absolute;left:3px;right:3px;height:4px;padding:0;border:0;border-radius:1px;background:#ef7676;box-shadow:0 0 0 1px rgba(0,0,0,.2);cursor:pointer;pointer-events:auto}
 .minimap-error:hover,.minimap-error:focus-visible{background:#ffaaaa;outline:1px solid #ffaaaa;outline-offset:1px}
-#code-minimap:active #minimap-viewport,#code-minimap.dragging #minimap-viewport{background:rgba(128,128,128,.34)}
+#code-minimap:active #minimap-viewport,#code-minimap.dragging #minimap-viewport{background:rgba(128,128,128,.22)}
 @media(prefers-reduced-motion:reduce){#minimap-viewport{transition:none}}
 .code-suggestions{position:absolute;z-index:5;min-width:190px;max-width:320px;max-height:220px;overflow:auto;padding:5px;background:#292929;border:0;border-radius:10px;box-shadow:0 12px 30px #000a}
 .editor-selection-measure{position:absolute;width:max-content;visibility:hidden;white-space:pre;pointer-events:none}
@@ -395,7 +395,7 @@ body.resizing-chat,body.resizing-chat *{cursor:col-resize!important;user-select:
 .activity{margin:0 0 8px;color:var(--mut);font-size:12px;white-space:normal}
 .m.a.finished:not(.e):not(.limit) .activity{--activity-label-color:#a7a7a7}
 .activity-toggle{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;margin:2px 0 5px 1px;padding:2px 0;white-space:normal;text-align:left;font-size:12px;line-height:1.4;color:var(--activity-label-color,var(--mut));transition:color .28s ease}
-.m.a.running .activity-toggle{font-size:16px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--fg)}
+.m.a.running .activity-toggle{font-size:15px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--fg)}
 .activity-dots{display:none}
 .m.a.running .activity-dots{display:flex;gap:4px;flex:none}
 .activity-dots i{width:5px;height:5px;border-radius:50%;background:var(--acc);animation:activity-dots 1.65s ease-in-out infinite}
@@ -1045,13 +1045,9 @@ main.codex-closed #mid{border-top-right-radius:var(--workspace-radius);border-bo
 #cmp .cr #voice-input.listening{flex:1 1 0;min-width:80px;color:#fff!important;background:transparent}
 #voice-input.listening .voice-mic{display:none}
 #voice-input.listening .voice-wave{display:flex}
-#voice-input .voice-wave i{display:block;flex:0 0 3px;height:3px;margin-right:2px;border-radius:3px;background:currentColor;transition:height 80ms linear,transform 80ms linear}
 #titlebar #codex-open:hover,#activity-bar #account-avatar:hover:not(:disabled),#ai .ah button[aria-expanded="false"]:hover,#ai #usgb:hover,#cmp .cr .composer-icon:not(.listening):hover,#title-menu-popup [aria-haspopup="menu"]:hover,#titlebar .title-menu[aria-expanded="false"]:hover,#titlebar #upopen:hover{
   color:#fff!important;background:transparent!important;filter:brightness(1.45)
 }
-#voice-input.listening .voice-wave i{flex:1 1 0;min-width:0;margin:0 .6px;background:#fff;transition:height 65ms linear}
-#cmp #q[data-voice]::before{display:none!important}
-#cmp #q[data-voice]::after{content:attr(data-voice);opacity:.72;pointer-events:none}
 #q[data-empty]::before{font-style:italic;transform:translateX(2px);color:#929292}
 #q:not([data-empty])::before{display:none}
 #activity-bar #account-avatar{background:transparent!important;transform:scale(1);transition:transform .18s ease,background-color .18s ease}
@@ -1219,6 +1215,18 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
   body:not(.pref-reduceMotion) :is(#tree .row,#tree .tree-root,#sres .sfile,#sres .shit){
     transition:background-color 85ms ease-out,color 85ms ease-out
   }
+  body:not(.pref-reduceMotion) :is(
+    #titlebar .title-logo,#titlebar .title-menu,#titlebar #upopen,#titlebar #codex-open,
+    #activity-bar button,.project-actions .ib,#ai .ah .ib,#cmp .cr .composer-icon,#cmp #send
+  ){
+    transition:scale 160ms ease-out,background-color 180ms ease,color 150ms ease,border-color 180ms ease,opacity 180ms ease;
+    &:is(.title-menu,#upopen,#pe){--hover-scale:1.05}
+    &:hover:not(:disabled,.listening){scale:var(--hover-scale,1.12)}
+  }
+  body:not(.pref-reduceMotion) #titlebar .window-button{
+    & svg{transition:scale 160ms ease-out}
+    &:hover:enabled svg{scale:1.12}
+  }
 }
 </style>
 <link rel="stylesheet" href="template-library.css">
@@ -1227,7 +1235,7 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
 <body>
 <header id="titlebar">
  <div class="title-left">
-  <img class="title-logo" src="build/icon.png" alt="Nodus">
+  <img class="title-logo" src="build/icon.png" alt="Code Studio">
   <nav class="studio-menubar" aria-label="Hauptmenü" role="menubar">
    <button class="title-menu" type="button" role="menuitem" data-menu="file" aria-haspopup="menu" aria-expanded="false" tabindex="0">Datei</button>
    <button class="title-menu" type="button" role="menuitem" data-menu="edit" aria-haspopup="menu" aria-expanded="false" tabindex="-1">Bearbeiten</button>
@@ -1358,7 +1366,7 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
    <input id="image-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
    <div class="cr">
     <button class="composer-icon" id="composer-add" type="button" data-i="plus" aria-label="Hinzufügen" aria-haspopup="menu" aria-controls="composer-add-menu" aria-expanded="false"></button>
-    <button class="composer-icon" id="voice-input" type="button" aria-label="Spracheingabe" aria-pressed="false"><svg class="voice-mic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span class="voice-wave" aria-hidden="true"></span></button>
+    <button class="composer-icon" id="voice-input" type="button" aria-label="Spracheingabe" aria-pressed="false"><svg class="voice-mic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span class="voice-wave" aria-hidden="true"><svg width="100%" height="24" viewBox="0 0 320 24" preserveAspectRatio="none"><path fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0 12H320"/></svg></span></button>
     <button class="composer-icon" id="pmo" aria-label="Zugriffsmodus wählen"></button>
     <button class="composer-icon" id="goal-chip" hidden type="button" data-i="target" aria-label="Ziel festlegen" aria-pressed="false" data-plan-hint="Ziel festlegen"></button>
     <button class="composer-icon" id="plan-chip" hidden type="button" data-i="lightbulb" aria-label="Plan erstellen" aria-pressed="false" data-plan-hint="Plan erstellen"></button>
@@ -1408,7 +1416,7 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
 </aside>
 <div id="upmodal" hidden role="dialog" aria-modal="true" aria-labelledby="uptitle" aria-describedby="uptext">
  <div id="upcard">
-  <div class="up-top"><span>NODUS</span><button id="updismiss" type="button" aria-label="Update-Dialog schließen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="up-top"><span>CODE STUDIO</span><button id="updismiss" type="button" aria-label="Update-Dialog schließen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <div id="uphead"><div id="upicon" aria-hidden="true"></div><span class="up-eyebrow">Updates</span></div>
   <h2 id="uptitle">Updates</h2><p id="uptext" role="status" aria-live="polite" hidden></p>
   <div class="up-versions"><div><span>Aktuelle Softwareversion</span><strong id="upinstalled">–</strong></div><span class="up-arrow" aria-hidden="true">→</span><div><span id="upversion-label">Verfügbar</span><strong id="upversion">–</strong></div></div>
@@ -1419,9 +1427,9 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
 </div>
 <div id="discord-modal" hidden role="dialog" aria-modal="true" aria-labelledby="discord-title" aria-describedby="discord-description">
   <div id="discord-card">
-    <div class="discord-heading"><div><h2 id="discord-title">Zeig, woran du arbeitest.</h2><p id="discord-description">Verbinde Nodus mit deiner Discord-Aktivität.</p></div><button id="discord-close" type="button" aria-label="Schließen" title="Schließen">×</button></div>
-    <div class="discord-preview" aria-label="Beispiel einer Discord-Aktivität"><img src="build/icon.png" alt=""><div><small>SO KANN ES AUSSEHEN</small><strong>Nodus</strong><span>Programmiert mit Nodus</span></div></div>
-    <div class="discord-step"><span class="discord-step-number" aria-hidden="true">1</span><div><span class="discord-step-title">Einmalig eine Discord-App anlegen</span><p>Erstelle im Developer Portal eine Anwendung namens „Nodus“. Kopiere dort die Application ID.</p><button id="discord-help" type="button">Developer Portal öffnen ↗</button></div></div>
+    <div class="discord-heading"><div><h2 id="discord-title">Zeig, woran du arbeitest.</h2><p id="discord-description">Verbinde Code Studio mit deiner Discord-Aktivität.</p></div><button id="discord-close" type="button" aria-label="Schließen" title="Schließen">×</button></div>
+    <div class="discord-preview" aria-label="Beispiel einer Discord-Aktivität"><img src="build/icon.png" alt=""><div><small>SO KANN ES AUSSEHEN</small><strong>Code Studio</strong><span>Programmiert mit Code Studio</span></div></div>
+    <div class="discord-step"><span class="discord-step-number" aria-hidden="true">1</span><div><span class="discord-step-title">Einmalig eine Discord-App anlegen</span><p>Erstelle im Developer Portal eine Anwendung namens „Code Studio“. Kopiere dort die Application ID.</p><button id="discord-help" type="button">Developer Portal öffnen ↗</button></div></div>
     <div class="discord-step"><span class="discord-step-number" aria-hidden="true">2</span><div><label for="discord-id">ID einfügen und verbinden</label><p id="discord-id-description">Die ID ist eine 17- bis 20-stellige Zahl. Kein Passwort und kein Token nötig.</p><input id="discord-id" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="discord-id-description discord-hint" placeholder="Application ID einfügen"></div></div>
     <div id="discord-hint" role="status" aria-live="polite"></div>
     <div id="discord-actions"><button id="discord-disconnect" type="button" class="tb" hidden>Verbindung trennen</button><button id="discord-connect" type="button" class="pri">Aktivität aktivieren</button></div>

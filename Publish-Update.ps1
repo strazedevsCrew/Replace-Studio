@@ -1,4 +1,5 @@
 param(
+  [switch]$BuildOnly,
   [switch]$UseExistingBuild,
   [switch]$SkipLocalUpdateHint
 )
@@ -27,11 +28,14 @@ foreach ($section in $notes.sections) {
 
 # Keep every release bundled, including versions skipped by the user.
 $history = Get-Content -LiteralPath 'release-history.json' -Raw -Encoding UTF8 | ConvertFrom-Json
-$history = @($notes) + @($history | Where-Object { $_.version -ne $notes.version })
-$historyJson = ConvertTo-Json -InputObject $history -Depth 10
-[IO.File]::WriteAllText((Join-Path $PSScriptRoot 'release-history.json'), $historyJson, (New-Object Text.UTF8Encoding($false)))
-
-if (-not $UseExistingBuild) {
+if ($UseExistingBuild) {
+  if (($history[0] | ConvertTo-Json -Depth 10) -cne ($notes | ConvertTo-Json -Depth 10)) {
+    throw 'Release history does not match the existing build notes.'
+  }
+} else {
+  $history = @($notes) + @($history | Where-Object { $_.version -ne $notes.version })
+  $historyJson = ConvertTo-Json -InputObject $history -Depth 10
+  [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'release-history.json'), $historyJson, (New-Object Text.UTF8Encoding($false)))
   & npm.cmd version patch --no-git-tag-version
   if ($LASTEXITCODE -ne 0) { throw 'Die Versionsnummer konnte nicht erhöht werden.' }
   & npm.cmd run dist -- --win --x64 --publish never
@@ -40,7 +44,7 @@ if (-not $UseExistingBuild) {
 
 $version = (Get-Content -LiteralPath 'package.json' -Raw | ConvertFrom-Json).version
 $tag = "v$version"
-$installer = Join-Path $PSScriptRoot "dist/Nodus-Setup-$version.exe"
+$installer = Join-Path $PSScriptRoot "dist/Code-Studio-Setup-$version.exe"
 $blockmap = "$installer.blockmap"
 $manifest = Join-Path $PSScriptRoot 'dist/latest.yml'
 foreach ($file in @($installer, $blockmap, $manifest)) {
@@ -49,7 +53,7 @@ foreach ($file in @($installer, $blockmap, $manifest)) {
 
 $manifestText = Get-Content -LiteralPath $manifest -Raw
 if ($manifestText -notmatch "(?m)^version: $([regex]::Escape($version))\s*$" -or
-    $manifestText -notmatch "(?m)^path: Nodus-Setup-$([regex]::Escape($version))\.exe\s*$") {
+    $manifestText -notmatch "(?m)^path: Code-Studio-Setup-$([regex]::Escape($version))\.exe\s*$") {
   throw 'latest.yml gehört nicht zur aktuellen Version.'
 }
 $expectedHash = [regex]::Match($manifestText, '(?m)^sha512: (\S+)\s*$').Groups[1].Value
@@ -58,6 +62,8 @@ $installerStream = [IO.File]::OpenRead($installer)
 try { $actualHash = [Convert]::ToBase64String($hashAlgorithm.ComputeHash($installerStream)) }
 finally { $installerStream.Dispose(); $hashAlgorithm.Dispose() }
 if ($expectedHash -ne $actualHash) { throw 'Die Prüfsumme des Installers stimmt nicht mit latest.yml überein.' }
+
+if ($BuildOnly) { return }
 
 if (-not ('ReplaceStudioWindowsCredential' -as [type])) {
   Add-Type @'
@@ -99,7 +105,7 @@ if (-not $token) {
 $headers = @{
   Authorization = "Bearer $token"
   Accept = 'application/vnd.github+json'
-  'User-Agent' = 'Nodus-Update-Publisher'
+  'User-Agent' = 'Code-Studio-Update-Publisher'
   'X-GitHub-Api-Version' = '2022-11-28'
 }
 

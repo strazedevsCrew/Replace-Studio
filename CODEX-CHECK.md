@@ -1,3 +1,27 @@
+## 2026-12-31 / 2.0.668
+
+- Codex CLI und npm latest jeweils 0.180.0. [Changelog](https://learn.chatgpt.com/docs/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modelle](https://learn.chatgpt.com/docs/models) geprüft. check-model-freshness.cjs bestätigt alle sieben IDs.
+- main.js, preload.js und renderer.js mit der Hilfe für exec und app-server abgeglichen. JSONL, Sandbox, model_reasoning_effort und stdio bleiben kompatibel. Der Client meldet den neuen Titel Code Studio mit unveränderter interner Kennung.
+- Node-Syntaxprüfung und isolierter Electron-Test check-name-668.cjs bestanden. Windows-Produktname, Blockmap und SHA-512 des lokalen Installers geprüft.
+
+## 2026-12-31 / 2.0.667
+
+- Installierte globale npm-CLI und npm latest jeweils 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modelle](https://learn.chatgpt.com/docs/models) geprüft. check-model-freshness.cjs bestätigt alle sieben Modell-IDs.
+- main.js, preload.js und renderer.js mit der CLI-Hilfe für exec und app-server abgeglichen. JSONL, Sandbox, model_reasoning_effort und stdio bleiben kompatibel. Keine Änderungen an der Codex-Konfiguration erforderlich.
+- Node-Syntaxprüfung und isolierter Electron-Test check-voice-667.cjs bestanden. Simulierte Erkennung, Korrekturen, Linienverlauf und Windows-Auswahl geprüft. Windows-Helfer kompiliert und Fokusabbruch geprüft. Keine Mikrofonaufnahme.
+
+## 2026-12-31 / 2.0.665
+
+- Codex aus dem globalen npm-Verzeichnis und npm latest jeweils 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modelle](https://learn.chatgpt.com/docs/models) geprüft. check-model-freshness.cjs bestätigt alle sieben IDs in renderer.js.
+- main.js, preload.js und renderer.js geprüft. Die lokale Hilfe bestätigt exec mit JSONL und Sandbox sowie app-server mit stdio. Für den bestehenden Aufruf mit model_reasoning_effort und die IPC-Schnittstelle ist keine Anpassung erforderlich.
+- check-status-665.cjs mit Node auf Syntax geprüft und in Electron ausgeführt. Laufende Anzeige 15 px, abgeschlossene Anzeige 12 px.
+
+## 2026-12-31 / 2.0.664
+
+- Die globale npm-Installation und npm latest stehen auf 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. check-model-freshness.cjs bestätigt alle sieben offiziellen Modell-IDs im Renderer.
+- main.js, preload.js und renderer.js mit der Hilfe von exec und app-server abgeglichen. JSONL, Sandbox und stdio werden unterstützt. Die optionalen Parameter für Denkaufwand und Ausführlichkeit und die MCP-Fortschrittsmeldungen erfordern für die bestehende Konfiguration mit model_reasoning_effort und die Kontoabfrage keine Umstellung.
+- Syntaxprüfungen erfolgreich. Der Electron-Test prüft die Zoomstufen, die Rückkehr zur Ausgangsgröße, die Layoutmaße und reduzierte Bewegung an 14 Elementen.
+
 ## 2026-12-31 / 2.0.663
 
 - Globale npm-CLI und npm latest jeweils 0.180.0. [Changelog](https://learn.chatgpt.com/docs/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://learn.chatgpt.com/docs/config-file/config-reference) und [Modelle](https://learn.chatgpt.com/docs/models) geprüft. Der Modellabgleich bestätigt alle sieben IDs.

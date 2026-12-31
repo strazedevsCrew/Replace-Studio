@@ -13,7 +13,7 @@ const profile = process.env.REPLACE_STUDIO_PROFILE;
 // Keep the existing profile path so chats, templates and settings survive the rename.
 const baseUserData = path.join(app.getPath('appData'), 'Replace Studio');
 const currentUserData = profile ? path.join(baseUserData, 'profiles', crypto.createHash('sha256').update(profile).digest('hex')) : baseUserData;
-app.setName('Nodus');
+app.setName('Code Studio');
 app.setPath('userData', currentUserData);
 if (!profile && previousUserData && !existsSync(currentUserData)) {
   const migrationPath = currentUserData + '-migration';
@@ -115,7 +115,7 @@ public static class WindowOutline {
 function createWindow() {
   const supportsBorderColor = process.platform === 'win32' && Number(os.release().split('.')[2]) >= 22000;
   win = new BrowserWindow({
-    width: 1440, height: 900, minWidth: 760, minHeight: 480, backgroundColor: '#080808', title: 'Nodus',
+    width: 1440, height: 900, minWidth: 760, minHeight: 480, backgroundColor: '#080808', title: 'Code Studio',
     icon: path.join(__dirname, 'build', 'icon-windows.ico'),
     frame: preferences.get().windowStyle === 'native',
     show: false,
@@ -142,7 +142,7 @@ function createWindow() {
     if (!preferences.get().confirmClose || installingUpdate) return;
     const choice = dialog.showMessageBoxSync(win, {
       type: 'question',
-      message: restartRequested ? 'Nodus wirklich neu starten?' : 'Nodus wirklich schließen?',
+      message: restartRequested ? 'Code Studio wirklich neu starten?' : 'Code Studio wirklich schließen?',
       buttons: ['Abbrechen', restartRequested ? 'Neu starten' : 'Schließen'],
       defaultId: 0, cancelId: 0
     });
@@ -180,7 +180,7 @@ function toggleMini() {
     return;
   }
   miniWin = new BrowserWindow({
-    width: 420, height: 510, minWidth: 340, minHeight: 340, title: 'Nodus Mini-Chat',
+    width: 420, height: 510, minWidth: 340, minHeight: 340, title: 'Code Studio Mini-Chat',
     backgroundColor: '#202020', alwaysOnTop: true, autoHideMenuBar: true,
     icon: path.join(__dirname, 'build', 'icon-windows.ico'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
@@ -241,7 +241,7 @@ async function connectDiscord() {
   try {
     await client.login({ clientId: discordSettings.clientId });
     if (discordClient !== client) return discordState();
-    await client.setActivity({ details: 'Entwickelt mit Nodus', state: 'Im Code-Editor', startTimestamp: new Date(), instance: false });
+    await client.setActivity({ details: 'Entwickelt mit Code Studio', state: 'Im Code-Editor', startTimestamp: new Date(), instance: false });
     if (discordClient !== client) return discordState();
     discordConnected = true;
     discordError = '';
@@ -283,7 +283,7 @@ ipcMain.handle('mini:send', (_e, prompt) => {
   win.webContents.send('mini:send', prompt.trim());
   return true;
 });
-ipcMain.handle('mini:state', () => ({ project: win && !win.isDestroyed() ? win.webContents.getTitle() : 'Nodus' }));
+ipcMain.handle('mini:state', () => ({ project: win && !win.isDestroyed() ? win.webContents.getTitle() : 'Code Studio' }));
 ipcMain.on('mini:output', (_e, data) => {
   if (miniWin && !miniWin.isDestroyed()) miniWin.webContents.send('mini:output', data);
 });
@@ -349,7 +349,7 @@ ipcMain.handle('editor:browse', async (event, address) => {
   const allowed = value => { try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; } };
   if (!allowed(address)) throw new Error('Bitte eine HTTP- oder HTTPS-Adresse eingeben.');
   const browser = new BrowserWindow({
-    width: 1060, height: 760, title: 'Nodus – Browser', parent: win,
+    width: 1060, height: 760, title: 'Code Studio – Browser', parent: win,
     webPreferences: { partition: 'replace-studio-browser', contextIsolation: true, sandbox: true, nodeIntegration: false }
   });
   const contents = browser.webContents;
@@ -423,7 +423,7 @@ ipcMain.handle('editor:file', async (event, action, directory, name) => {
 ipcMain.handle('editor:workspace', async (event, action, folders) => {
   const owner = BrowserWindow.fromWebContents(event.sender);
   if (owner !== win) return null;
-  const filters = [{ name: 'Nodus Arbeitsbereich', extensions: ['replace-workspace'] }];
+  const filters = [{ name: 'Code Studio Arbeitsbereich', extensions: ['replace-workspace'] }];
   if (action === 'open') {
     const result = await dialog.showOpenDialog(owner, { filters, properties: ['openFile'] });
     if (result.canceled) return null;
@@ -923,7 +923,7 @@ function codexAccountRequest(method, params) {
         }
       }
     });
-    child.stdin.write(JSON.stringify({ id: 1, method: 'initialize', params: { clientInfo: { name: 'replace-studio', title: 'Nodus', version: app.getVersion() } } }) + '\n');
+    child.stdin.write(JSON.stringify({ id: 1, method: 'initialize', params: { clientInfo: { name: 'replace-studio', title: 'Code Studio', version: app.getVersion() } } }) + '\n');
     child.stdin.write(JSON.stringify({ method: 'initialized', params: {} }) + '\n');
   });
 }

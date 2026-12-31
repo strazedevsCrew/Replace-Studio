@@ -1,12 +1,12 @@
 {
-  "version": "2.0.663",
+  "version": "2.0.668",
   "date": "2026-12-31",
-  "title": "Weniger Text im Update-Dialog",
-  "intro": "Wenn du die neueste Version verwendest, entfällt die zusätzliche Statusmeldung.",
+  "title": "Code Studio",
+  "intro": "Dein Editor heißt jetzt Code Studio.",
   "sections": [
     {
-      "title": "Versionsvergleich",
-      "text": "Die installierte und die neueste Version bleiben sichtbar. Bei verfügbaren Updates oder Fehlern erhältst du weiterhin einen Hinweis."
+      "title": "Neuer Name unter Windows",
+      "text": "Im Startmenü, auf dem Desktop und in der Taskleiste findest du den Editor unter Code Studio. Deine Chats und Einstellungen bleiben erhalten."
     }
   ]
 }

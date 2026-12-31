@@ -25,7 +25,7 @@ public static class Dictation {
         // Keep the entire phrase together. Dropping individual words can invert a request.
         bool uncertain = result.Confidence < (result.Words.Count == 1 ? .55f : .45f)
           || result.Words.Count(w => w.Confidence < .1f) * 3 > result.Words.Count;
-        Console.WriteLine(uncertain ? "retry " : "text " + result.Text);
+        Console.WriteLine((uncertain ? "retry " : "text ") + result.Text);
       };
       engine.SpeechRecognitionRejected += (s,e) => Console.WriteLine("retry ");
       engine.RecognizeCompleted += (s,e) => {

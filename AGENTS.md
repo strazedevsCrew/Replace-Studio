@@ -19,6 +19,8 @@ Before every application update, including small UI fixes, check current Codex r
 
 ## Publishing
 
+Always commit and push completed project changes, including relevant tests and documentation, to GitHub (origin/main). Exclude credentials, local logs, screenshots from diagnostics and temporary files. Verify the remote commit. For application releases, push the matching versioned source before creating the release tag. Run Publish-Update.ps1 with -BuildOnly first, commit and push the verified version, then run it with -UseExistingBuild to publish. Verify the public release assets and provide the GitHub download link. A local build alone is incomplete.
+
 For every application update, update `release-notes.json` before publishing: set `version` to the upcoming patch version, use the release date (`YYYY-MM-DD`), and describe the actual user-visible changes in German in `title`, `intro`, and `sections` (each with `title` and `text`). The app shows these notes once per installed version. Never reuse the previous release's notes. `Publish-Update.ps1` validates the notes and publishes the same text on GitHub.
 
 After completing a requested code change, publish a new Windows patch update with `Publish-Update.ps1` and give the user the direct installer download link. The user has already authorized this recurring release step. Run the release script only after verifying the change and only when the application code or bundled assets changed. Do not create an empty release for documentation-only changes.
