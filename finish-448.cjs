@@ -1,0 +1,2 @@
+﻿const fs=require('fs');let h=fs.readFileSync('index.html','utf8');h=h.replace('#upmodal #upactions button{flex:1;','#upmodal #upactions button{text-align:center;flex:1;');fs.writeFileSync('index.html',h);
+let s=fs.readFileSync('check-update-redesign-448.cjs','utf8').replace("console.log(width,status,result);","fs.appendFileSync('update-layout-448.log',JSON.stringify({width,status,result})+'\\n');").replace('setTimeout(r,60)','setTimeout(r,250)');fs.writeFileSync('check-update-redesign-448.cjs',s);

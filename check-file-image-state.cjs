@@ -1,0 +1,10 @@
+﻿const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const s=fs.readFileSync('renderer.js','utf8'), nodes={};
+const el=tag=>({tag,style:{},classList:{remove(){}},append(x){this.child=x},removeAttribute(){},setAttribute(){},setSelectionRange(){}});
+for(const id of ['ed','empty','ln','ta','code-view','fb'])nodes['#'+id]=el(id);
+nodes['#ed'].append=v=>nodes['#editor-image-view']=v;
+const ctx={el,$:x=>nodes[x],ta:nodes['#ta'],active:'photo.PNG',files:{'photo.PNG':'data:image/png;base64,a','code.js':'hello'},closeImageTabView:()=>delete nodes['#editor-image-view'],hideSuggestions(){},stopEditorScroll(){},syncCursorLine(){},editorPaintCache:new Map([['code.js',{source:'hello'}]]),lines(){}};
+vm.createContext(ctx);
+vm.runInContext(s.slice(s.indexOf('const isEditorImage'),s.indexOf('const MAX_EDITOR_TABS')),ctx);
+vm.runInContext(s.slice(s.indexOf('function drawEd()'),s.indexOf('function lines()')),ctx);
+ctx.drawEd();assert(ctx.ta.readOnly);assert.equal(nodes['#editor-image-view'].child.src,ctx.files[ctx.active]);ctx.drawEd();assert(nodes['#editor-image-view']);ctx.active='code.js';ctx.drawEd();assert(!ctx.ta.readOnly);assert.equal(ctx.ta.value,'hello');assert(!nodes['#editor-image-view']);console.log('PASS image rendering, repeated opening, code restoration');

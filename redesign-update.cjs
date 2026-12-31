@@ -1,0 +1,14 @@
+﻿const fs=require('fs');
+let p='index.html',s=fs.readFileSync(p,'utf8');
+s=s.replace(/#upmodal #upcard\{display:grid;grid-template-columns:36px[^\n]+/, '#upmodal #upcard{display:flex;flex-direction:column;width:min(420px,100%);padding:28px;border:0;border-radius:16px;background:var(--dialog-bg);color:var(--fg);font-family:"Segoe UI",system-ui,sans-serif;box-shadow:0 24px 80px #0006}');
+s=s.replace('#uphead{display:contents}', '#uphead{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}');
+s=s.replace(/#upcard::before\{[^\n]+/, '#upcard::before{content:none}');
+s=s.replace(/#upversion\{grid-column[^\n]+/, '#upversion{padding:4px 8px;border-radius:6px;background:var(--sel);font-size:11px;line-height:18px;font-weight:400;color:var(--mut);font-variant-numeric:tabular-nums}');
+s=s.replace(/#upmodal #uptitle\{[^\n]+/, '#upmodal #uptitle{font-size:22px;font-weight:600;margin:0 0 9px;line-height:1.3;letter-spacing:-.5px}');
+s=s.replace(/#upmodal #uptext\{[^\n]+/, '#upmodal #uptext{color:var(--mut);margin:0;font-size:13px;line-height:1.65;overflow-wrap:anywhere}');
+s=s.replace('margin-top:24px;padding-top:16px;border-top:1px solid var(--sel);gap:8px','margin-top:26px;padding-top:0;border-top:0;gap:8px;flex-wrap:wrap');
+s=s.replace(/#up-progress\{grid-column:2;/, '#up-progress{');
+fs.writeFileSync(p,s,'utf8');
+p='renderer.js';s=fs.readFileSync(p,'utf8').replace("checking: 'Updates werden gesucht'", "checking: 'Nach Updates suchen'").replace("current: 'Du bist auf dem neuesten Stand'", "current: 'Nexcode ist aktuell'");fs.writeFileSync(p,s,'utf8');
+fs.writeFileSync('release-notes.json',JSON.stringify({version:'2.0.447',date:'2026-10-29',title:'Ein ruhigerer Update-Dialog',intro:'Die Update-Anzeige ist kompakter und klarer gestaltet.',sections:[{title:'Klarer Status',text:'Kürzere Überschriften, ein dezentes Versionslabel und einheitliche Abstände bei der Suche und beim Ergebnis.'},{title:'Passend zum Editor',text:'Eine randlose dunkle Card mit zurückhaltenden Buttons und gut lesbarer Typografie.'}]},null,2)+'\n','utf8');
+fs.appendFileSync('CODEX-CHECK.md','\n## 2026-10-29 / 2.0.447\n- Fresh official changelog, CLI and configuration reference opened (developers.openai.com redirects to learn.chatgpt.com). Stable 0.166.0 adds transcript navigation, Terra catalogs, queue resume and app-server lifecycle fixes. No integration migration required for this dialog change.\n- Installed npm CLI: 0.164.0; npm latest stable: 0.166.0. Global npm installation outside writable roots, upgrade deferred. Installer does not update CLI.\n- Inspected main.js exec flags and app-server bridge, preload.js IPC and renderer.js settings. Existing model selections preserved; installed exec --help confirms JSON, sandbox, ephemeral, model and config flags. No live model request.\n','utf8');

@@ -1,0 +1,16 @@
+﻿const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const source=fs.readFileSync('renderer.js','utf8');
+const ta={value:'hello hello',selectionStart:5,selectionEnd:5};
+const highlights=new Map();
+const text={length:11};
+const document={activeElement:ta,createTreeWalker(){let seen=false;return {nextNode(){if(seen)return false;seen=true;this.currentNode=text;return true;}}},createRange(){return {setStart(){},setEnd(){}}}};
+const context=vm.createContext({ta,document,CSS:{highlights},active:'test.js',codeLines:{},NodeFilter:{SHOW_TEXT:4},Highlight:class{add(){} }});
+vm.runInContext(source.slice(source.indexOf('let cursorWordPaint ='),source.indexOf('function syncCursorLine()')),context);
+const sync=()=>vm.runInContext('syncCursorWord()',context);
+sync();assert(!highlights.has('cursor-word'));
+ta.selectionStart=0;sync();assert(highlights.has('cursor-word'));
+ta.selectionStart=5;sync();assert(!highlights.has('cursor-word'));
+ta.selectionStart=0;sync();document.activeElement=null;sync();assert(!highlights.has('cursor-word'));
+document.activeElement=ta;sync();assert(highlights.has('cursor-word'));
+ta.value='hello!';ta.selectionStart=ta.selectionEnd=6;sync();assert(!highlights.has('cursor-word'));
+console.log('Word highlighting: typing, explicit selection, collapse, blur and refocus passed.');

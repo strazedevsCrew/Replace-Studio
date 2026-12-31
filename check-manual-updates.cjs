@@ -1,0 +1,22 @@
+﻿const fs = require('fs'), assert = require('assert/strict'), vm = require('vm');
+(async () => {
+let options;
+const updater = { setFeedURL(value) { options = value; } };
+require('./preferences-main')({ app: { getPath: () => __dirname + '/missing-test-profile' }, ipcMain: { handle() {} }, getUpdater: () => updater }).configureUpdater();
+const requests = [];
+const provider = require('electron-updater/out/providerFactory').createClient(options, updater, { executor: { request(r) { requests.push(r); return Promise.resolve('ok'); } } });
+for (let i=0;i<2;i++) await provider.httpRequest(new URL('https://github.com/strazedevsCrew/Replace-Studio/releases.atom'), {accept:'application/xml'});
+assert.notEqual(requests[0].path, requests[1].path);
+assert.match(requests[0].path, /nexcode_check=/);
+assert.equal(requests[0].headers.accept,'application/xml');
+assert.equal(requests[0].headers['Cache-Control'],'no-cache');
+const source=fs.readFileSync('main.js','utf8'), handlers={};
+let finish, checks=0;
+const context=vm.createContext({ipcMain:{handle:(n,h)=>handlers[n]=h},checkPromise:new Promise(r=>finish=r),checkUpdates:async()=>{checks++;return {status:'available'};}});
+vm.runInContext(source.slice(source.indexOf('let manualCheckPromise'),source.indexOf("ipcMain.handle('update:install'")),context);
+const first=handlers['update:check']();
+assert.equal(first,handlers['update:check']()); assert.equal(checks,0);
+finish(); assert.equal((await first).status,'available'); assert.equal(checks,1);
+await handlers['update:check'](); assert.equal(checks,2);
+console.log('PASS: fresh metadata, headers, queued manual check, repeated clicks');
+})().catch(e=>{console.error(e);process.exitCode=1});
