@@ -14,13 +14,14 @@
   "build": {
     "appId": "de.replacestudio.app",
     "productName": "Code Studio",
+    "asarUnpack": ["node_modules/onnxruntime-node/bin/**"],
     "files": [
       "main.js",
       "dictation.js",
       "speech-framework.js",
       "claude.js",
-      "dictation.ps1",
-      "voice-meter.ps1",
+      "whisper.cjs",
+      "capture.js",
       "git-executable.js",
       "token-usage.js",
       "roblox-project.js",
@@ -81,6 +82,7 @@
     }
   },
   "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
     "discord-rpc": "^4.0.1",
     "electron-updater": "^6.8.9",
     "emmet": "^2.4.11",

@@ -1,30 +1,35 @@
 const { spawn } = require('node:child_process');
-const fs = require('node:fs');
 const path = require('node:path');
-const { createInterface } = require('node:readline');
 
 module.exports = function registerDictation(ipcMain, getWindow) {
   const speech = require('./speech-framework')({ windows, local });
   const allowed = ({ sender, senderFrame }) => sender === getWindow()?.webContents &&
-    senderFrame === sender.mainFrame && !speech.busy && process.platform === 'win32';
+    senderFrame === sender.mainFrame && !speech.busy;
   ipcMain.handle('voice:choose', async event => {
     if (!allowed(event)) return;
     const { response } = await require('electron').dialog.showMessageBox(getWindow(), {
       title: 'Spracheingabe', message: 'Wie möchtest du diktieren?',
-      detail: 'Automatisch startet lokal und wechselt bei Problemen dauerhaft zur Windows-Spracheingabe (Win + H). Windows kann deine Sprache online bei Microsoft verarbeiten. Per Rechtsklick auf das Mikrofon kannst du die Auswahl ändern.',
-      buttons: ['Automatisch', 'Windows', 'Nur offline', 'Abbrechen'], cancelId: 3
+      detail: 'Whisper erkennt Deutsch lokal. Beim ersten Start werden etwa 250 MB von Hugging Face geladen. Windows (Win + H) kann Audio online bei Microsoft verarbeiten. Rechtsklick aufs Mikrofon ändert die Auswahl.',
+      buttons: process.platform === 'win32' ? ['Whisper (Deutsch)', 'Windows', 'Abbrechen'] : ['Whisper (Deutsch)', 'Abbrechen'],
+      cancelId: process.platform === 'win32' ? 2 : 1
     });
-    return ['auto', 'windows', 'offline'][response];
+    return response === 0 ? 'whisper' : response === 1 && process.platform === 'win32' ? 'windows' : undefined;
   });
   ipcMain.handle('voice:windows', event => {
-    if (!allowed(event)) return false;
+    if (!allowed(event) || process.platform !== 'win32') return false;
     return speech.start('windows', event.sender, event);
   });
   ipcMain.handle('voice:stop', event => {
     if (event.senderFrame === event.sender.mainFrame) speech.stop(event.sender);
   });
-  ipcMain.handle('voice:start', (event, automatic) =>
-    allowed(event) && speech.start('local', event.sender, automatic === true));
+  let active;
+  ipcMain.handle('voice:start', event => allowed(event) && speech.start('local', event.sender));
+  ipcMain.handle('voice:audio', (event, samples) => {
+    if (event.senderFrame !== event.sender.mainFrame || active?.owner !== event.sender ||
+        !active.ready || !(samples instanceof Float32Array) || samples.length > 128000) return false;
+    active.submit(samples);
+    return true;
+  });
 
   function windows(session, event) {
     const win = getWindow();
@@ -52,25 +57,11 @@ foreach ($key in 16,17,18,91,92,72) { if ([Nodus.VoiceTyping]::GetAsyncKeyState(
       child.once('error', abort);
       child.once('close', code => {
         if (code !== 0 || !session.running || win.isDestroyed() || !win.isFocused()) return abort();
-        let monitor;
-        try {
-          const meter = fs.readFileSync(path.join(__dirname, 'voice-meter.ps1'), 'utf8');
-          monitor = spawn(exe, ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(meter, 'utf16le').toString('base64')],
-            { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
-        } catch { return abort(); }
-        const stop = () => {
-          win.off('blur', stop);
+        session.cancel = () => {
+          win.off('blur', session.stop);
           session.finish('meter-end');
-          if (monitor.exitCode === null && !monitor.killed) monitor.kill();
         };
-        session.cancel = stop;
-        win.once('blur', stop);
-        monitor.once('error', stop);
-        monitor.once('close', stop);
-        createInterface({ input: monitor.stdout }).on('line', line => {
-          const level = Number(line);
-          if (Number.isFinite(level)) session.send('meter', level);
-        });
+        win.once('blur', session.stop);
         resolve(true);
       });
       child.stdin.on('error', () => {});
@@ -82,61 +73,37 @@ foreach ($key in 16,17,18,91,92,72) { if ([Nodus.VoiceTyping]::GetAsyncKeyState(
     });
   }
 
-  function local(session, automatic) {
-    const script = fs.readFileSync(path.join(__dirname, 'dictation.ps1'), 'utf8');
-    const exe = path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-    const child = spawn(exe, ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')],
-      { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] });
-    let stopping = false, failed = false, timeout;
-    const { send } = session;
-    const stop = () => {
-      if (stopping) return;
-      stopping = true;
-      clearTimeout(timeout);
-      child.stdin.end('\n');
-      timeout = setTimeout(() => child.kill(), 3200);
-    };
-    session.cancel = stop;
-    const fail = message => {
-      if (stopping) return;
-      failed = true;
-      send('error', message);
-      stop();
-    };
-    const stalled = () => fail('Die lokale Spracherkennung liefert keinen Text.');
-    timeout = setTimeout(stalled, automatic ? 6000 : 12000);
-    let rejected = 0, loudSamples = 0, waitingForSignal = false;
-    child.stdin.on('error', () => {});
-    child.on('error', error => { failed = true; send('error', error.message); });
-    createInterface({ input: child.stdout }).on('line', line => {
-      const [type, ...words] = line.split(' ');
-      if (type === 'error') return fail(words.join(' '));
-      if (!stopping && (type === 'ready' || type === 'text' || type === 'partial')) {
-        clearTimeout(timeout);
-        loudSamples = 0;
-        if (type === 'text') rejected = 0;
-        waitingForSignal = automatic && type === 'ready';
-        if (waitingForSignal) timeout = setTimeout(() => fail('Kein Mikrofonsignal.'), 12000);
-      }
-      if (automatic && !stopping) {
-        if (waitingForSignal && type === 'level' && Number(words[0]) > 0) {
-          waitingForSignal = false;
-          clearTimeout(timeout);
-        }
-        if (type === 'level' && Number(words[0]) >= 10 && ++loudSamples === 5)
-          timeout = setTimeout(stalled, 8000);
-        if (type === 'retry' && ++rejected >= 2) {
-          send(type, words.join(' '));
-          return stalled();
-        }
-      }
-      send(type, words.join(' '));
-    });
-    child.once('close', code => {
-      clearTimeout(timeout);
-      if (!failed && !stopping) send('error', 'Die lokale Spracherkennung wurde unerwartet beendet.');
+  function local(session) {
+    const { utilityProcess, app } = require('electron');
+    const child = utilityProcess.fork(path.join(__dirname, 'whisper.cjs'),
+      [path.join(app.getPath('userData'), 'speech-models')]);
+    active = session;
+    let timer;
+    session.cancel = () => {
+      clearTimeout(timer);
+      active = null;
       session.finish('end');
+      child.kill();
+    };
+    function fail(value) {
+      if (!session.running) return;
+      session.send('error', value);
+      session.stop();
+    }
+    timer = setTimeout(() => fail('Zeitüberschreitung beim Laden von Whisper.'), 600000);
+    session.submit = samples => {
+      session.ready = false;
+      timer = setTimeout(() => fail('Whisper antwortet nicht.'), 90000);
+      child.postMessage(samples.buffer);
+    };
+    child.on('message', ({ type, value }) => {
+      if (!session.running) return;
+      clearTimeout(timer);
+      if (type === 'error') return fail(value);
+      session.ready = true;
+      session.send(type, value);
     });
+    child.once('exit', () => fail('Whisper wurde unerwartet beendet.'));
     return true;
   }
 };

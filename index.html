@@ -242,13 +242,16 @@ body.resizing-chat,body.resizing-chat *{cursor:col-resize!important;user-select:
 .editor-error-fix:focus-visible{outline:2px solid #8dcf9a;outline-offset:1px}
 .editor-error-fix[hidden]{display:none}
 #ta{position:relative;flex:1;border:0;outline:0;resize:none;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff;padding-left:14px;padding-right:14px;white-space:pre;overflow:auto;tab-size:2;z-index:1}
-#ta{margin-right:80px;min-width:0;overscroll-behavior:contain}
+#ta{min-width:0;overscroll-behavior:contain}
+@container(min-width:451px){
+ body:not(.hide-minimap,.pref-no-minimap,.pref-wrap) #ta{padding-right:94px;scroll-padding-right:80px}
+}
 #ta::-webkit-scrollbar:vertical{width:0}
 #ta::-webkit-scrollbar:horizontal{height:var(--editor-scrollbar-height)}
 #ta::-webkit-scrollbar-track:horizontal{background:var(--code-bg);border-radius:0}
 .pref-light #ta::-webkit-scrollbar-thumb:horizontal{background:#20345255;background-clip:padding-box}
 .pref-light #ta::-webkit-scrollbar-thumb:horizontal:hover{background-color:#20345280}
-#code-view{right:80px;contain:paint}
+#code-view{contain:paint}
 #code-lines,#error-lines,#minimap-code{will-change:transform}
 #code-minimap{contain:layout paint}
 #tree{contain:paint;overscroll-behavior:contain}
@@ -259,7 +262,9 @@ body.resizing-chat,body.resizing-chat *{cursor:col-resize!important;user-select:
 #ed.syntax-loading #ta,#ed.syntax-loading #code-view,#ed.syntax-loading #ln,#ed.syntax-loading #code-minimap{visibility:hidden}
 #code-minimap{position:absolute;right:0;top:0;bottom:var(--editor-scrollbar-height);width:80px;overflow:hidden;z-index:2;background:linear-gradient(to bottom,rgba(30,30,30,.92) 0%,rgba(30,30,30,0) 100%) top / 100% var(--minimap-code-end,0px) no-repeat;cursor:pointer;touch-action:none;user-select:none}
 #minimap-code{position:absolute;left:5px;top:0;padding:12px 0;tab-size:2;white-space:pre;color:var(--code-fg);opacity:.85;transform-origin:top left;pointer-events:none}
-#minimap-viewport{position:absolute;left:0;right:0;top:0;background:rgba(128,128,128,.08);pointer-events:none}
+#minimap-viewport{position:absolute;left:0;right:0;top:0;background:transparent;pointer-events:none}
+#ed #minimap-code{opacity:.42;transition:opacity .15s}
+#ed #code-minimap:hover #minimap-code{opacity:.9}
 #code-minimap:hover #minimap-viewport{background:rgba(128,128,128,.15)}
 #minimap-errors{position:absolute;inset:0;pointer-events:none;z-index:1}
 #minimap-cursor{position:absolute;left:5px;right:5px;background:rgba(205,205,205,.26);pointer-events:none}
@@ -330,6 +335,12 @@ body.resizing-chat,body.resizing-chat *{cursor:col-resize!important;user-select:
 @media(max-height:550px){.chat-home-mark{display:none}}
 .m{padding:9px 12px;border-radius:12px;white-space:pre-wrap;word-break:break-word;line-height:1.5}
 .m.u{background:var(--usr);align-self:flex-end;max-width:92%;border-bottom-right-radius:4px}
+.prompt-preview{max-height:9lh;overflow:clip}
+.prompt-preview.expanded{max-height:none}
+.prompt-preview.long:not(.expanded){mask-image:linear-gradient(black 65%,transparent)}
+.m.u .prompt-toggle{display:block;margin-top:8px;padding:2px 0;background:none;border:0;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.m.u .prompt-toggle[hidden]{display:none}
+.prompt-toggle:hover{text-decoration:underline}
 .m.u a,.answer a{color:#fff;text-decoration:none;transition:color .18s ease}
 .m.u a:hover,.answer a:hover{color:#fff;text-decoration:none}
 .answer .installer-link{display:inline-block;max-width:95%}
@@ -395,6 +406,15 @@ body.resizing-chat,body.resizing-chat *{cursor:col-resize!important;user-select:
 .m.a.finished:not(.e):not(.limit) .activity{--activity-label-color:#a7a7a7}
 .activity-toggle{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;margin:2px 0 5px 1px;padding:2px 0;white-space:normal;text-align:left;font-size:12px;line-height:1.4;color:var(--activity-label-color,var(--mut));transition:color .28s ease}
 .m.a.running .activity-toggle{font-size:15px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--fg)}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  .m.a.running .activity-label{
+    color:color-mix(in srgb,currentColor 68%,transparent);
+    background:linear-gradient(105deg,transparent 38%,#fff 50%,transparent 62%) 100% 0 / 220% 100% no-repeat;
+    background-clip:text;
+    animation:activity-shimmer 2.6s linear infinite;
+  }
+  @keyframes activity-shimmer{0%{background-position:100% 0}75%,100%{background-position:0 0}}
+}
 .activity-dots{display:none}
 .m.a.running .activity-dots{display:flex;gap:4px;flex:none}
 .activity-dots i{width:5px;height:5px;border-radius:50%;background:var(--acc);animation:activity-dots 1.65s ease-in-out infinite}
@@ -1039,17 +1059,11 @@ main.codex-closed #mid{border-top-right-radius:var(--workspace-radius);border-bo
 #pe .ic{flex-shrink:0;margin:0}
 .composer-model-effort{color:#999}
 #voice-input{position:relative;width:30px;overflow:hidden}
-#voice-input .voice-wave{display:none;align-items:center;gap:0;width:100%;height:24px;overflow:hidden}
-#cmp .cr:has(#voice-input.listening) :is(.sp,#pe){display:none}
-#cmp .cr #voice-input.listening{flex:1 1 0;min-width:40px;background:transparent}
-#voice-input .voice-wave svg{width:100%;height:24px;max-width:320px;margin-left:auto}
-#voice-input.listening + #voice-pause{color:var(--composer-control,#bcbcbc)}
-#voice-input .voice-wave path{stroke:currentColor;stroke-linecap:round}
+#voice-input .voice-time{display:none}
+#cmp .cr #voice-input.listening{width:auto;flex:none;gap:6px;padding:0 10px;border-radius:16px;background:#ed535324;color:#ff8989!important}
 #voice-input.listening .voice-mic{display:none}
-#voice-input.listening .voice-wave{display:flex}
-#voice-pause{order:5;width:28px;height:28px;border-radius:50%;color:#fff;background:#ffffff1a}
-#voice-pause:hover{background:#ffffff30}
-#voice-pause[hidden]{display:none}
+#voice-input.listening .voice-time{display:flex;align-items:center;gap:6px;font:500 12px system-ui;font-variant-numeric:tabular-nums}
+#voice-input.listening .voice-time:before{content:"";width:8px;height:8px;border-radius:2px;background:currentColor}
 #titlebar #codex-open:hover,#activity-bar #account-avatar:hover:not(:disabled),#ai .ah button[aria-expanded="false"]:hover,#ai #usgb:hover,#cmp .cr .composer-icon:not(.listening):hover,#title-menu-popup [aria-haspopup="menu"]:hover,#titlebar .title-menu[aria-expanded="false"]:hover,#titlebar #upopen:hover{
   color:#fff!important;background:transparent!important;filter:brightness(1.45)
 }
@@ -1221,7 +1235,7 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
     transition:background-color 85ms ease-out,color 85ms ease-out
   }
   body:not(.pref-reduceMotion) :is(
-    #titlebar .title-logo,#titlebar .title-menu,#titlebar #upopen,#titlebar #codex-open,
+    #titlebar .title-menu,#titlebar #upopen,#titlebar #codex-open,
     #activity-bar button,.project-actions .ib,#ai .ah .ib,#cmp .cr .composer-icon,#cmp #send
   ){
     transition:background-color 180ms ease,color 150ms ease,border-color 180ms ease,opacity 180ms ease;
@@ -1246,7 +1260,7 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
 <body>
 <header id="titlebar">
  <div class="title-left">
-  <img class="title-logo" src="build/icon.png" alt="Code Studio">
+  <img class="title-logo" src="build/icon.png" alt="Code Studio" draggable="false">
   <nav class="studio-menubar" aria-label="Hauptmenü" role="menubar">
    <button class="title-menu" type="button" role="menuitem" data-menu="file" aria-haspopup="menu" aria-expanded="false" tabindex="0">Datei</button>
    <button class="title-menu" type="button" role="menuitem" data-menu="edit" aria-haspopup="menu" aria-expanded="false" tabindex="-1">Bearbeiten</button>
@@ -1378,8 +1392,7 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
    <input id="image-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
    <div class="cr">
     <button class="composer-icon" id="composer-add" type="button" data-i="plus" aria-label="Hinzufügen" aria-haspopup="menu" aria-controls="composer-add-menu" aria-expanded="false"></button>
-    <button class="composer-icon" id="voice-input" type="button" aria-label="Spracheingabe" aria-pressed="false"><svg class="voice-mic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span class="voice-wave" aria-hidden="true"><svg width="100%" height="24" viewBox="0 0 320 24" preserveAspectRatio="none"><path fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="M0 12H320"/></svg></span></button>
-    <button class="composer-icon" id="voice-pause" type="button" hidden aria-label="Diktat pausieren" title="Diktat pausieren"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2" width="3" height="12" rx="1"/><rect x="9.5" y="2" width="3" height="12" rx="1"/></svg></button>
+    <button class="composer-icon" id="voice-input" type="button" aria-label="Spracheingabe" aria-pressed="false"><svg class="voice-mic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span class="voice-time" aria-hidden="true"></span></button>
     <button class="composer-icon" id="pmo" aria-label="Zugriffsmodus wählen"></button>
     <button class="composer-icon" id="goal-chip" hidden type="button" data-i="target" aria-label="Ziel festlegen" aria-pressed="false" data-plan-hint="Ziel festlegen"></button>
     <button class="composer-icon" id="plan-chip" hidden type="button" data-i="lightbulb" aria-label="Plan erstellen" aria-pressed="false" data-plan-hint="Plan erstellen"></button>

@@ -189,7 +189,14 @@ function toggleMini() {
   miniWin.on('closed', () => { miniWin = null; });
 }
 app.whenReady().then(() => {
-  require('electron').session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
+  const permissions = require('electron').session.defaultSession;
+  const editor = page => page && page === win?.webContents &&
+    page.getURL().split('#')[0] === require('url').pathToFileURL(path.join(__dirname, 'index.html')).href;
+  permissions.setPermissionCheckHandler((page, permission, origin, details) =>
+    !!editor(page) && permission === 'media' && details.mediaType === 'audio');
+  permissions.setPermissionRequestHandler((page, permission, callback, details) =>
+    callback(!!editor(page) && details.isMainFrame && permission === 'media' &&
+      details.mediaTypes?.length === 1 && details.mediaTypes[0] === 'audio'));
   createWindow(); initUpdates(); initDiscord(); globalShortcut.register(preferences.get().miniShortcut || 'Control+Alt+Y', toggleMini);
 });
 app.on('window-all-closed', () => { if (!installingUpdate) app.quit(); });
