@@ -1,5 +1,21 @@
 [
   {
+    "version": "2.0.670",
+    "date": "2026-12-31",
+    "title": "Neue Icons im Chat",
+    "intro": "Im Chat und Mini-Chat erkennst du GitHub-Links und erfolgreiche Prüfungen an eigenen Symbolen.",
+    "sections": [
+      {
+        "title": "Aktivitäten auf einen Blick",
+        "text": "Während Code Studio arbeitet, zeigen passende Icons Git-Befehle, Tests und Builds an. Nach Abschluss erscheint ein Haken, bei Fehlern ein Fehlersymbol."
+      },
+      {
+        "title": "Emojis in Antworten",
+        "text": "Für häufige Emojis verwendet Code Studio jetzt das mitgelieferte Icon-Set. Deine Nachrichten und Codebeispiele bleiben unverändert."
+      }
+    ]
+  },
+  {
     "version": "2.0.669",
     "date": "2026-12-31",
     "title": "Kürzerer Update-Dialog",

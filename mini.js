@@ -12,6 +12,18 @@ window.addEventListener('storage', event => {
 
 const prompt = document.querySelector('#prompt'), messages = document.querySelector('#messages'), state = document.querySelector('#state');
 let current = null;
+function miniAnswer(node, text) {
+  node.dataset.raw = text;
+  node.replaceChildren();
+  for (const part of text.split(/(```[\s\S]*?(?:```|$)|`[^`\n]*(?:`|$))/g)) {
+    if (!part || part.startsWith('`')) { node.append(part); continue; }
+    const span = document.createElement('span');
+    span.textContent = part;
+    chatIcons.decorate(span);
+    node.append(span);
+  }
+  messages.scrollTop = messages.scrollHeight;
+}
 function add(text, kind) { const node = document.createElement('div'); node.className = 'entry ' + kind; node.textContent = text; messages.append(node); messages.scrollTop = messages.scrollHeight; return node; }
 async function send() {
   const value = prompt.value.trim(); if (!value) return;
@@ -23,8 +35,12 @@ prompt.addEventListener('keydown', event => { if (event.key === 'Enter' && !even
 api.onMiniFocus(() => prompt.focus());
 api.onMiniOutput(data => {
   if (data.type === 'start') { current = add('', 'answer'); state.textContent = 'Codex arbeitet …'; }
-  else if (data.type === 'text') { if (!current) current = add('', 'answer'); current.textContent = data.text || ''; messages.scrollTop = messages.scrollHeight; }
-  else if (data.type === 'done') { if (current) current.textContent = data.text || current.textContent || 'Auftrag abgeschlossen.'; current = null; state.textContent = data.error ? 'Auftrag fehlgeschlagen' : 'Fertig'; }
-  else if (data.type === 'error') { add(data.text, 'answer'); state.textContent = ''; }
+  else if (data.type === 'text') { if (!current) current = add('', 'answer'); miniAnswer(current, data.text || ''); }
+  else if (data.type === 'done') {
+    if (current) miniAnswer(current, data.text || current.dataset.raw || 'Auftrag abgeschlossen.');
+    current = null;
+    state.replaceChildren(chatIcons.image(data.error ? 'fehler' : 'haken'), data.error ? 'Auftrag fehlgeschlagen' : 'Fertig');
+  }
+  else if (data.type === 'error') { add(data.text, 'answer').prepend(chatIcons.image('fehler')); state.textContent = ''; }
 });
 prompt.focus();

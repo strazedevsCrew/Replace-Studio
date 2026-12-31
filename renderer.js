@@ -11,7 +11,7 @@ const errMsg = e => String(e && e.message || e).replace(/^Error invoking remote 
 const storedAccent = localStorage.getItem('replace-studio-accent');
 if (/^#[\da-f]{6}$/i.test(storedAccent)) document.documentElement.style.setProperty('--accent-choice', storedAccent);
 
-/* ---------- Icons (alles als SVG, keine Emojis) ---------- */
+/* ---------- SVG-Bedienelemente ---------- */
 const P = {
   'arrow-left': '<path d="m12 5-7 7 7 7M5 12h14"/>',
   'square-pen': '<path d="M12 4H7a4 4 0 0 0-4 4v9a4 4 0 0 0 4 4h9a4 4 0 0 0 4-4v-5"/><path d="m16 3-7.5 7.5L8 15l4.5-.5L20 7a2.83 2.83 0 0 0-4-4Z"/>',
@@ -2906,7 +2906,7 @@ function render(box, t, persistentActivity = null) {
   } else box.replaceChildren(...(persistentActivity ? [persistentActivity] : []));
   if (box.closest('.m.e')) {
     box.setAttribute('role', 'status');
-    box.textContent = chatErrorText(t);
+    box.replaceChildren(chatIcons.image('fehler'), chatErrorText(t));
     return;
   }
   box.removeAttribute('role');
@@ -2935,6 +2935,7 @@ function render(box, t, persistentActivity = null) {
       }
     }
   });
+  box.querySelectorAll('p,li,h1,h2,h3,td,th').forEach(chatIcons.decorate);
 }
 function showActivity(b, status) {
   if (!b || b.x.t || !status || b.x.finished) return;
@@ -3025,7 +3026,8 @@ function durationLabel(x) {
   return (x.interrupted ? 'Unterbrochen · ' + time : x.started && !x.finished ? 'Arbeitet · ' + time : x.duration != null ? 'Dauer: ' + time : 'Ergebnis') + (tokens != null ? ' · ' + Number(tokens).toLocaleString('de-DE') + ' Tokens' : '');
 }
 function updateDurationLabel(label, x) {
-  label.textContent = durationLabel(x);
+  const status = x.limit || x.interrupted ? 'warnung' : x.e ? 'fehler' : x.finished ? 'haken' : x.queued ? 'stoppuhr_gelb' : null;
+  label.replaceChildren(...(status ? [chatIcons.image(status)] : []), durationLabel(x));
   label.title = x.usage ? 'Eingabe: ' + Number(x.usage.input_tokens || 0).toLocaleString('de-DE') + ' · Cache: ' + Number(x.usage.cached_input_tokens || 0).toLocaleString('de-DE') + ' · Ausgabe: ' + Number(x.usage.output_tokens || 0).toLocaleString('de-DE') + ' Tokens' : 'Codex hat noch keinen Verbrauch gemeldet';
   const log = label.parentElement?.parentElement?.querySelector('pre');
   if (log) log.textContent = activityLogText(x);
@@ -3457,6 +3459,7 @@ api.onActivity(event => {
   if (event.type === 'turn.completed' && event.usage) { cur.x.usage = event.usage; updateDurationLabel(cur.label, cur.x); saveSoon(); return; }
   const status = preciseActivityText(event);
   if (!status) return;
+  cur.label.parentElement.querySelector('.activity-dots').replaceChildren(chatIcons.image(chatIcons.activity(event)));
   showActivity(cur, status);
   saveSoon();
 });

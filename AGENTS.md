@@ -2,6 +2,8 @@
 
 ## UI style
 
+Use the bundled freestanding icons in icons-chat/ for assistant emojis and activity feedback in both chats. Keep GitHub, checks and completion states consistent through chat-icons.js. Preserve code and user input verbatim.
+
 German UI and release texts must use correct German spelling with ä, ö, ü, Ä, Ö, Ü, ß and „German quotation marks“. Save text files explicitly as UTF-8. Never pass non-ASCII source text through a Windows PowerShell native-command pipe with its default encoding; use UTF-8 files or Unicode-safe editing tools. Check changed German texts for replacement characters and corrupted question marks before publishing.
 
 Cards, dialogs, popovers, tooltips, and context menus must have no outer border. Keep this consistent for new surfaces; preserve internal separators and keyboard focus indicators.
