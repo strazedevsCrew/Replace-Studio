@@ -1022,7 +1022,7 @@ function drawUpdate() {
     : installing ? 'Installation wird gestartet …' : downloaded ? 'Download abgeschlossen' : '0 % · ' + bytes(0);
   if (installing) { m.hidden = false; m.classList.remove('is-closing'); }
   const messages = {
-    current: update.latest && update.latest !== update.version ? 'Deine installierte Version ist neuer als die veröffentlichte Version. Ein Downgrade ist nicht nötig.' : 'Code Studio ist auf dem neuesten Stand.',
+    current: update.latest && update.latest !== update.version ? 'Deine installierte Version ist neuer als die veröffentlichte Version. Ein Downgrade ist nicht nötig.' : '',
     disabled: 'In der Entwicklungsversion sind Updates deaktiviert. Installierte Versionen können direkt hier aktualisiert werden.',
     ready: update.message,
     error: (update.phase === 'download' ? 'Der Download konnte nicht abgeschlossen werden. ' : update.phase === 'install' ? 'Die Installation konnte nicht gestartet werden. ' : 'Die Update-Quelle ist gerade nicht erreichbar. ') + 'Bitte versuche es erneut.'
@@ -1050,7 +1050,9 @@ function drawUpdate() {
   const statusIcon = { checking: 'stoppuhr_gelb', available: 'download', downloading: 'download',
     ready: 'haken', current: 'haken', installing: 'rakete', error: 'warnung' }[s] || 'info';
   if (heading.dataset.status !== s || !heading.firstElementChild) {
-    heading.replaceChildren(chatIcons.image(statusIcon), title || 'Updates');
+    const label = document.createElement('span');
+    label.textContent = title || 'Updates';
+    heading.replaceChildren(chatIcons.image(statusIcon), label);
     heading.dataset.status = s;
   }
   trigger.setAttribute('aria-label', title ? title + (s === 'downloading' ? ': ' + buttonPercent + ' %' : '') + ' – Update-Dialog öffnen' : 'Update-Dialog öffnen');

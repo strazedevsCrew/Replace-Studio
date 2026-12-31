@@ -1,5 +1,41 @@
 [
     {
+        "version":  "2.0.686",
+        "date":  "2027-01-01",
+        "title":  "Sanfte Übergänge",
+        "intro":  "Im Update-Dialog erscheinen Symbol und Titel leicht versetzt.",
+        "sections":  [
+                         {
+                             "title":  "Statuswechsel",
+                             "text":  "Die Überschrift blendet sich beim Öffnen und bei einem neuen Status weich ein. Bei reduzierter Bewegung erscheint sie sofort."
+                         }
+                     ]
+    },
+    {
+        "version":  "2.0.685",
+        "date":  "2026-12-31",
+        "title":  "Windows-Diktat",
+        "intro":  "Die Spracheingabe prüft beim Start das richtige Eingabefeld.",
+        "sections":  [
+                         {
+                             "title":  "Mikrofon",
+                             "text":  "Win + H wird ausgelöst, wenn das Diktatfeld den Fokus hat und Text annehmen kann."
+                         }
+                     ]
+    },
+    {
+        "version":  "2.0.684",
+        "date":  "2026-12-31",
+        "title":  "Kompaktere Update-Ansicht",
+        "intro":  "Bei aktueller Version bleibt die Versionsnummer sichtbar.",
+        "sections":  [
+                         {
+                             "title":  "Statusanzeige",
+                             "text":  "Der Hinweis unter der Versionsnummer entfällt, wenn Code Studio aktuell ist."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.683",
         "date":  "2026-12-31",
         "title":  "Claude direkt anmelden",

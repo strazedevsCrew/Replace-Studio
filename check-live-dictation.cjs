@@ -5,6 +5,7 @@ app.whenReady().then(async () => {
   const win = new BrowserWindow({show:false,webPreferences:{offscreen:true}});
   await win.loadFile('index.html');
   const src = fs.readFileSync('renderer.js','utf8');
+  const guard = fs.readFileSync('dictation.js','utf8').match(/executeJavaScript\("([^"]+)"\)/)[1];
   const result = await win.webContents.executeJavaScript(`(async()=>{
     const $=s=>document.querySelector(s), promptInput=$('#q'), say=console.log, errMsg=String;
     let emit;
@@ -12,8 +13,11 @@ app.whenReady().then(async () => {
     ${src.slice(src.indexOf('let dictation = null'),src.indexOf('const folderFilter ='))}
     document.body.append($('#prompt-input'));
     promptInput.textContent='Start';
+    promptInput.focus();
+    if (document.activeElement !== promptInput || (${guard})) throw Error('chat focus');
     localStorage.voiceMode='windows';
     await voiceButton.onclick();
+    if (!(${guard})) throw Error('Windows dictation focus');
     for (const phrase of ['Eins.', 'Zwei.', 'Drei.']) {
       voicePreview.dispatchEvent(new CompositionEvent('compositionstart'));
       voicePreview.value='Entwurf…';

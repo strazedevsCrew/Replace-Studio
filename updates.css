@@ -127,3 +127,15 @@ body #titlebar #upopen.sm:focus-visible{outline:2px solid currentColor;outline-o
 
 #upmodal #upcard #uptitle{display:flex;align-items:center;gap:10px;padding-right:24px}
 #upmodal #upcard #uptitle img{flex:none;margin:0!important}
+@keyframes update-symbol-in {
+  from { opacity:0; transform:translateY(3px) scale(.86) }
+  to { opacity:1; transform:none }
+}
+@keyframes update-title-in {
+  from { opacity:0; transform:translateY(5px) }
+  to { opacity:1; transform:none }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #upmodal #upcard #uptitle > img { animation:update-symbol-in 360ms cubic-bezier(.2,.8,.25,1) backwards }
+  #upmodal #upcard #uptitle > span { animation:update-title-in 330ms 45ms cubic-bezier(.2,.8,.25,1) backwards }
+}

@@ -1,16 +1,12 @@
 {
-  "version": "2.0.683",
-  "date": "2026-12-31",
-  "title": "Claude direkt anmelden",
-  "intro": "Die Modellauswahl zeigt den Anmeldestatus von Claude Code.",
+  "version": "2.0.686",
+  "date": "2027-01-01",
+  "title": "Sanfte Übergänge",
+  "intro": "Im Update-Dialog erscheinen Symbol und Titel leicht versetzt.",
   "sections": [
     {
-      "title": "Claude Code",
-      "text": "Starte die Browser-Anmeldung im Modellmenü und sende Bilder zusammen mit deiner Nachricht."
-    },
-    {
-      "title": "Dezenter Hover",
-      "text": "Beim Kopieren und in der Modellauswahl wird nur der Inhalt heller."
+      "title": "Statuswechsel",
+      "text": "Die Überschrift blendet sich beim Öffnen und bei einem neuen Status weich ein. Bei reduzierter Bewegung erscheint sie sofort."
     }
   ]
 }
