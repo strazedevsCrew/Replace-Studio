@@ -19,7 +19,14 @@ public static class Dictation {
       if (String.IsNullOrEmpty(file)) engine.SetInputToDefaultAudioDevice();
       else engine.SetInputToWaveFile(file);
       engine.AudioLevelUpdated += (s,e) => Console.WriteLine("level " + e.AudioLevel);
-      engine.SpeechRecognized += (s,e) => Console.WriteLine("text " + e.Result.Text);
+      engine.SpeechHypothesized += (s,e) => Console.WriteLine("partial " + e.Result.Text);
+      engine.SpeechRecognized += (s,e) => {
+        var result = e.Result;
+        // Keep the entire phrase together. Dropping individual words can invert a request.
+        bool uncertain = result.Confidence < (result.Words.Count == 1 ? .55f : .45f)
+          || result.Words.Count(w => w.Confidence < .1f) * 3 > result.Words.Count;
+        Console.WriteLine(uncertain ? "retry " : "text " + result.Text);
+      };
       engine.SpeechRecognitionRejected += (s,e) => Console.WriteLine("retry ");
       engine.RecognizeCompleted += (s,e) => {
         if (e.Error != null) Console.WriteLine("error " + e.Error.Message);

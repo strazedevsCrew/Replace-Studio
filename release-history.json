@@ -1,5 +1,61 @@
 [
     {
+        "version":  "2.0.663",
+        "date":  "2026-12-31",
+        "title":  "Weniger Text im Update-Dialog",
+        "intro":  "Wenn du die neueste Version verwendest, entfällt die zusätzliche Statusmeldung.",
+        "sections":  [
+                         {
+                             "title":  "Versionsvergleich",
+                             "text":  "Die installierte und die neueste Version bleiben sichtbar. Bei verfügbaren Updates oder Fehlern erhältst du weiterhin einen Hinweis."
+                         }
+                     ]
+    },
+    {
+        "version":  "2.0.662",
+        "date":  "2026-12-31",
+        "title":  "Live-Vorschau beim Diktieren",
+        "intro":  "Während du sprichst, erscheinen die erkannten Wörter als Vorschau im Eingabefeld. Windows kann sie beim Weiterreden korrigieren.",
+        "sections":  [
+                         {
+                             "title":  "Mehr Platz für die Sprachlinie",
+                             "text":  "Die weiße Sprachlinie nutzt während der Aufnahme auch den Platz der Modellauswahl. Nach dem Stoppen erscheint die Auswahl wieder."
+                         },
+                         {
+                             "title":  "Unsichere Passagen",
+                             "text":  "Wenn die Erkennung zu unsicher ist, verwirft Nodus die Passage und bittet dich, sie zu wiederholen."
+                         }
+                     ]
+    },
+    {
+        "version":  "2.0.661",
+        "date":  "2026-12-31",
+        "title":  "Ruhigere Statusanzeige im Chat",
+        "intro":  "Die drei Punkte neben „Arbeitet“ pulsieren jetzt sanft nacheinander.",
+        "sections":  [
+                         {
+                             "title":  "Fließende Textwechsel",
+                             "text":  "Die bisherige Meldung blendet aus. Der neue Text erscheint Stück für Stück, während sich die Höhe der Karte anpasst. Schnell aufeinanderfolgende Meldungen werden gebündelt."
+                         }
+                     ]
+    },
+    {
+        "version":  "2.0.660",
+        "date":  "2026-12-31",
+        "title":  "CS-Logo oben links und kleinere ChatGPT-Symbole",
+        "intro":  "Das CS-Logo steht jetzt links vor dem Menü und hat auch in der Windows-Taskleiste einen transparenten Hintergrund.",
+        "sections":  [
+                         {
+                             "title":  "Symbole und Dateireiter",
+                             "text":  "Die ChatGPT-Symbole sind jetzt 21 Pixel groß. Der aktive Dateireiter hat mehr Abstand zum Rand, rundere Ecken und eine hellere Beschriftung."
+                         },
+                         {
+                             "title":  "Lesbarere Statusanzeige",
+                             "text":  "Die Anzeige „Arbeitet“ hat eine größere Schrift bei gleicher Strichstärke. Die drei Punkte blenden sanft ein und aus. Der zusätzliche Hinweis bei „Später“ entfällt."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.659",
         "date":  "2026-12-31",
         "title":  "Direkt in Nodus diktieren",

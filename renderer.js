@@ -1025,9 +1025,7 @@ function drawUpdate() {
   if (installing) { m.hidden = false; m.classList.remove('is-closing'); }
   const messages = {
     disabled: 'In der Entwicklungsversion sind Updates deaktiviert. Installierte Versionen können direkt hier aktualisiert werden.',
-    current: 'Nodus ist auf dem neuesten Stand.',
     available: 'Nodus lädt das Update herunter, speichert deine Änderungen und startet neu.',
-    downloading: restartAfterDownload ? 'Mit „Später“ verschiebst du den Neustart. Der Download läuft weiter.' : '',
     ready: update.message,
     error: (update.phase === 'download' ? 'Der Download konnte nicht abgeschlossen werden. ' : update.phase === 'install' ? 'Die Installation konnte nicht gestartet werden. ' : 'Die Update-Quelle ist gerade nicht erreichbar. ') + 'Bitte versuche es erneut.'
   };
@@ -2952,34 +2950,71 @@ function showActivity(b, status) {
     }, 3000);
     return;
   }
+  b.pendingActivity = status;
   if (!b.activityNode) {
-    b.activityNode = el('span', 'live-activity', status);
+    b.activityNode = el('span', 'live-activity');
+    b.activityCopy = el('span', 'activity-copy');
+    b.activityNode.append(b.activityCopy);
     b.ans.replaceChildren(b.activityNode);
-    b.activityShownAt = Date.now();
+    writeActivity(b);
     return;
   }
-  if (b.activityNode.textContent === status) return;
-  b.pendingActivity = status;
-  clearTimeout(b.activityTimer);
+  // Keep the latest message without restarting an ongoing transition.
+  if (b.activityTimer || b.activityFade || b.activityCopy.textContent === status) return;
   b.activityTimer = setTimeout(() => {
-    if (cur !== b || b.x.t || b.x.finished) return;
-    b.activityNode.classList.add('changing');
-    clearTimeout(b.activitySwapTimer);
-    b.activitySwapTimer = setTimeout(() => {
-      if (cur !== b || b.x.t || b.x.finished) return;
-      b.activityNode.textContent = b.pendingActivity;
-      b.activityShownAt = Date.now();
-      b.activityNode.classList.remove('changing');
-      if (b.a.isConnected) $('#msgs').scrollTop = 1e9;
-    }, 190);
-  }, Math.max(0, 650 - (Date.now() - b.activityShownAt)));
+    b.activityTimer = null;
+    if (cur !== b || b.x.t || b.x.finished || b.activityCopy.textContent === b.pendingActivity) return;
+    if (prefs.reduceMotion || editorReducedMotion.matches) return writeActivity(b);
+    const fade = b.activityFade = b.activityCopy.animate([{ opacity: 1 }, { opacity: 0 }],
+      { duration: 180, easing: 'ease-in', fill: 'forwards' });
+    fade.onfinish = () => {
+      if (b.activityFade !== fade) return;
+      fade.cancel();
+      b.activityFade = null;
+      if (cur === b && !b.x.t && !b.x.finished && b.activityCopy.textContent !== b.pendingActivity) writeActivity(b);
+    };
+  }, Math.max(0, b.activityReadyAt - performance.now()));
+}
+function writeActivity(b) {
+  const copy = b.activityCopy, text = b.pendingActivity, msgs = $('#msgs');
+  const follow = b.a.isConnected && msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 32;
+  const oldHeight = copy.getBoundingClientRect().height;
+  b.activityReadyAt = performance.now() + 1250;
+  if (prefs.reduceMotion || editorReducedMotion.matches) {
+    copy.textContent = text;
+    if (follow) msgs.scrollTop = msgs.scrollHeight;
+    return;
+  }
+  // Lay out all lines once so words never jump as the text appears.
+  const chars = Array.from(new Intl.Segmenter('de').segment(text), part => part.segment);
+  const step = Math.ceil(chars.length / 48);
+  const fragments = document.createDocumentFragment();
+  for (let i = 0; i < chars.length; i += step) {
+    const span = el('span', '', chars.slice(i, i + step).join(''));
+    span.style.animationDelay = Math.min(18, 620 / chars.length) * i + 'ms';
+    fragments.append(span);
+  }
+  copy.replaceChildren(fragments);
+  const height = copy.getBoundingClientRect().height;
+  if (height === oldHeight) return;
+  const resize = b.activityResize = copy.animate([{ height: oldHeight + 'px' }, { height: height + 'px' }],
+    { duration: 260, easing: 'cubic-bezier(.22,.61,.36,1)' });
+  if (follow) {
+    const observer = new ResizeObserver(() => {
+      if (b.a.isConnected && msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 48) msgs.scrollTop = msgs.scrollHeight;
+      else observer.disconnect();
+    });
+    observer.observe(copy);
+    resize.onfinish = resize.oncancel = () => observer.disconnect();
+  }
 }
 function clearActivity(b) {
   clearTimeout(b.activityDelayTimer);
-  b.activityDelayTimer = null;
   clearTimeout(b.activityTimer);
-  clearTimeout(b.activitySwapTimer);
-  if (b.activityNode) b.activityNode.classList.remove('changing');
+  b.activityDelayTimer = b.activityTimer = null;
+  b.activityFade?.cancel();
+  b.activityResize?.cancel();
+  b.activityFade = b.activityResize = null;
 }
 function durationLabel(x) {
   if (x.queued) return 'Warteschlange';
@@ -3019,7 +3054,10 @@ function bubbleFor(x) {
   const toggle = el('button', 'activity-toggle'), label = el('span', 'activity-label');
   toggle.type = 'button';
   updateDurationLabel(label, x);
-  toggle.append(label, icon('chevron-right', 15)); toggle.querySelector('.ic').classList.add('activity-arrow');
+  const dots = el('span', 'activity-dots');
+  dots.setAttribute('aria-hidden', 'true');
+  dots.append(el('i'), el('i'), el('i'));
+  toggle.append(dots, label, icon('chevron-right', 15)); toggle.querySelector('.ic').classList.add('activity-arrow');
   const logPanel = el('div', 'activity-log'), logClip = el('div', 'activity-log-clip');
   function setActivityOpen(open) {
     if (!open && logPanel.contains(document.activeElement)) toggle.focus();
@@ -3421,7 +3459,6 @@ api.onActivity(event => {
   const status = preciseActivityText(event);
   if (!status) return;
   showActivity(cur, status);
-  if (cur.a.isConnected) $('#msgs').scrollTop = 1e9;
   saveSoon();
 });
 api.onLog(d => {
@@ -3926,8 +3963,11 @@ promptInput.addEventListener('blur', hideMentions);
 /* ---------- Persönliche Prompt-Bibliothek und Sprache ---------- */
 let dictation = null;
 const voiceButton = $('#voice-input');
-const voiceBars = [...voiceButton.querySelectorAll('.voice-wave i')];
+const voiceWave = voiceButton.querySelector('.voice-wave');
+const voiceBars = Array.from({ length: 64 }, () => document.createElement('i'));
+voiceWave.replaceChildren(...voiceBars);
 function resetVoice() {
+  delete promptInput.dataset.voice;
   clearInterval(dictation?.timer);
   dictation?.resolve();
   dictation = null;
@@ -3938,7 +3978,10 @@ function resetVoice() {
 }
 function stopVoice(discard = false) {
   if (!dictation) return;
-  if (discard) dictation.discard = true;
+  if (discard) {
+    dictation.discard = true;
+    delete promptInput.dataset.voice;
+  }
   voiceButton.disabled = true;
   api.voiceStop().catch(resetVoice);
 }
@@ -3946,16 +3989,22 @@ api.onVoice(({ type, value }) => {
   if (!dictation) return;
   if (type === 'end') return resetVoice();
   if (dictation.discard) return;
+  if (type === 'partial' && value) {
+    promptInput.dataset.voice = (/\S$/.test(promptInput.textContent) ? ' ' : '') + value;
+    promptInput.scrollTop = promptInput.scrollHeight;
+  }
+  if (['error', 'retry', 'text'].includes(type)) delete promptInput.dataset.voice;
+  if (type === 'error' || type === 'retry') dictation.review = true;
   if (type === 'error') return say('Spracheingabe – prüfe Mikrofon und Windows-Sprachpaket. ' + value);
   if (type === 'ready') {
     voiceButton.setAttribute('aria-label', 'Spracheingabe beenden');
     dictation.timer = setInterval(() => {
-      const first = voiceBars.shift();
-      first.style.height = (2 + 19 * Math.sqrt(Math.min(100, dictation.peak) / 100)) + 'px';
-      first.parentNode.append(first);
-      voiceBars.push(first);
+      for (let i = 1; i < voiceBars.length; i++) {
+        voiceBars[i - 1].style.height = voiceBars[i].style.height;
+      }
+      voiceBars.at(-1).style.height = (2 + 19 * Math.sqrt(Math.min(100, dictation.peak) / 100)) + 'px';
       dictation.peak *= .48;
-    }, 75);
+    }, 65);
   }
   if (type === 'level') dictation.peak = Math.max(dictation.peak, Number(value) || 0);
   if (type === 'retry') say('Nicht verstanden. Bitte sprich noch einmal.');
@@ -4174,6 +4223,7 @@ async function send() {
       stopVoice();
       await current.done;
       if (current.discard) return;
+      if (current.review) return say('Ein Teil des Diktats war unklar. Bitte prüfe den Text vor dem Senden.');
     }
     await pendingAttach;
     const parts = readPromptParts(), text = promptText(parts);

@@ -1,3 +1,20 @@
+## 2026-12-31 / 2.0.663
+
+- Globale npm-CLI und npm latest jeweils 0.180.0. [Changelog](https://learn.chatgpt.com/docs/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://learn.chatgpt.com/docs/config-file/config-reference) und [Modelle](https://learn.chatgpt.com/docs/models) geprüft. Der Modellabgleich bestätigt alle sieben IDs.
+- main.js, preload.js, renderer.js und die lokale Hilfe für exec und app-server geprüft. model_reasoning_effort bleibt unterstützt. Die optionalen CLI-Parameter für Denkstufe und Ausführlichkeit sowie MCP-Fortschrittsereignisse erfordern keine Änderung an JSON-Ausgabe, Sandbox oder Kontoabfrage.
+- Syntax und Statuswechsel zwischen verfügbarer, aktueller und fehlgeschlagener Update-Prüfung im Renderer getestet.
+
+## 2026-12-31 / 2.0.662
+
+- Globale npm-CLI und npm latest jeweils 0.180.0. [Changelog](https://learn.chatgpt.com/docs/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://learn.chatgpt.com/docs/config-file/config-reference) und [Modelle](https://learn.chatgpt.com/docs/models) geprüft. check-model-freshness.cjs bestätigt alle sieben IDs im Renderer.
+- main.js, preload.js und renderer.js sowie die CLI-Hilfe für exec und app-server geprüft. Der bestehende exec-Aufruf mit JSONL, Sandbox und expliziter Denkstufe bleibt kompatibel. Optionale Freigabe- und App-Server-Funktionen betreffen das lokale Windows-Diktat nicht. Keine Modell- oder Rechteänderungen.
+- Renderer-Syntax und isolierter Electron-Test bestanden. Deutsche synthetische WAV-Datei lieferte Zwischenstände, eine abgelehnte Fehltranskription und einen korrekt erkannten Satz.
+
+## 2026-12-31 / 2.0.661
+
+- Codex CLI und npm latest stimmen mit 0.180.0 überein. [Änderungsprotokoll](https://learn.chatgpt.com/docs/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://learn.chatgpt.com/docs/config-file/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. Alle sieben offiziellen Modell-IDs sind vorhanden.
+- main.js, preload.js und renderer.js geprüft. Die neuen optionalen exec-Steuerungen und die automatische Freigabeprüfung erfordern keine Änderung an der Darstellung der JSONL-Ereignisse. Berechtigungen, Modelle und Denkstufen bleiben erhalten. CLI-Hilfe für exec und app-server, Modellabgleich, Renderer-Syntax und isolierter Electron-Test mit Offscreen-Rendering für Meldungswechsel, reduzierte Bewegung und Abbruch bestanden.
+
 ## 2026-12-31 / 2.0.658
 
 - Die globale npm-Installation wurde von 0.177.1 auf das stabile npm-Dist-Tag 0.180.0 aktualisiert und mit „codex.cmd --version“ geprüft. npm konnte eine gesperrte Datei der alten Installation nicht entfernen. Der Nodus-Installer enthält die CLI nicht.
@@ -3574,6 +3591,12 @@ Syntax checks only; no GUI or speech-recognition session was run.
 - Release scope: preference help cards open on click; hover lightens their text, and the larger logo brightens on hover. No Codex-facing behavior changed, so no Codex feature is claimed in the release notes.
 - Verification: `node --check` passed for `renderer.js`, `preferences.js`, `main.js`, and `preload.js`; release-note JSON and the official model freshness check passed. The Windows x64 installer built successfully and its SHA-512 matched `latest.yml`. GitHub release v2.0.657 was published; a public API check returned HTTP 200, `draft=false`, and all three assets (`Nodus-Setup-2.0.657.exe`, `latest.yml`, and `Nodus-Setup-2.0.657.exe.blockmap`). A GUI interaction check has not been run.
 
+
+## 2026-12-31 / 2.0.660
+
+- Die globale npm-Installation von Codex und der stabile npm-Tag stehen auf 0.180.0. Geprüft wurden https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models einschließlich Weiterleitungen. Der Modellabgleich bestätigte alle sieben IDs in der Auswahl.
+- Die lokale Hilfe für exec und app-server sowie main.js, preload.js und renderer.js wurden geprüft. Für exec mit JSONL, Sandbox und model_reasoning_effort sowie die Kontoabfrage über app-server war keine Anpassung erforderlich. Modellauswahl und Berechtigungen bleiben erhalten.
+- Syntaxprüfungen erfolgreich. Der isolierte Electron-Test bestätigt Position und Farbwechsel des Logos, 21 Pixel für das Kontosymbol, den Abstand des Dateireiters und transparente Ränder in neun ICO-Größen.
 
 ## 2026-12-31 / 2.0.659
 

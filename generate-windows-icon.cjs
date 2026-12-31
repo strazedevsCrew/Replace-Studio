@@ -37,8 +37,8 @@ function makeDib(png, size) {
 app.whenReady().then(async () => {
   const win = new BrowserWindow({ show: false, webPreferences: { sandbox: true } });
   await win.loadURL('data:text/html,<html lang="de"><title>Replace Studio</title></html>');
-  // The selected RS mark is also used by the title bar via build/icon.png.
-  const source = fs.readFileSync(path.join(__dirname, 'CS-Card.png')).toString('base64');
+  // The transparent CS mark is also used by the title bar via build/icon.png.
+  const source = fs.readFileSync(path.join(__dirname, 'CS-Schwarz.png')).toString('base64');
   const frames = await win.webContents.executeJavaScript(`(async () => {
     const logo = new Image();
     logo.src = 'data:image/png;base64,${source}';

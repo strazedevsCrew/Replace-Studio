@@ -72,9 +72,9 @@ main{flex:1;display:grid;grid-template-columns:48px var(--side-width,260px) minm
 #activity-bar #account-avatar[aria-expanded="true"]{background:#ffffff12!important}
 #activity-bar #account-avatar .account-fallback{background:transparent;color:#eee}
 #account-avatar .account-fallback svg{width:15px;height:15px;stroke-width:1.75}
-#account-avatar>.account-fallback,#account-avatar .account-fallback img{width:30px;height:30px;border-radius:0}
+#account-avatar>.account-fallback,#account-avatar .account-fallback img{width:21px;height:21px;border-radius:0}
 .account-menu-avatar .account-fallback img{width:32px;height:32px;border-radius:0}
-#chat-account img{pointer-events:none;width:23px;height:23px;flex:none}
+#chat-account img{pointer-events:none;width:21px;height:21px;flex:none}
 #activity-bar #account-avatar{padding:0}
 #account-avatar span{display:grid;place-items:center;background:#444;color:#eee;font-size:11px;font-weight:600}
 .project-empty{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin:20px 16px;color:var(--mut);font-size:12px;line-height:1.5}
@@ -199,8 +199,8 @@ body.resizing-chat,body.resizing-chat *{cursor:col-resize!important;user-select:
 .shit mark,.sfile mark{background:#fff;color:#171717;border-radius:2px;padding:0 1px;font-weight:700}
 #editor-top{position:relative;display:flex;align-items:center;min-height:42px;background:#252525;border-bottom:1px solid #343434}
 #tabs{position:relative;display:flex;flex:1;min-width:0;align-items:center;gap:4px;overflow-x:auto;padding:4px 7px}
-#closing-tabs{position:absolute;inset:0 4px;overflow:hidden;pointer-events:none}
-#tabs::-webkit-scrollbar{height:6px}
+#closing-tabs{position:absolute;inset:0 10px;overflow:hidden;pointer-events:none}
+#tabs::-webkit-scrollbar{height:4px}
 #tabs::-webkit-scrollbar-track{background:transparent}
 #tabs::-webkit-scrollbar-thumb{background:#ffffff30;border:1px solid transparent;background-clip:padding-box;border-radius:6px}
 #tabs:hover::-webkit-scrollbar-thumb{background:#ffffff50;background-clip:padding-box}
@@ -367,8 +367,10 @@ body.resizing-chat,body.resizing-chat *{cursor:col-resize!important;user-select:
 @keyframes message-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 .answer{font-size:13px;line-height:1.65;white-space:normal;color:#d6d6d6}
 .m.interrupted .answer{color:#b4b4b4}
-.answer .live-activity{display:block;margin:7px 0 10px;padding:10px 13px;border-radius:11px;background:color-mix(in srgb,var(--hov),transparent 25%);color:var(--fg);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;transition:color .18s ease}
-.answer .live-activity.changing{color:var(--mut)}
+.answer .live-activity{display:block;margin:7px 0 10px;padding:10px 13px;border-radius:11px;background:color-mix(in srgb,var(--hov),transparent 25%);color:var(--fg);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.activity-copy{display:block;overflow:clip}
+.activity-copy>span{animation:activity-write .15s ease-out backwards}
+@keyframes activity-write{from{opacity:0}to{opacity:1}}
 .answer-text{white-space:pre-wrap;overflow-wrap:anywhere}
 .answer h1,.answer h2,.answer h3{margin:12px 0 5px;color:#f4f4f4;line-height:1.3}
 .answer h1{font-size:18px}.answer h2{font-size:16px}.answer h3{font-size:14px}
@@ -393,9 +395,13 @@ body.resizing-chat,body.resizing-chat *{cursor:col-resize!important;user-select:
 .activity{margin:0 0 8px;color:var(--mut);font-size:12px;white-space:normal}
 .m.a.finished:not(.e):not(.limit) .activity{--activity-label-color:#a7a7a7}
 .activity-toggle{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;margin:2px 0 5px 1px;padding:2px 0;white-space:normal;text-align:left;font-size:12px;line-height:1.4;color:var(--activity-label-color,var(--mut));transition:color .28s ease}
-.m.a.running .activity-toggle{font-size:12px;font-weight:400;color:var(--fg)}
-.m.a.running .activity-toggle::before{content:"";flex:none;width:30px;height:7px;background:radial-gradient(circle,var(--acc) 1.5px,transparent 1.8px) left center/7px 7px repeat-x;animation:activity-dots .9s linear infinite}
-@keyframes activity-dots{from{opacity:.42;transform:translateY(1px)}to{opacity:1;transform:translateY(-1px)}}
+.m.a.running .activity-toggle{font-size:16px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--fg)}
+.activity-dots{display:none}
+.m.a.running .activity-dots{display:flex;gap:4px;flex:none}
+.activity-dots i{width:5px;height:5px;border-radius:50%;background:var(--acc);animation:activity-dots 1.65s ease-in-out infinite}
+.activity-dots i:nth-child(2){animation-delay:-1.47s}
+.activity-dots i:nth-child(3){animation-delay:-1.29s}
+@keyframes activity-dots{0%,100%{opacity:.36}50%{opacity:1}}
 .activity-toggle:hover:not(:disabled){background:none}
 .activity-toggle:has(> .activity-label:hover){color:var(--acc)}
 .activity-arrow{transition:transform .28s ease}
@@ -404,7 +410,7 @@ body.resizing-chat,body.resizing-chat *{cursor:col-resize!important;user-select:
 .activity-toggle[aria-expanded=true] + .activity-log{grid-template-rows:1fr;opacity:1}
 .activity-log-clip{min-height:0;overflow:hidden}
 .activity pre{max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:7px 0 11px;padding:12px 14px;border-radius:10px;background:var(--cb);color:#c8c8c8;font:12px/1.65 var(--ui)}
-@media(prefers-reduced-motion:reduce){.activity-toggle,.activity-arrow,.activity-log{transition:none}.m.a.running .activity-toggle::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.activity-toggle,.activity-arrow,.activity-log{transition:none}.activity-dots i,.activity-copy>span{animation:none}}
 .chg{margin-top:10px;border-radius:9px;overflow:hidden;white-space:normal;background:var(--side)}
 .chh{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--side);font-weight:600;font-size:12px}
 .chh span:first-child{flex:1}
@@ -649,11 +655,11 @@ main{grid-template-columns:min(var(--side-width,236px),calc(100% - 460px)) minma
 #tree .folder-icon{width:18px;height:18px}
 .row.on,.row.multi-selected{background:#3b3b3b;color:#f1f1f1}
 #editor-top,.ah{height:49px;min-height:49px;background:#242424;border-bottom:1px solid var(--bd);padding:0 10px;gap:6px}
-#editor-top{height:36px;min-height:36px;padding:0 4px;border-bottom:0;background:#292929}
+#editor-top{height:40px;min-height:40px;padding:0 10px;border-bottom:0;background:#292929}
 #tabs{padding:0;gap:4px;align-self:stretch;align-items:center}
-#editor-top .tab{flex:none;height:26px;min-height:26px;padding:0 7px;gap:7px;border-radius:4px;background:#202020;color:#aaa;font-family:var(--ui);font-size:14px;font-weight:400;line-height:20px}
+#editor-top .tab{flex:none;height:28px;min-height:28px;padding:0 8px;gap:7px;border-radius:8px;background:transparent;color:#aaa;font-family:var(--ui);font-size:14px;font-weight:400;line-height:20px}
 #tabs .tab:hover{background:#292929;color:#ccc}
-#editor-top .tab.on{background:#303030;color:#aaa}.tab.on::after{display:none}
+#editor-top .tab.on{background:#292929;color:#eee}.tab.on::after{display:none}
 #editor-top .tab .ib{width:17px;height:17px;margin-left:3px;opacity:0}
 #tabs .tab:hover .ib,#editor-top .tab.on .ib,#editor-top .tab.is-dirty .ib,#tabs .tab .ib:focus-visible{opacity:.85}
 #closing-tabs .tab{position:absolute;transform-origin:left center}
@@ -740,7 +746,7 @@ main{grid-template-columns:min(var(--side-width,236px),calc(100% - 460px)) minma
 #titlebar{height:35px;flex:none;display:grid;grid-template-columns:1fr minmax(180px,34vw) 1fr;align-items:center;background:#353535;border-bottom:1px solid #292929;color:#ccc;font:12px var(--ui);-webkit-app-region:drag;position:relative;z-index:90}
 #titlebar button,#titlebar input,#titlebar nav,#update-control{-webkit-app-region:no-drag}
 .title-left,.title-right{display:flex;align-items:center;min-width:0;height:100%;gap:2px}.title-left{padding-left:10px}.title-right{justify-content:flex-end;gap:9px}
-.title-logo{display:block;object-fit:contain;border-radius:6px}.studio-menubar{display:flex;align-items:center;gap:2px}
+.title-logo{display:block;object-fit:contain;filter:invert(1)}.pref-light .title-logo{filter:none}.studio-menubar{display:flex;align-items:center;gap:2px}
 #titlebar .title-menu{height:28px;padding:0 9px;border-radius:8px;color:#bfc1c6;font-family:var(--ui);font-size:14px;font-style:normal;font-weight:400;letter-spacing:0}
 #titlebar .title-menu:hover,#titlebar .title-menu[aria-expanded=true],#titlebar .title-menu:active{background:#ffffff12;color:#fff;font-family:var(--ui);font-size:14px;font-style:normal;font-weight:400;letter-spacing:0;filter:none}
 #titlebar .title-more{padding:0;width:29px;justify-content:center}
@@ -884,7 +890,7 @@ main.codex-animating #ai{display:flex!important;min-width:0;box-sizing:border-bo
 main.codex-animating.codex-closed #ai{pointer-events:none}
 #titlebar #codex-open{display:flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:30px;padding:0;border:0;border-radius:4px;background:transparent}
 #titlebar #codex-open:hover{background:transparent}
-#codex-open img{display:block;width:28px;height:28px;object-fit:contain;pointer-events:none;opacity:1;transition:opacity .15s ease}
+#codex-open img{display:block;width:21px;height:21px;object-fit:contain;pointer-events:none;opacity:1;transition:opacity .15s ease}
 #codex-open:hover img{opacity:1}
 /* Keep sketch actions legible independently of generic button overrides. */
 .sketch-actions{gap:10px;flex-wrap:wrap}
@@ -1004,8 +1010,8 @@ main.side-closed #mid{border-radius:var(--workspace-radius)}
 #ai{border-radius:var(--workspace-radius);overflow:visible;margin-left:var(--frame-inset)}
 #ai > .ah{border-radius:var(--workspace-radius) var(--workspace-radius) 0 0}
 /* Keep hover surfaces inside the frame without clipping the resize handles. */
-#tabs .tab:hover{background:#353535;color:#ddd}
-#tabs .tab.on:hover{background:#383838}
+#tabs .tab:hover{background:transparent;color:#fff}
+#tabs .tab.on:hover{background:#292929;color:#fff}
 #tabs .tab .ib:hover{background:#ffffff18;opacity:1}
 main.codex-closed #mid{border-top-right-radius:var(--workspace-radius);border-bottom-right-radius:var(--workspace-radius)}
 #titlebar{background:var(--frame-bg);border-bottom:0}
@@ -1035,15 +1041,17 @@ main.codex-closed #mid{border-top-right-radius:var(--workspace-radius);border-bo
 .composer-model-effort{color:#999}
 #voice-input{position:relative;width:30px;overflow:hidden}
 #voice-input .voice-wave{display:none;align-items:center;gap:0;width:100%;height:24px;overflow:hidden}
-#voice-input.listening{width:116px;color:#d4a9ff!important}
+#cmp .cr:has(#voice-input.listening) :is(.sp,#pe){display:none}
+#cmp .cr #voice-input.listening{flex:1 1 0;min-width:80px;color:#fff!important;background:transparent}
 #voice-input.listening .voice-mic{display:none}
 #voice-input.listening .voice-wave{display:flex}
 #voice-input .voice-wave i{display:block;flex:0 0 3px;height:3px;margin-right:2px;border-radius:3px;background:currentColor;transition:height 80ms linear,transform 80ms linear}
 #titlebar #codex-open:hover,#activity-bar #account-avatar:hover:not(:disabled),#ai .ah button[aria-expanded="false"]:hover,#ai #usgb:hover,#cmp .cr .composer-icon:not(.listening):hover,#title-menu-popup [aria-haspopup="menu"]:hover,#titlebar .title-menu[aria-expanded="false"]:hover,#titlebar #upopen:hover{
   color:#fff!important;background:transparent!important;filter:brightness(1.45)
 }
-#voice-input.listening .voice-wave i{flex:1 1 2px;min-width:1px;margin-right:1px;transition:none}
-#voice-input.listening{flex:0 1 116px;min-width:52px}
+#voice-input.listening .voice-wave i{flex:1 1 0;min-width:0;margin:0 .6px;background:#fff;transition:height 65ms linear}
+#cmp #q[data-voice]::before{display:none!important}
+#cmp #q[data-voice]::after{content:attr(data-voice);opacity:.72;pointer-events:none}
 #q[data-empty]::before{font-style:italic;transform:translateX(2px);color:#929292}
 #q:not([data-empty])::before{display:none}
 #activity-bar #account-avatar{background:transparent!important;transform:scale(1);transition:transform .18s ease,background-color .18s ease}
@@ -1219,6 +1227,7 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
 <body>
 <header id="titlebar">
  <div class="title-left">
+  <img class="title-logo" src="build/icon.png" alt="Nodus">
   <nav class="studio-menubar" aria-label="Hauptmenü" role="menubar">
    <button class="title-menu" type="button" role="menuitem" data-menu="file" aria-haspopup="menu" aria-expanded="false" tabindex="0">Datei</button>
    <button class="title-menu" type="button" role="menuitem" data-menu="edit" aria-haspopup="menu" aria-expanded="false" tabindex="-1">Bearbeiten</button>
@@ -1228,7 +1237,7 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
   </nav>
  </div>
  <div class="title-spacer" aria-hidden="true"></div>
- <div class="title-right"><img class="title-logo" src="build/icon.png" alt="Nodus"><button id="codex-open" hidden type="button" aria-label="Codex öffnen" aria-controls="ai" aria-expanded="true"><img src="logos/codex.svg" alt="" aria-hidden="true"></button><div id="update-control">
+ <div class="title-right"><button id="codex-open" hidden type="button" aria-label="Codex öffnen" aria-controls="ai" aria-expanded="true"><img src="logos/codex.svg" alt="" aria-hidden="true"></button><div id="update-control">
     <button id="upopen" class="sm" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg><span id="upopen-label">Updates</span></button>
    </div>
 <div class="window-controls">
@@ -1349,7 +1358,7 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
    <input id="image-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
    <div class="cr">
     <button class="composer-icon" id="composer-add" type="button" data-i="plus" aria-label="Hinzufügen" aria-haspopup="menu" aria-controls="composer-add-menu" aria-expanded="false"></button>
-    <button class="composer-icon" id="voice-input" type="button" aria-label="Spracheingabe" aria-pressed="false"><svg class="voice-mic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+    <button class="composer-icon" id="voice-input" type="button" aria-label="Spracheingabe" aria-pressed="false"><svg class="voice-mic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span class="voice-wave" aria-hidden="true"></span></button>
     <button class="composer-icon" id="pmo" aria-label="Zugriffsmodus wählen"></button>
     <button class="composer-icon" id="goal-chip" hidden type="button" data-i="target" aria-label="Ziel festlegen" aria-pressed="false" data-plan-hint="Ziel festlegen"></button>
     <button class="composer-icon" id="plan-chip" hidden type="button" data-i="lightbulb" aria-label="Plan erstellen" aria-pressed="false" data-plan-hint="Plan erstellen"></button>
