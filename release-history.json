@@ -1,5 +1,21 @@
 [
     {
+        "version":  "2.0.681",
+        "date":  "2026-12-31",
+        "title":  "Live-Vorschau beim Diktieren",
+        "intro":  "Eine Zeile über dem Eingabefeld zeigt den erkannten Text.",
+        "sections":  [
+                         {
+                             "title":  "Fortlaufendes Diktat",
+                             "text":  "Bestätigte Abschnitte werden im selben Eingabefeld angehängt. Windows bearbeitet Zwischenstände in der Vorschau."
+                         },
+                         {
+                             "title":  "Schmale Scrollleiste",
+                             "text":  "Bei langen Eingaben siehst du einen abgerundeten Schieber ohne Pfeile auf transparenter Spur."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.680",
         "date":  "2026-12-31",
         "title":  "ChatGPT-Kontokarte offen halten",
