@@ -1,0 +1,10 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { officialModels, missingModels } = require('../check-model-freshness.cjs');
+const doc = 'slug="gpt-6.2-sol" slug="gpt-6.2-astra" slug="gpt-6.1-terra" slug="gpt-6.2-sol" Retired: gpt-5-codex';
+assert.deepEqual(officialModels(doc), ['gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.1-terra']);
+assert.deepEqual(missingModels(doc, "const MODELS = [\n{ id: 'gpt-6.2-sol' }, { id: 'gpt-6.1-terra' }\n];"), ['gpt-6.2-astra']);
+assert.throws(() => officialModels('<html>Service unavailable</html>'));
+assert.throws(() => missingModels(doc, 'unrelated source'));
+assert.deepEqual(missingModels(doc, require('node:fs').readFileSync(require('node:path').join(__dirname, '../renderer.js'), 'utf8')), []);
+console.log('Model freshness regression checks passed.');

@@ -1,0 +1,83 @@
+{
+  "name": "nodus",
+  "version": "2.0.657",
+  "description": "Nodus – Code-Editor mit Codex",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --config build-config.js"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "de.replacestudio.app",
+    "productName": "Nodus",
+    "files": [
+      "main.js",
+      "git-executable.js",
+      "token-usage.js",
+      "roblox-project.js",
+      "stdio-guard.js",
+      "preload.js",
+      "index.html",
+      "renderer.js",
+      "preferences.js",
+      "preferences.css",
+      "typography.css",
+      "template-library.css",
+      "preferences-main.js",
+      "whats-new.js",
+      "release-notes.json",
+      "mini.html",
+      "mini.js",
+      "vendor/**",
+      "build/icon.png",
+      "build/icon-windows.png",
+      "logos/**",
+      "release-history.json",
+      "release-notes-utils.js",
+      "update-service.js",
+      "updates.css",
+      "build/icon-windows.ico"
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "icon": "build/icon-windows.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createStartMenuShortcut": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Nodus",
+      "artifactName": "Nodus-Setup-${version}.exe",
+      "guid": "41d7899d-2818-514c-a27f-7bed24ef385b"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  },
+  "dependencies": {
+    "discord-rpc": "^4.0.1",
+    "electron-updater": "^6.8.9",
+    "emmet": "^2.4.11",
+    "prettier": "^3.9.10",
+    "semver": "^7.7.0"
+  }
+}

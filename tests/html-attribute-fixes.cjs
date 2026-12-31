@@ -1,0 +1,11 @@
+const fs = require('fs'), vm = require('vm'), assert = require('assert');
+const source = fs.readFileSync('renderer.js', 'utf8');
+const context = vm.createContext({});
+vm.runInContext(source.slice(source.indexOf('function htmlAttributeFixes('), source.indexOf("const errorFix =")), context);
+const fixes = (text, ext = 'html') => context.htmlAttributeFixes(text, ext);
+assert.equal(fixes('<div class"card">').get(1).corrected, '<div class="card">');
+assert.equal(fixes('\n  <div class"card" id\'main\'>').get(2).corrected, '  <div class="card" id=\'main\'>');
+for (const text of ['<div class="card">', '<div title="class\'card\'">', '<!-- <div class"card"> -->', '<script>const text = `<div class"card">`;</script>', '<style>/* <div class"card"> */</style>']) assert.equal(fixes(text).size, 0, text);
+assert.equal(fixes('<input class"field">').get(1).corrected, '<input class="field">');
+assert.equal(fixes('<div class"card">', 'js').size, 0);
+console.log('HTML attribute fixes passed: missing equals, multiple attributes, line positions, void tags, valid values, comments and raw text.');

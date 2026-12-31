@@ -1,0 +1,63 @@
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("vendor/JetBrainsMono-Medium.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("vendor/IBMPlexMono-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --editor-mono: "IBM Plex Mono", var(--mono);
+  --fs: 27px;
+  --lh: 40px;
+  --text-selection-bg: #0067c0;
+  --text-selection-fg: #fff;
+}
+
+::selection {
+  background-color: var(--text-selection-bg);
+  color: var(--text-selection-fg);
+  -webkit-text-fill-color: var(--text-selection-fg);
+}
+
+:root[data-ui-font="JetBrains Mono"] { --ui: "JetBrains Mono", Consolas, ui-monospace, monospace; }
+:root[data-ui-font="Consolas"] { --ui: Consolas, ui-monospace, monospace; }
+:root[data-ui-font="Cascadia Code"] { --ui: "Cascadia Code", Consolas, ui-monospace, monospace; }
+:root[data-ui-font="Courier New"] { --ui: "Courier New", ui-monospace, monospace; }
+
+#q {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  max-height: 180px;
+  padding: 7px 8px;
+  outline: 0;
+  color: var(--fg);
+  font: 14px/1.55 var(--ui);
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+#q[data-empty]::before {
+  content: attr(aria-placeholder);
+  color: var(--mut);
+  position: absolute;
+  pointer-events: none;
+}
+
+#q a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.m.u a.prompt-link,
+.m.u a.prompt-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+

@@ -1,0 +1,12 @@
+{
+  "version": "2.0.657",
+  "date": "2026-12-31",
+  "title": "Einstellungen schneller erfassen",
+  "intro": "Die Hinweise zu Projektdateien und zum Code sind jetzt auf einen Klick reduziert und lassen sich gezielt \u00f6ffnen.",
+  "sections": [
+    {
+      "title": "Projekt & Dateien und Code-Hilfe",
+      "text": "Die Karteninhalte erscheinen erst nach einem Klick. Beim Hover wird die Schrift heller; das gr\u00f6\u00dfere Logo wird heller, ohne dass sich die Schrift vergr\u00f6\u00dfert."
+    }
+  ]
+}

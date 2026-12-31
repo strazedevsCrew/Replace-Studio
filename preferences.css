@@ -1,0 +1,113 @@
+body{font-size:var(--pref-ui-size,13px)}
+body.pref-light{
+  --frame-bg:#e7e9ed;--bg:#fafbfc;--side:#f7f8fa;--fg:#20242c;--mut:#535d6b;--bd:#cdd3dd;
+  --hov:#e7ebf1;--sel:#d9e2f0;--ai:var(--side);--usr:#e1e8f2;--cb:#fff;
+  --acc:color-mix(in srgb,var(--accent-choice,#dedede) 32%,#15233b);
+  --popover-bg:#fff;--popover-border:transparent;--popover-hover:var(--hov);
+  --popover-shadow:0 12px 34px #19263a29,0 2px 8px #19263a13;--dialog-bg:#fff;
+  --code-bg:#fafbfc;--code-gutter:#fafbfc;--code-fg:#242933;--code-comment:#565f6b;
+  --code-keyword:#803788;--code-string:#a03e29;--code-number:#29642f;--code-name:#744b08;
+  --code-type:#00665f;--code-tag:#145386;--code-attribute:#275587;
+  --composer-control:var(--mut);--permission-color:#765b00;--link-color:#005ba2;
+  --file-icon-color:#647184;--folder-icon-color:var(--file-icon-color);
+  --surface:var(--side);--muted:var(--mut);--hover:var(--hov);color-scheme:light
+}
+
+.pref-light #titlebar,
+.pref-light #tree,
+.pref-light #chat-title{color:var(--fg)}
+.pref-light #titlebar :is(.title-menu,.window-button),
+.pref-light #activity-bar button,
+.pref-light #tree .chv,
+.pref-light #ai .ah .ib{color:var(--mut)}
+.pref-light #titlebar :is(.title-menu:hover,.title-menu[aria-expanded=true],.window-button:hover),
+.pref-light #activity-bar button:hover:not(:disabled),
+.pref-light #activity-bar #account-avatar:hover:not(:disabled),
+.pref-light #side .bar button:hover:not(:disabled),
+.pref-light #ai .ah .ib:is(:hover:not(:disabled),.popover-trigger-active){background:var(--hov);color:var(--fg)}
+.pref-light #titlebar #window-close:hover{background:#c42b1c;color:#fff}
+.pref-light #activity-bar button.on,
+.pref-light #activity-bar button.on:hover:not(:disabled){background:var(--sel);color:var(--acc)}
+.pref-light :is(#codex-open img,.account-chatgpt-logo){filter:brightness(0) opacity(.85)}
+#tree .row:is(.creating,.renaming){background:var(--sel);color:var(--fg)}
+.pref-light #tree .git-modified .n{color:#774b0b}
+.pref-light #tree .git-untracked .n{color:#21683f}
+.pref-light #tabs .tab{background:var(--frame-bg);color:var(--mut)}
+.pref-light #tabs .tab:hover{background:var(--hov);color:var(--fg)}
+.pref-light #tabs .tab.on,.pref-light #tabs .tab.on:hover{background:var(--sel);color:var(--fg)}
+.pref-light #tabs .tab .ib:hover{background:var(--hov)}
+.pref-light #tabs .tab .ib::before{background:var(--mut)}
+.pref-light #ln{color:var(--mut)}
+.pref-light #ln .active-line-number:not(.error-line){color:color-mix(in srgb,var(--mut) 65%,var(--fg))}
+.pref-light :is(#ln .error-line,.row.has-errors .n,.tab.has-errors .tab-name,.file-error-count,.hljs-deletion){color:#a72833}
+.pref-light .pref-bracket-0{color:#825300}
+.pref-light .pref-bracket-1{color:#29642f}
+.pref-light .pref-bracket-2{color:#00647b}
+.pref-light .editor-error-fix{background:#dceee3}
+.pref-light .editor-panel{background:var(--popover-bg);border:0;box-shadow:var(--popover-shadow)}
+.pref-light #minimap-cursor{background:#2b5f9433}
+.pref-light :is(#tree,#sres):is(:hover,:focus-within,:active){--tree-scroll-thumb:#20345255}
+.pref-light :is(#tree,#sres)::-webkit-scrollbar-thumb:hover{background:#20345280;background-clip:padding-box}
+.pref-light #tabs::-webkit-scrollbar-thumb{background:#20345255;background-clip:padding-box}
+
+.pref-light #ai,.pref-light #ai .ah,.pref-light #ai.chat-empty .ah{background:var(--ai)}
+.pref-light #ai #codex-tab,.pref-light #ai.chat-empty .ttl{background:var(--hov);color:var(--fg)}
+.pref-light #ai .chat-recent,.pref-light #ai .chat-home-all:hover:not(:disabled){color:var(--fg)}
+.pref-light #ai :is(.chat-recent-age,.chat-home-all){color:var(--mut)}
+.pref-light .m.a.finished:not(.e):not(.limit) .activity{--activity-label-color:var(--mut)}
+.pref-light :is(.answer,.m.interrupted .answer,.answer h1,.answer h2,.answer h3){color:var(--fg)}
+.pref-light :is(.m.u,.answer) a,.pref-light :is(.m.u,.answer) a:hover{color:var(--link-color)}
+.pref-light .answer th{background:var(--hov)}
+.pref-light #cmp,.pref-light #ai.chat-empty #cmp{background:var(--cb)}
+.pref-light #composer-add:is(:hover,[aria-expanded=true]),
+.pref-light .cr :is(#plan-chip,#goal-chip):is(:hover,[aria-pressed=true]){background:var(--hov);color:var(--fg)}
+.pref-light :is(#plan-chip,#goal-chip)::after{background:var(--dialog-bg);color:var(--fg);box-shadow:var(--popover-shadow)}
+.pref-light #queue-panel{background:var(--hov)}
+.pref-light #queue-panel .queue-item,.pref-light .queue-action:hover{color:var(--fg)}
+.pref-light :is(.queue-action,.queue-summary .ic,.composer-model-effort){color:var(--mut)}
+.pref-light #cmp #send,.pref-light #cmp #send:hover{background:var(--hov);color:var(--mut)}
+.pref-light #cmp #send:is(.has-text,.is-stopping),
+.pref-light #cmp #send:is(.has-text,.is-stopping):hover{background:var(--fg);color:var(--cb)}
+.pref-light #news-card{background:var(--dialog-bg);box-shadow:var(--popover-shadow)}
+.pref-light :is(#news-title,#news-heading,#news-sections h3){color:var(--fg)}
+.pref-light :is(#news-intro,#news-sections p,#news-release-link svg){color:var(--mut)}
+.pref-light .news-actions{border-color:var(--bd)}
+.pref-light #news-release-link{border:0;background:var(--hov);color:var(--fg)}
+.pref-light #news-release-link:hover{background:var(--sel)}
+.pref-light #news-x{background:var(--fg);color:var(--cb)}
+.pref-light #news-x:hover{background:var(--acc)}
+.pref-light :is(.news-actions button,#news-body):focus-visible{outline-color:var(--acc)}
+.pref-light #news-error{color:#a72833}
+.pref-light .pri,.pref-light .qr.on,
+.pref-light #template-library :is(.template-primary,#template-filters button[aria-pressed=true]){color:var(--cb)}
+.pref-light .shit mark,.pref-light .sfile mark{background:#bdd9fa;color:#171717}
+.pref-light :is(#side-resizer,#chat-resizer):is(.resize-hover,:focus-visible)::after,
+.pref-light.resizing-side #side-resizer::after,
+.pref-light.resizing-chat #chat-resizer::after{background:var(--acc)}
+body.pref-highContrast{--bg:#000;--side:#080808;--fg:#fff;--mut:#eee;--bd:#aaa;--acc:#ffed00;--code-fg:#fff}
+body.pref-reduceMotion *,body.pref-static-logo [class*=logo],body.pref-static-logo [id*=logo]{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+body.pref-screenreader #code-view{visibility:hidden}
+body.pref-no-lines #code-view{left:0}
+body.pref-no-minimap #code-view{right:0}body.pref-no-minimap #ta{padding-right:14px}
+
+/* Collaboration panel disclosures: reveal their cards only after activation. */
+#collaboration-dialog .collab-git>summary,
+#collaboration-dialog .collab-token-guide>summary{
+  color:var(--mut);cursor:pointer;transition:color .16s ease
+}
+#collaboration-dialog .collab-git>summary:hover,
+#collaboration-dialog .collab-git>summary:focus-visible,
+#collaboration-dialog .collab-token-guide>summary:hover,
+#collaboration-dialog .collab-token-guide>summary:focus-visible{
+  color:var(--fg)
+}
+#collaboration-shortcut .ic svg{width:28px;height:28px}
+#collaboration-dialog .collab-git-content{overflow:hidden}
+#collaboration-dialog .collab-git:not(.is-expanded) .collab-git-content{display:none}
+@media(prefers-reduced-motion:reduce){#collaboration-dialog .collab-git>summary,#collaboration-dialog .collab-token-guide>summary{transition:none}}
+
+body.pref-wrap #code-view{right:0}
+body.pref-wrap #ta,body.pref-wrap #code-lines{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all}
+body.pref-wrap #code-view pre{width:100%;padding-right:100px;box-sizing:border-box}
+.pref-bracket-0{color:#ffd866}.pref-bracket-1{color:#a9dc76}.pref-bracket-2{color:#78dce8}
+.pref-space{opacity:.45}.git-modified .n{color:#e5bc70}.git-untracked .n{color:#80cf9a}

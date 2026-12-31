@@ -1,0 +1,14 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync(require.resolve('../renderer.js'), 'utf8');
+let drawn = 0;
+const context = { update: { revision: 4 }, drawUpdate: () => drawn++ };
+vm.runInNewContext(source.slice(source.indexOf('function acceptUpdate(state)'), source.indexOf('api.onUpdate(state =>')), context);
+context.acceptUpdate({ revision: 5, status: 'available' });
+assert.equal(context.update.status, 'available');
+assert.equal(drawn, 1);
+context.acceptUpdate({ revision: 3, status: 'current' });
+assert.equal(context.update.status, 'available');
+assert.equal(drawn, 1);
+console.log('PASS: update events only refresh the UI and ignore stale revisions');

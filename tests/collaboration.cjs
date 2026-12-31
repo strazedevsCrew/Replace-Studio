@@ -1,0 +1,31 @@
+﻿const assert = require('node:assert/strict');
+const fs = require('fs/promises');
+const path = require('path');
+const { install, git, repository } = require('../collaboration-main');
+(async () => {
+ const base = await fs.mkdtemp(path.join(require('os').tmpdir(), 'replace-collab-'));
+ const remote = path.join(base,'remote.git'), a = path.join(base,'a'), b = path.join(base,'b');
+ await fs.mkdir(a); await fs.mkdir(b); await fs.mkdir(remote);
+ await git(remote,['init','--bare']); await git(a,['init','-b','main']);
+ for (const dir of [a,b]) { if(dir===b) await git(b,['init','-b','main']); await git(dir,['config','user.name','Test']); await git(dir,['config','user.email','test@example.invalid']); }
+ await git(a,['remote','add','origin',remote]);
+ let handler; install({ipcMain:{handle:(name,fn)=>handler=fn}});
+ const run = (dir,action,data) => handler({},dir,action,data);
+ await fs.writeFile(path.join(a,'hello.txt'),'first');
+ await run(a,'push',{message:'Initial'});
+ await git(b,['remote','add','origin',remote]); await run(b,'pull');
+ assert.equal(await fs.readFile(path.join(b,'hello.txt'),'utf8'),'first');
+ await fs.writeFile(path.join(b,'hello.txt'),'friend'); await run(b,'push',{message:'Friend'});
+ await run(a,'pull'); assert.equal(await fs.readFile(path.join(a,'hello.txt'),'utf8'),'friend');
+ await fs.writeFile(path.join(a,'hello.txt'),'local'); await assert.rejects(run(a,'pull'),/lokale/);
+ await run(a,'push',{message:'Local'});
+ await fs.writeFile(path.join(b,'hello.txt'),'conflicting'); await assert.rejects(run(b,'push',{message:'Conflict'}));
+ assert.match(await git(b,['log','-1','--format=%s']),/Conflict/);
+ await assert.rejects(run(b,'pull'));
+ assert.equal(await fs.readFile(path.join(b,'hello.txt'),'utf8'),'conflicting');
+ const nested=path.join(a,'nested'); await fs.mkdir(nested); await assert.rejects(run(nested,'push',{message:'No'}),/Hauptordner/);
+ assert.equal(repository('https://github.com/user/project'),'https://github.com/user/project');
+ assert.throws(()=>repository('https://token@github.com/user/project'));
+ assert.throws(()=>repository('--upload-pack=bad'));
+ console.log('PASS: two independent projects, upload/download, dirty pull guard, divergent commits preserved, nested project guard, URL validation');
+})().catch(error=>{console.error(error);process.exitCode=1});
