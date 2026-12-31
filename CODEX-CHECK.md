@@ -1,3 +1,7 @@
+## 2026-12-31 / 2.0.679
+
+Codex CLI und npm latest 0.180.0. Quellen wie bei 2.0.678 erneut geprüft (Changelog, CLI, Konfiguration, Modellkatalog). Alle sieben Modelle vorhanden. Prüfung von main.js, preload.js und renderer.js sowie exec --help (Sandbox, JSONL) ergab keinen Änderungsbedarf für das Schließen-Symbol. Update-Test und isolierter Klick-Handler bestanden.
+
 ## 2026-12-31 / 2.0.678
 
 - Installierte Codex CLI und npm latest 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. Alle sieben Modell-IDs im Renderer vorhanden.

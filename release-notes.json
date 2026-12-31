@@ -1,10 +1,9 @@
 {
-  "version": "2.0.678",
+  "version": "2.0.679",
   "date": "2026-12-31",
-  "title": "Flüssiger arbeiten in großen Projekten",
-  "intro": "Dateiliste und Chat brauchen beim Scrollen und Tippen weniger Rechenleistung.",
+  "title": "Klassisches X im Update-Dialog",
+  "intro": "Oben rechts erscheint wieder das schlichte X zum Schließen.",
   "sections": [
-    { "title": "Dateiliste", "text": "Große Ordner werden in Abschnitten dargestellt. Git aktualisiert die Markierungen in einem Durchlauf, ohne die Breite aller Dateinamen neu zu messen." },
-    { "title": "Lange Chats", "text": "Ältere Antworten außerhalb des sichtbaren Bereichs können beim Zeichnen übersprungen werden. Der vollständige Verlauf bleibt erhalten." }
+    { "title": "Darstellung", "text": "Das X passt sich dem hellen und dunklen Design an. Die Nodus-Symbole für den Update-Status bleiben erhalten." }
   ]
 }
