@@ -1,16 +1,20 @@
 {
-  "version": "2.0.658",
+  "version": "2.0.659",
   "date": "2026-12-31",
-  "title": "Nodus mit einem Klick aktualisieren",
-  "intro": "Wenn du „Updates“ öffnest, prüft Nodus, ob eine neue Version verfügbar ist.",
+  "title": "Direkt in Nodus diktieren",
+  "intro": "Über das Mikrofon kannst du deutschen Text in deinen Entwurf einfügen. Die Welle zeigt die Lautstärke des Windows-Standardmikrofons.",
   "sections": [
     {
-      "title": "Download und Neustart",
-      "text": "Mit „Jetzt aktualisieren“ lädt Nodus das Update herunter, speichert deine Änderungen und startet mit der neuen Version neu. Während des Downloads kannst du den Neustart mit „Später“ verschieben."
+      "title": "Lokale Spracherkennung",
+      "text": "Nodus verwendet die deutsche Windows-Spracherkennung ohne separates Diktierfenster. Klicke erneut auf das Mikrofon, um das Diktat zu beenden."
     },
     {
-      "title": "Laufende Aufträge bleiben geschützt",
-      "text": "Wenn ein Auftrag läuft oder eine Datei noch gespeichert werden muss, bleibt das Update für die spätere Installation bereit."
+      "title": "Neue Logos",
+      "text": "Das neue schwarz-weiße Logo erscheint oben rechts und im Windows-App-Symbol. Die ChatGPT-Symbole in der Seitenleiste, im Chat und im Kontomenü sind größer."
+    },
+    {
+      "title": "Karten und Menüs",
+      "text": "Beim Darüberfahren werden die Schaltflächen für Konto und Nutzungslimits heller. Die Karten und Untermenüs öffnen sich per Klick. Die Statuskarte bleibt beim Textwechsel sichtbar."
     }
   ]
 }

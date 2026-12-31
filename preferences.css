@@ -90,22 +90,8 @@ body.pref-screenreader #code-view{visibility:hidden}
 body.pref-no-lines #code-view{left:0}
 body.pref-no-minimap #code-view{right:0}body.pref-no-minimap #ta{padding-right:14px}
 
-/* Collaboration panel disclosures: reveal their cards only after activation. */
-#collaboration-dialog .collab-git>summary,
-#collaboration-dialog .collab-token-guide>summary{
-  color:var(--mut);cursor:pointer;transition:color .16s ease
-}
-#collaboration-dialog .collab-git>summary:hover,
-#collaboration-dialog .collab-git>summary:focus-visible,
-#collaboration-dialog .collab-token-guide>summary:hover,
-#collaboration-dialog .collab-token-guide>summary:focus-visible{
-  color:var(--fg)
-}
-#collaboration-shortcut .ic svg{width:28px;height:28px}
-#collaboration-dialog .collab-git-content{overflow:hidden}
-#collaboration-dialog .collab-git:not(.is-expanded) .collab-git-content{display:none}
-@media(prefers-reduced-motion:reduce){#collaboration-dialog .collab-git>summary,#collaboration-dialog .collab-token-guide>summary{transition:none}}
-
+.pref-light #activity-bar #account-avatar:hover:not(:disabled),.pref-light #ai .ah button[aria-expanded="false"]:hover,.pref-light #ai #usgb:hover,.pref-light #cmp .cr .composer-icon:not(.listening):hover,.pref-light #title-menu-popup [aria-haspopup="menu"]:hover,.pref-light #titlebar :is(.title-menu[aria-expanded="false"],#upopen,#codex-open):hover{filter:brightness(.65);color:#111!important}
+.pref-light :is(#codex-open,#chat-account,#account-avatar):hover img{filter:brightness(0)}
 body.pref-wrap #code-view{right:0}
 body.pref-wrap #ta,body.pref-wrap #code-lines{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all}
 body.pref-wrap #code-view pre{width:100%;padding-right:100px;box-sizing:border-box}

@@ -65,14 +65,17 @@ main{flex:1;display:grid;grid-template-columns:48px var(--side-width,260px) minm
 #activity-bar button.on,#activity-bar button.on:hover:not(:disabled){color:#eee;background:#1e1e1e}
 #activity-bar button::after{display:none}
 #activity-bar #account-avatar{margin-top:auto;margin-bottom:6px;flex-shrink:0;border:0;background:transparent}
-#activity-bar #account-avatar:hover:not(:disabled){background:#ffffff09}
+
 #account-avatar img,#account-avatar>.account-fallback{width:24px;height:24px;border-radius:50%;object-fit:cover}
 #activity-bar #account-avatar{background:transparent!important;transform:scale(1);transition:transform .18s ease,background-color .18s ease}
-#activity-bar #account-avatar:hover:not(:disabled){background:#ffffff09!important;transform:scale(1.13)}
+
 #activity-bar #account-avatar[aria-expanded="true"]{background:#ffffff12!important}
 #activity-bar #account-avatar .account-fallback{background:transparent;color:#eee}
 #account-avatar .account-fallback svg{width:15px;height:15px;stroke-width:1.75}
-#account-avatar .account-fallback img{width:15px;height:15px;border-radius:0}.account-menu-avatar .account-fallback img{width:19px;height:19px;border-radius:0}
+#account-avatar>.account-fallback,#account-avatar .account-fallback img{width:30px;height:30px;border-radius:0}
+.account-menu-avatar .account-fallback img{width:32px;height:32px;border-radius:0}
+#chat-account img{pointer-events:none;width:23px;height:23px;flex:none}
+#activity-bar #account-avatar{padding:0}
 #account-avatar span{display:grid;place-items:center;background:#444;color:#eee;font-size:11px;font-weight:600}
 .project-empty{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin:20px 16px;color:var(--mut);font-size:12px;line-height:1.5}
 .project-empty button{display:flex;align-items:center;gap:8px;max-width:100%;padding:8px 11px;border:0;border-radius:7px;background:var(--hov);color:var(--fg);font:inherit;cursor:pointer}
@@ -364,8 +367,8 @@ body.resizing-chat,body.resizing-chat *{cursor:col-resize!important;user-select:
 @keyframes message-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 .answer{font-size:13px;line-height:1.65;white-space:normal;color:#d6d6d6}
 .m.interrupted .answer{color:#b4b4b4}
-.answer .live-activity{display:block;margin:7px 0 10px;padding:10px 13px;border-radius:11px;background:color-mix(in srgb,var(--hov),transparent 25%);color:var(--fg);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;transition:opacity .2s ease,transform .2s ease;opacity:1;transform:translateY(0)}
-.answer .live-activity.changing{opacity:0;transform:translateY(4px)}
+.answer .live-activity{display:block;margin:7px 0 10px;padding:10px 13px;border-radius:11px;background:color-mix(in srgb,var(--hov),transparent 25%);color:var(--fg);font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;transition:color .18s ease}
+.answer .live-activity.changing{color:var(--mut)}
 .answer-text{white-space:pre-wrap;overflow-wrap:anywhere}
 .answer h1,.answer h2,.answer h3{margin:12px 0 5px;color:#f4f4f4;line-height:1.3}
 .answer h1{font-size:18px}.answer h2{font-size:16px}.answer h3{font-size:14px}
@@ -383,7 +386,7 @@ body.resizing-chat,body.resizing-chat *{cursor:col-resize!important;user-select:
 .answer-action:hover{color:var(--fg)}
 .answer-copy{position:relative}
 .answer-copy::after{content:attr(data-copy-tip);position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);padding:6px 11px;border-radius:16px;background:#3b3b3bf5;color:#ededed;font:12px/1.4 var(--ui);white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.24);opacity:0;visibility:hidden;pointer-events:none;z-index:10}
-.answer-copy:hover::after,.answer-copy:focus-visible::after{opacity:1;visibility:visible}
+.answer-copy:focus-visible::after{opacity:1;visibility:visible}
 .m.a.running .answer-actions{display:none}
 .cb{margin:6px 0;border-radius:8px;background:var(--cb);overflow:hidden;white-space:normal}
 .cb pre{margin:0;padding:9px;overflow:auto;font:12px/1.45 var(--mono);white-space:pre}
@@ -783,7 +786,7 @@ main{grid-template-columns:min(var(--side-width,236px),calc(100% - 460px)) minma
 @media(max-width:850px){.window-controls .window-button{width:36px!important}}
 
 #titlebar{height:40px;grid-template-columns:max-content 1fr max-content}
-.title-left{gap:8px}.title-logo{width:36px;height:36px;max-height:100%;margin-right:3px;flex:none;filter:drop-shadow(0 0 0 transparent);transition:transform .22s ease,filter .22s ease}.title-logo:hover{transform:scale(1.1);filter:drop-shadow(0 0 9px #fff5)}
+.title-left{gap:8px}.title-logo{width:36px;height:36px;max-height:100%;margin-right:3px;flex:none;-webkit-app-region:no-drag;opacity:.82;transition:opacity .18s ease}.title-logo:hover{opacity:1}
 #titlebar button:focus-visible{outline:1px solid #91bfff;outline-offset:-2px}
 
 /* Cards and floating surfaces share a borderless outer edge. */
@@ -827,7 +830,7 @@ main{grid-template-columns:min(var(--side-width,236px),calc(100% - 460px)) minma
 #ai .ah button svg{width:14px;height:14px}
 @property --codex-limit-remaining{syntax:"<percentage>";inherits:true;initial-value:0%}
 #ai .ah #codex-limit{width:28px;min-width:28px;height:28px;background:transparent}
-#ai .ah #codex-limit[aria-expanded="false"]:hover:not(:active){background:var(--hov)}
+
 .codex-limit-ring{position:relative;display:grid;place-items:center;width:22px;height:22px;--codex-limit-ink:var(--fg)}
 .codex-limit-ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--codex-limit-ink) var(--codex-limit-remaining),color-mix(in srgb,var(--fg) 24%,transparent) 0);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px))}
 .codex-limit-ring::after{content:"";width:7px;height:7px;border-radius:1px;background:var(--mut);transform:rotate(45deg)}
@@ -881,8 +884,8 @@ main.codex-animating #ai{display:flex!important;min-width:0;box-sizing:border-bo
 main.codex-animating.codex-closed #ai{pointer-events:none}
 #titlebar #codex-open{display:flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:30px;padding:0;border:0;border-radius:4px;background:transparent}
 #titlebar #codex-open:hover{background:transparent}
-#codex-open img{display:block;width:20px;height:20px;object-fit:contain;pointer-events:none;opacity:1;transition:opacity .15s ease}
-#codex-open:hover img{opacity:.55}
+#codex-open img{display:block;width:28px;height:28px;object-fit:contain;pointer-events:none;opacity:1;transition:opacity .15s ease}
+#codex-open:hover img{opacity:1}
 /* Keep sketch actions legible independently of generic button overrides. */
 .sketch-actions{gap:10px;flex-wrap:wrap}
 .sketch-actions button{min-height:36px;padding:8px 14px;justify-content:center;border-radius:10px;font-weight:600;line-height:20px}
@@ -1036,11 +1039,15 @@ main.codex-closed #mid{border-top-right-radius:var(--workspace-radius);border-bo
 #voice-input.listening .voice-mic{display:none}
 #voice-input.listening .voice-wave{display:flex}
 #voice-input .voice-wave i{display:block;flex:0 0 3px;height:3px;margin-right:2px;border-radius:3px;background:currentColor;transition:height 80ms linear,transform 80ms linear}
-#usgb:hover,#codex-limit:hover{color:#fff;filter:brightness(1.45)}#account-avatar:hover:not(:disabled){filter:brightness(1.35)}
+#titlebar #codex-open:hover,#activity-bar #account-avatar:hover:not(:disabled),#ai .ah button[aria-expanded="false"]:hover,#ai #usgb:hover,#cmp .cr .composer-icon:not(.listening):hover,#title-menu-popup [aria-haspopup="menu"]:hover,#titlebar .title-menu[aria-expanded="false"]:hover,#titlebar #upopen:hover{
+  color:#fff!important;background:transparent!important;filter:brightness(1.45)
+}
+#voice-input.listening .voice-wave i{flex:1 1 2px;min-width:1px;margin-right:1px;transition:none}
+#voice-input.listening{flex:0 1 116px;min-width:52px}
 #q[data-empty]::before{font-style:italic;transform:translateX(2px);color:#929292}
 #q:not([data-empty])::before{display:none}
 #activity-bar #account-avatar{background:transparent!important;transform:scale(1);transition:transform .18s ease,background-color .18s ease}
-#activity-bar #account-avatar:hover:not(:disabled){background:#ffffff09!important;transform:scale(1.13)}
+
 #activity-bar #account-avatar[aria-expanded="true"]{background:#ffffff12!important}
 #activity-bar #account-avatar .account-fallback{background:transparent;color:#eee}
 #activity-bar #ts.on,#activity-bar #ts.on:hover:not(:disabled){color:#fff}
@@ -1133,13 +1140,13 @@ main.codex-closed #mid{border-top-right-radius:var(--workspace-radius);border-bo
 #plan-chip:is(:hover,:focus-visible)>.plan-close-icon{opacity:1;transform:scale(1)}
 #plan-chip::after{content:attr(data-plan-hint);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);padding:7px 12px;border:0;border-radius:14px;background:#3b3b3b;color:#ededed;font:12px/1.4 var(--ui);white-space:nowrap;pointer-events:none;opacity:0;z-index:10000}
 #plan-chip::after{transition:opacity 150ms ease}
-#plan-chip:hover::after,#plan-chip:focus-visible::after{opacity:1}
+#plan-chip:focus-visible::after{opacity:1}
 @media(prefers-reduced-motion:reduce){#plan-chip,#plan-chip>.ic,#plan-chip::after{transition:none}}
 .cr #goal-chip{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;padding:0;overflow:visible;border:0;border-radius:50%;background:transparent;color:#999}
 .cr #goal-chip:hover,.cr #goal-chip[aria-pressed="true"]{background:#ffffff0d;color:#ddd}
 #goal-chip .ic svg{stroke-width:1.4}
 #goal-chip::after{content:attr(data-plan-hint);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);padding:7px 12px;border:0;border-radius:14px;background:#3b3b3b;color:#ededed;font:12px/1.4 var(--ui);white-space:nowrap;pointer-events:none;opacity:0;z-index:10000}
-#goal-chip:hover::after,#goal-chip:focus-visible::after{opacity:1}
+#goal-chip:focus-visible::after{opacity:1}
 #goal-chip{order:2}
 .cr #goal-chip[hidden],.cr #plan-chip[hidden]{display:none}
 #cmp #send{display:grid;place-items:center;gap:0;transition:background-color 180ms ease,border-color 180ms ease,opacity 180ms ease}
@@ -1211,29 +1218,29 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
 </head>
 <body>
 <header id="titlebar">
- <div class="title-left"><img class="title-logo" src="build/icon.png" alt="Nodus">
-  <nav class="studio-menubar" aria-label="HauptmenÃ¼" role="menubar">
+ <div class="title-left">
+  <nav class="studio-menubar" aria-label="Hauptmenü" role="menubar">
    <button class="title-menu" type="button" role="menuitem" data-menu="file" aria-haspopup="menu" aria-expanded="false" tabindex="0">Datei</button>
    <button class="title-menu" type="button" role="menuitem" data-menu="edit" aria-haspopup="menu" aria-expanded="false" tabindex="-1">Bearbeiten</button>
    <button class="title-menu" type="button" role="menuitem" data-menu="selection" aria-haspopup="menu" aria-expanded="false" tabindex="-1">Auswahl</button>
    <button class="title-menu" type="button" role="menuitem" data-menu="view" aria-haspopup="menu" aria-expanded="false" tabindex="-1">Ansicht</button>
-   <button class="title-menu title-more" type="button" role="menuitem" data-menu="more" aria-label="Weitere MenÃ¼s" aria-haspopup="menu" aria-expanded="false" tabindex="-1" data-i="ellipsis" data-s="16"></button>
+   <button class="title-menu title-more" type="button" role="menuitem" data-menu="more" aria-label="Weitere Menüs" aria-haspopup="menu" aria-expanded="false" tabindex="-1" data-i="ellipsis" data-s="16"></button>
   </nav>
  </div>
  <div class="title-spacer" aria-hidden="true"></div>
- <div class="title-right"><button id="codex-open" hidden type="button" aria-label="Codex Ã¶ffnen" title="Codex Ã¶ffnen" aria-controls="ai" aria-expanded="true"><img src="logos/codex.svg" alt="" aria-hidden="true"></button><div id="update-control">
+ <div class="title-right"><img class="title-logo" src="build/icon.png" alt="Nodus"><button id="codex-open" hidden type="button" aria-label="Codex öffnen" aria-controls="ai" aria-expanded="true"><img src="logos/codex.svg" alt="" aria-hidden="true"></button><div id="update-control">
     <button id="upopen" class="sm" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg><span id="upopen-label">Updates</span></button>
    </div>
 <div class="window-controls">
  <button class="window-button" id="window-minimize" aria-label="Minimieren" title="Minimieren"><svg viewBox="0 0 12 12"><path d="M1 6h10"/></svg></button>
  <button class="window-button" id="window-maximize" aria-label="Maximieren" title="Maximieren"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9"/></svg></button>
- <button class="window-button" id="window-close" aria-label="SchlieÃŸen"><svg viewBox="0 0 12 12"><path d="m1.5 1.5 9 9m0-9-9 9"/></svg></button>
+ <button class="window-button" id="window-close" aria-label="Schließen"><svg viewBox="0 0 12 12"><path d="m1.5 1.5 9 9m0-9-9 9"/></svg></button>
  </div></div>
 </header>
 <dialog id="studio-menu-dialog">
  <form method="dialog">
   <label><span id="studio-menu-dialog-label"></span><input id="studio-menu-input" type="text" required autofocus></label>
-  <div class="studio-menu-dialog-actions"><button value="cancel" formnovalidate>Abbrechen</button><button value="ok" class="pri">Ã–ffnen</button></div>
+  <div class="studio-menu-dialog-actions"><button value="cancel" formnovalidate>Abbrechen</button><button value="ok" class="pri">Öffnen</button></div>
  </form>
 </dialog>
 <div id="studio-menu-notice" role="status" hidden></div>
@@ -1243,30 +1250,30 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
  <nav id="activity-bar" aria-label="Seitenansichten">
   <button id="tf" class="on" data-i="files" data-s="24" aria-label="Dateien" aria-controls="pf" aria-expanded="true" aria-pressed="true"></button>
   <button id="ts" data-i="search" data-s="24" aria-label="Suche" aria-controls="ps" aria-expanded="false" aria-pressed="false"></button>
-  <button id="account-avatar" type="button" aria-label="ChatGPT-Konto" title="ChatGPT-Konto"></button>
+  <button id="account-avatar" type="button" aria-label="ChatGPT-Konto"></button>
  </nav>
  <section class="pane" id="side">
-  <div id="side-resizer" role="separator" tabindex="0" aria-label="Breite der Seitenleiste Ã¤ndern" aria-orientation="vertical" title="Seitenleiste breiter oder schmaler ziehen"></div>
+  <div id="side-resizer" role="separator" tabindex="0" aria-label="Breite der Seitenleiste ändern" aria-orientation="vertical" title="Seitenleiste breiter oder schmaler ziehen"></div>
   <div class="side-content">
    <div id="pf" class="col">
-    <div class="bar"><div class="workspace-heading" aria-hidden="true"></div><div class="project-actions" role="group" aria-label="Ordneraktionen"><button id="nf" class="ib" data-i="new-file" title="Neues Dokument" aria-label="Neues Dokument"></button><button id="nd" class="ib" data-i="new-folder" title="Neuer Ordner" aria-label="Neuer Ordner"></button><button class="ib" id="plbl" data-i="folder-input" title="Ordner wechseln: Einen anderen Projektordner auswÃ¤hlen." aria-label="Ordner wechseln"></button></div></div>
+    <div class="bar"><div class="workspace-heading" aria-hidden="true"></div><div class="project-actions" role="group" aria-label="Ordneraktionen"><button id="nf" class="ib" data-i="new-file" title="Neues Dokument" aria-label="Neues Dokument"></button><button id="nd" class="ib" data-i="new-folder" title="Neuer Ordner" aria-label="Neuer Ordner"></button><button class="ib" id="plbl" data-i="folder-input" title="Ordner wechseln: Einen anderen Projektordner auswählen." aria-label="Ordner wechseln"></button></div></div>
     <div id="tree"></div>
    </div>
    <div id="ps" class="col" inert>
     <div id="sp"><div class="search-field"><span class="ic" data-i="search" data-s="15" aria-hidden="true"></span><input id="si" type="text" placeholder="Suchbegriff eingeben" aria-label="Im Projekt suchen"></div></div>
-    <form id="project-replace" hidden><input id="project-replacement" type="text" placeholder="Ersetzen durch" aria-label="Ersetzen durch"><button class="sm" type="submit">Ersetzen â€¦</button></form>
+    <form id="project-replace" hidden><input id="project-replacement" type="text" placeholder="Ersetzen durch" aria-label="Ersetzen durch"><button class="sm" type="submit">Ersetzen …</button></form>
     <div id="sres"></div>
    </div>
   </div>
  </section>
  <section class="pane" id="mid">
   <div id="editor-top"><div id="closing-tabs" aria-hidden="true" inert></div><div id="tabs"></div><span id="st" role="status" aria-live="polite"></span></div>
-  <div id="fb" hidden><input id="fi" placeholder="Suchen"><span id="fc"></span><button id="fp" class="ib" data-i="chevron-up" title="Vorheriger"></button><button id="fn" class="ib" data-i="chevron-down" title="NÃ¤chster"></button><input id="fr" placeholder="Ersetzen durch"><button id="fra" class="sm">Alle ersetzen</button><button id="fx" class="ib" data-i="x"></button></div>
+  <div id="fb" hidden><input id="fi" placeholder="Suchen"><span id="fc"></span><button id="fp" class="ib" data-i="chevron-up" title="Vorheriger"></button><button id="fn" class="ib" data-i="chevron-down" title="Nächster"></button><input id="fr" placeholder="Ersetzen durch"><button id="fra" class="sm">Alle ersetzen</button><button id="fx" class="ib" data-i="x"></button></div>
   <div id="ed">
-   <div id="symbol-panel" class="editor-panel" hidden><div class="editor-panel-head">Symbole<button id="symbol-close" class="ib" data-i="x" aria-label="SchlieÃŸen"></button></div><div id="symbol-list"></div></div>
-   <div id="error-panel" class="editor-panel" hidden><div class="editor-panel-head">Fehlerliste<button id="error-close" class="ib" data-i="x" aria-label="SchlieÃŸen"></button></div><div id="error-list"></div></div>
+   <div id="symbol-panel" class="editor-panel" hidden><div class="editor-panel-head">Symbole<button id="symbol-close" class="ib" data-i="x" aria-label="Schließen"></button></div><div id="symbol-list"></div></div>
+   <div id="error-panel" class="editor-panel" hidden><div class="editor-panel-head">Fehlerliste<button id="error-close" class="ib" data-i="x" aria-label="Schließen"></button></div><div id="error-list"></div></div>
    <div id="ln">1</div><div id="code-view" aria-hidden="true"><div id="cursor-line" hidden></div><div id="error-lines"></div><pre id="code-lines"></pre></div><textarea id="ta" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="Code-Editor"></textarea>
-   <div id="code-minimap" aria-label="CodeÃ¼bersicht mit Cursorposition und Fehlerstellen"><pre id="minimap-code" aria-hidden="true"></pre><div id="minimap-viewport"></div><div id="minimap-cursor" aria-hidden="true" hidden></div><div id="minimap-errors"></div></div>
+   <div id="code-minimap" aria-label="Codeübersicht mit Cursorposition und Fehlerstellen"><pre id="minimap-code" aria-hidden="true"></pre><div id="minimap-viewport"></div><div id="minimap-cursor" aria-hidden="true" hidden></div><div id="minimap-errors"></div></div>
    <div id="empty"></div>
   </div>
   <div id="term" hidden>
@@ -1277,24 +1284,24 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
   </div>
  </section>
  <section class="pane" id="ai">
-  <div id="chat-resizer" role="separator" tabindex="0" aria-label="Breite des Codex-Bereichs Ã¤ndern" aria-orientation="vertical" title="Codex-Bereich breiter oder schmaler ziehen"></div>
+  <div id="chat-resizer" role="separator" tabindex="0" aria-label="Breite des Codex-Bereichs ändern" aria-orientation="vertical" title="Codex-Bereich breiter oder schmaler ziehen"></div>
   <div class="ah">
    <div class="codex-tabbar"><span id="codex-tab" class="assistant-label">Codex</span><span class="sp"></span>
     <button id="codex-limit" class="ib" type="button" aria-label="Codex-Nutzungslimits" aria-controls="usg" aria-expanded="false"><span class="codex-limit-ring" aria-hidden="true"></span></button>
-    <button id="codex-expand" class="ib" data-i="expand" aria-label="Codex vergrÃ¶ÃŸern" title="Codex vergrÃ¶ÃŸern"></button><button id="codex-collapse" class="ib" data-i="x" aria-label="Codex einklappen" title="Codex einklappen"></button>
+    <button id="codex-expand" class="ib" data-i="expand" aria-label="Codex vergrößern" title="Codex vergrößern"></button><button id="codex-collapse" class="ib" data-i="x" aria-label="Codex einklappen" title="Codex einklappen"></button>
    </div>
    <div class="codex-chatbar">
-    <button id="chat-back" type="button" class="ib" data-i="arrow-left" aria-label="ZurÃ¼ck zur ChatÃ¼bersicht" hidden></button><span id="chat-title">Neuer Chat</span>
+    <button id="chat-back" type="button" class="ib" data-i="arrow-left" aria-label="Zurück zur Chatübersicht" hidden></button><span id="chat-title">Neuer Chat</span>
     <button id="chat-more" type="button" class="ib" data-i="ellipsis" aria-label="Chat-Aktionen" aria-controls="chat-actions" aria-expanded="false"></button>
     <button id="hist" type="button" class="ib" data-i="recent" aria-label="Chatverlauf" aria-controls="histp" aria-expanded="false"></button>
-    <button id="chat-account" type="button" class="ib" data-i="user-circle" aria-label="ChatGPT-Konto" aria-controls="chat-account-menu" aria-expanded="false"></button>
+    <button id="chat-account" type="button" class="ib" aria-label="ChatGPT-Konto" aria-controls="chat-account-menu" aria-expanded="false"><img class="account-chatgpt-logo" src="logos/codex.svg" alt=""></button>
     <button id="newc" type="button" class="ib" data-i="square-pen" aria-label="Neuer Chat"></button>
    </div>
   </div>
   <div id="chat-actions" class="codex-popover" role="group" aria-label="Chat-Aktionen" hidden>
    <button id="chat-rename" class="account-menu-item" data-i="pencil" type="button">Umbenennen</button>
    <div class="account-menu-separator"></div>
-   <button id="chat-share" class="account-menu-item" data-i="upload" type="button">Teilen â€¦</button>
+   <button id="chat-share" class="account-menu-item" data-i="upload" type="button">Teilen …</button>
    <button id="chat-copy-toggle" class="account-menu-item" data-i="copy" type="button" aria-controls="chat-copy-options" aria-expanded="false">Kopieren<span class="chat-copy-arrow" data-i="chevron-right" data-s="12"></span></button>
    <div id="chat-copy-options" class="chat-copy-options" hidden>
     <button id="chat-copy-text" class="account-menu-item" type="button">Chat als Text kopieren</button>
@@ -1306,7 +1313,7 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
   <div id="histp" class="codex-popover" role="group" aria-label="Chatverlauf" hidden>
    <div class="hist-card">
     <div class="hist-top">
-     <label class="hist-search"><span data-i="search" data-s="14"></span><input id="hs" placeholder="Letzte Chats durchsuchen â€¦" aria-label="Chats durchsuchen"></label>
+     <label class="hist-search"><span data-i="search" data-s="14"></span><input id="hs" placeholder="Letzte Chats durchsuchen …" aria-label="Chats durchsuchen"></label>
      <button id="hist-options" class="ib" data-i="filter" type="button" aria-label="Verlaufsfilter" aria-controls="hist-filters" aria-expanded="false"></button>
     </div>
     <div id="hist-filters" class="hist-filter" hidden>
@@ -1318,7 +1325,7 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
   </div>
   <div id="chat-account-menu" class="codex-popover" role="group" aria-label="ChatGPT-Konto" hidden>
    <div class="account-menu-item chat-account-line" data-i="user"><span id="chat-account-name">ChatGPT-Konto</span></div>
-   <div class="account-menu-item chat-account-line" data-i="circle"><span id="chat-account-plan">PersÃ¶nliches Konto</span></div>
+   <div class="account-menu-item chat-account-line" data-i="circle"><span id="chat-account-plan">Persönliches Konto</span></div>
    <div class="account-menu-separator"></div>
    <button id="usgb" class="account-menu-item" data-i="circle" type="button" aria-controls="usg" aria-expanded="false">Nutzungslimits</button>
    <button id="login" class="account-menu-item" data-i="log-in" type="button" hidden>Anmelden</button>
@@ -1329,10 +1336,10 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
   <div id="queue-panel" aria-label="Warteschlange" hidden></div>
   <div id="cmp">
    <section id="ask" role="region" aria-labelledby="askl" hidden>
-    <div class="ask-heading"><span>Frage</span><button id="askx" class="ib" data-i="x" aria-label="Frage schlieÃŸen" type="button"></button></div>
+    <div class="ask-heading"><span>Frage</span><button id="askx" class="ib" data-i="x" aria-label="Frage schließen" type="button"></button></div>
     <label id="askl" for="aski"></label>
-    <textarea id="aski" placeholder="Antwortenâ€¦" rows="2"></textarea>
-    <div class="ask-actions"><button id="askskip" type="button">Ãœberspringen</button><button id="asksend" type="button" disabled>Senden</button></div>
+    <textarea id="aski" placeholder="Antworten…" rows="2"></textarea>
+    <div class="ask-actions"><button id="askskip" type="button">Überspringen</button><button id="asksend" type="button" disabled>Senden</button></div>
    </section>
    <div id="mention-list" hidden></div>
    <div id="prompt-input">
@@ -1341,22 +1348,22 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
    <div id="pending-images" class="pending-images" hidden></div>
    <input id="image-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
    <div class="cr">
-    <button class="composer-icon" id="composer-add" type="button" data-i="plus" aria-label="HinzufÃ¼gen" title="HinzufÃ¼gen" aria-haspopup="menu" aria-controls="composer-add-menu" aria-expanded="false"></button>
-    <button class="composer-icon" id="voice-input" type="button" title="Spracheingabe" aria-label="Spracheingabe" aria-pressed="false"><svg class="voice-mic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
-    <button class="composer-icon" id="pmo" aria-label="Zugriffsmodus wÃ¤hlen"></button>
+    <button class="composer-icon" id="composer-add" type="button" data-i="plus" aria-label="Hinzufügen" aria-haspopup="menu" aria-controls="composer-add-menu" aria-expanded="false"></button>
+    <button class="composer-icon" id="voice-input" type="button" aria-label="Spracheingabe" aria-pressed="false"><svg class="voice-mic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+    <button class="composer-icon" id="pmo" aria-label="Zugriffsmodus wählen"></button>
     <button class="composer-icon" id="goal-chip" hidden type="button" data-i="target" aria-label="Ziel festlegen" aria-pressed="false" data-plan-hint="Ziel festlegen"></button>
     <button class="composer-icon" id="plan-chip" hidden type="button" data-i="lightbulb" aria-label="Plan erstellen" aria-pressed="false" data-plan-hint="Plan erstellen"></button>
     <span class="sp"></span>
-    <button class="composer-icon" id="pe" aria-label="Denkaufwand wÃ¤hlen"></button>
+    <button class="composer-icon" id="pe" aria-label="Denkaufwand wählen"></button>
     <button id="send" class="round pri" data-i="send" title="Senden (Enter)" aria-label="Senden"><span class="send-stop" aria-hidden="true"></span></button>
    </div>
   </div>
  </section>
 </main>
 <dialog id="delete-chat-dialog" aria-labelledby="delete-chat-title" aria-describedby="delete-chat-description">
-  <h2 id="delete-chat-title">Chat wirklich lÃ¶schen?</h2>
+  <h2 id="delete-chat-title">Chat wirklich löschen?</h2>
   <p id="delete-chat-description"></p>
-  <div class="delete-chat-actions"><button id="delete-chat-cancel" type="button" autofocus>Abbrechen</button><button id="delete-chat-confirm" type="button">LÃ¶schen</button></div>
+  <div class="delete-chat-actions"><button id="delete-chat-cancel" type="button" autofocus>Abbrechen</button><button id="delete-chat-confirm" type="button">Löschen</button></div>
 </dialog>
 <style>
 .sketch-card{padding:8px 12px 16px;border-radius:20px}
@@ -1373,48 +1380,48 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
 .sketch-actions{gap:6px;margin:10px 0 0}.sketch-custom{flex:0 0 20px}#sketch-palette{gap:8px}#sketch-add{background:#777;color:#252525}
 </style>
 <div id="sketch-dialog" hidden role="dialog" aria-modal="true" aria-label="Skizze zeichnen"><div class="sketch-card">
- <div class="sketch-head"><button id="sketch-close" type="button" data-i="x" aria-label="SchlieÃŸen"></button><div class="sketch-tools" role="group" aria-label="Zeichenwerkzeuge"><button type="button" data-sketch-tool="pen" class="on" aria-pressed="true" aria-label="Stift">ã€°</button><button type="button" data-sketch-tool="marker" aria-pressed="false" aria-label="Breiter Stift">â–¢</button><button type="button" data-sketch-tool="eraser" aria-pressed="false" aria-label="Radierer">â™¢</button></div><button id="sketch-undo" type="button" data-i="undo" aria-label="RÃ¼ckgÃ¤ngig"></button></div>
- <div class="sketch-surface"><canvas id="sketch-canvas" width="900" height="1200" aria-label="ZeichenflÃ¤che"></canvas><input id="sketch-size" type="range" min="2" max="38" value="10" aria-label="StrichstÃ¤rke"></div>
- <div class="sketch-actions"><label class="sketch-custom" title="Eigene Farbe"><input id="sketch-color" type="color" value="#ffffff" aria-label="Eigene Farbe"></label><div id="sketch-palette"></div><button id="sketch-clear" hidden type="button">Leeren</button><button id="sketch-add" type="button" aria-label="Skizze hinzufÃ¼gen">âœ“</button></div>
- <div id="sketch-discard" hidden><div class="sketch-confirm" role="alertdialog" aria-modal="true" aria-labelledby="sketch-discard-title"><h3 id="sketch-discard-title">Ã„nderungen verwerfen?</h3><p>Deine Ã„nderungen<br>werden nicht gespeichert.</p><button id="sketch-continue" type="button">Weiter bearbeiten</button><button id="sketch-discard-confirm" type="button">Ã„nderungen verwerfen</button></div></div>
+ <div class="sketch-head"><button id="sketch-close" type="button" data-i="x" aria-label="Schließen"></button><div class="sketch-tools" role="group" aria-label="Zeichenwerkzeuge"><button type="button" data-sketch-tool="pen" class="on" aria-pressed="true" aria-label="Stift">ã€°</button><button type="button" data-sketch-tool="marker" aria-pressed="false" aria-label="Breiter Stift">▢</button><button type="button" data-sketch-tool="eraser" aria-pressed="false" aria-label="Radierer">♢</button></div><button id="sketch-undo" type="button" data-i="undo" aria-label="Rückgängig"></button></div>
+ <div class="sketch-surface"><canvas id="sketch-canvas" width="900" height="1200" aria-label="Zeichenfläche"></canvas><input id="sketch-size" type="range" min="2" max="38" value="10" aria-label="Strichstärke"></div>
+ <div class="sketch-actions"><label class="sketch-custom" title="Eigene Farbe"><input id="sketch-color" type="color" value="#ffffff" aria-label="Eigene Farbe"></label><div id="sketch-palette"></div><button id="sketch-clear" hidden type="button">Leeren</button><button id="sketch-add" type="button" aria-label="Skizze hinzufügen">✓</button></div>
+ <div id="sketch-discard" hidden><div class="sketch-confirm" role="alertdialog" aria-modal="true" aria-labelledby="sketch-discard-title"><h3 id="sketch-discard-title">Änderungen verwerfen?</h3><p>Deine Änderungen<br>werden nicht gespeichert.</p><button id="sketch-continue" type="button">Weiter bearbeiten</button><button id="sketch-discard-confirm" type="button">Änderungen verwerfen</button></div></div>
 </div></div>
-<div id="qom" hidden><div id="qob"><input id="qoi" placeholder="Dateiname eingeben â€¦"><div id="qol"></div></div></div>
+<div id="qom" hidden><div id="qob"><input id="qoi" placeholder="Dateiname eingeben …"><div id="qol"></div></div></div>
 <aside id="update-notice" hidden aria-labelledby="update-notice-title">
- <button id="update-notice-close" type="button" aria-label="Update-Hinweis schlieÃŸen" data-i="x"></button>
+ <button id="update-notice-close" type="button" aria-label="Update-Hinweis schließen" data-i="x"></button>
  <div role="status">
-  <h2 id="update-notice-title">Neues Update verfÃ¼gbar</h2>
+  <h2 id="update-notice-title">Neues Update verfügbar</h2>
   <p id="update-notice-text"></p>
  </div>
  <div class="update-notice-actions">
-  <button id="update-notice-later" type="button">SpÃ¤ter</button>
+  <button id="update-notice-later" type="button">Später</button>
   <button id="update-notice-open" type="button" aria-haspopup="dialog">Update ansehen</button>
  </div>
 </aside>
 <div id="upmodal" hidden role="dialog" aria-modal="true" aria-labelledby="uptitle" aria-describedby="uptext">
  <div id="upcard">
-  <div class="up-top"><span>NODUS</span><button id="updismiss" type="button" aria-label="Update-Dialog schlieÃŸen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="up-top"><span>NODUS</span><button id="updismiss" type="button" aria-label="Update-Dialog schließen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <div id="uphead"><div id="upicon" aria-hidden="true"></div><span class="up-eyebrow">Updates</span></div>
   <h2 id="uptitle">Updates</h2><p id="uptext" role="status" aria-live="polite" hidden></p>
-  <div class="up-versions"><div><span>Aktuelle Softwareversion</span><strong id="upinstalled">â€“</strong></div><span class="up-arrow" aria-hidden="true">â†’</span><div><span id="upversion-label">VerfÃ¼gbar</span><strong id="upversion">â€“</strong></div></div>
-  <div id="upmeta"><span id="upchecked">Noch nicht geprÃ¼ft</span><span>Windows Â· 64 Bit</span></div>
-  <div id="upactions"><button id="upclose" class="tb">SpÃ¤ter</button><button id="upbtn" class="pri"></button></div>
+  <div class="up-versions"><div><span>Aktuelle Softwareversion</span><strong id="upinstalled">–</strong></div><span class="up-arrow" aria-hidden="true">→</span><div><span id="upversion-label">Verfügbar</span><strong id="upversion">–</strong></div></div>
+  <div id="upmeta"><span id="upchecked">Noch nicht geprüft</span><span>Windows · 64 Bit</span></div>
+  <div id="upactions"><button id="upclose" class="tb">Später</button><button id="upbtn" class="pri"></button></div>
   <div id="up-progress"><div class="install-track" role="progressbar" aria-label="Download-Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><span></span></div>
  </div>
 </div>
 <div id="discord-modal" hidden role="dialog" aria-modal="true" aria-labelledby="discord-title" aria-describedby="discord-description">
   <div id="discord-card">
-    <div class="discord-heading"><div><h2 id="discord-title">Zeig, woran du arbeitest.</h2><p id="discord-description">Verbinde Nodus mit deiner Discord-AktivitÃ¤t.</p></div><button id="discord-close" type="button" aria-label="SchlieÃŸen" title="SchlieÃŸen">Ã—</button></div>
-    <div class="discord-preview" aria-label="Beispiel einer Discord-AktivitÃ¤t"><img src="build/icon.png" alt=""><div><small>SO KANN ES AUSSEHEN</small><strong>Nodus</strong><span>Programmiert mit Nodus</span></div></div>
-    <div class="discord-step"><span class="discord-step-number" aria-hidden="true">1</span><div><span class="discord-step-title">Einmalig eine Discord-App anlegen</span><p>Erstelle im Developer Portal eine Anwendung namens â€žNodusâ€œ. Kopiere dort die Application ID.</p><button id="discord-help" type="button">Developer Portal Ã¶ffnen â†—</button></div></div>
-    <div class="discord-step"><span class="discord-step-number" aria-hidden="true">2</span><div><label for="discord-id">ID einfÃ¼gen und verbinden</label><p id="discord-id-description">Die ID ist eine 17- bis 20-stellige Zahl. Kein Passwort und kein Token nÃ¶tig.</p><input id="discord-id" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="discord-id-description discord-hint" placeholder="Application ID einfÃ¼gen"></div></div>
+    <div class="discord-heading"><div><h2 id="discord-title">Zeig, woran du arbeitest.</h2><p id="discord-description">Verbinde Nodus mit deiner Discord-Aktivität.</p></div><button id="discord-close" type="button" aria-label="Schließen" title="Schließen">×</button></div>
+    <div class="discord-preview" aria-label="Beispiel einer Discord-Aktivität"><img src="build/icon.png" alt=""><div><small>SO KANN ES AUSSEHEN</small><strong>Nodus</strong><span>Programmiert mit Nodus</span></div></div>
+    <div class="discord-step"><span class="discord-step-number" aria-hidden="true">1</span><div><span class="discord-step-title">Einmalig eine Discord-App anlegen</span><p>Erstelle im Developer Portal eine Anwendung namens „Nodus“. Kopiere dort die Application ID.</p><button id="discord-help" type="button">Developer Portal öffnen ↗</button></div></div>
+    <div class="discord-step"><span class="discord-step-number" aria-hidden="true">2</span><div><label for="discord-id">ID einfügen und verbinden</label><p id="discord-id-description">Die ID ist eine 17- bis 20-stellige Zahl. Kein Passwort und kein Token nötig.</p><input id="discord-id" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="discord-id-description discord-hint" placeholder="Application ID einfügen"></div></div>
     <div id="discord-hint" role="status" aria-live="polite"></div>
-    <div id="discord-actions"><button id="discord-disconnect" type="button" class="tb" hidden>Verbindung trennen</button><button id="discord-connect" type="button" class="pri">AktivitÃ¤t aktivieren</button></div>
+    <div id="discord-actions"><button id="discord-disconnect" type="button" class="tb" hidden>Verbindung trennen</button><button id="discord-connect" type="button" class="pri">Aktivität aktivieren</button></div>
   </div>
 </div>
-<div id="image-preview" hidden role="dialog" aria-modal="true" aria-label="Bild in GroÃŸansicht"><button id="image-preview-close" type="button" aria-label="GroÃŸansicht schlieÃŸen" title="SchlieÃŸen">Ã—</button><img id="image-preview-img" alt="Bild in GroÃŸansicht"></div>
+<div id="image-preview" hidden role="dialog" aria-modal="true" aria-label="Bild in Großansicht"><button id="image-preview-close" type="button" aria-label="Großansicht schließen" title="Schließen">×</button><img id="image-preview-img" alt="Bild in Großansicht"></div>
 <div id="news-modal" hidden role="dialog" aria-modal="true" aria-labelledby="news-title" aria-describedby="news-sections">
   <article id="news-card" tabindex="-1">
-    <div id="news-body" tabindex="0" role="region" aria-label="Ã„nderungen dieser Version">
+    <div id="news-body" tabindex="0" role="region" aria-label="Änderungen dieser Version">
       <h2 id="news-title">Was ist neu<span id="news-version"></span></h2>
       <h3 id="news-heading"></h3>
       <p id="news-intro"></p><div id="news-sections"></div>
@@ -1423,7 +1430,7 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
       <button id="news-release-link" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6m0-6L10 14M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>SIEHE VERSIONSHINWEISE</button>
       <button id="news-x" type="button">ALLES KLAR</button>
     </footer>
-    <p id="news-error" role="alert" hidden>Das SchlieÃŸen konnte nicht gespeichert werden. Bitte versuche es erneut.</p>
+    <p id="news-error" role="alert" hidden>Das Schließen konnte nicht gespeichert werden. Bitte versuche es erneut.</p>
   </article>
 </div>
 <script src="vendor/highlight.min.js"></script>

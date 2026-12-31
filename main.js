@@ -71,6 +71,7 @@ if (process.platform !== 'win32') {
 }
 
 let win, miniWin, proc = null, tproc = null;
+require('./dictation')(ipcMain, () => win);
 let restartRequested = false;
 const preferences = require('./preferences-main')({ app, ipcMain, dialog, shell, globalShortcut, toggleMini, spawn, getUpdater: () => updater });
 
@@ -188,18 +189,7 @@ function toggleMini() {
   miniWin.on('closed', () => { miniWin = null; });
 }
 app.whenReady().then(() => {
-  // Electron does not grant renderer microphone permissions by default. The
-  // built-in speech recognizer asks for audio capture through this permission.
-  const appSession = win?.webContents.session || require('electron').session.defaultSession;
-  appSession.setPermissionCheckHandler((contents, permission, requestingOrigin) => {
-    if (permission !== 'media' || !contents || contents.getURL().startsWith('file://') === false) return false;
-    return !requestingOrigin || requestingOrigin.startsWith('file://');
-  });
-  appSession.setPermissionRequestHandler((contents, permission, callback, details) => {
-    const appPage = contents && contents.getURL().startsWith('file://');
-    const appOrigin = !details?.requestingUrl || details.requestingUrl.startsWith('file://');
-    callback(permission === 'media' && appPage && appOrigin);
-  });
+  require('electron').session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   createWindow(); initUpdates(); initDiscord(); globalShortcut.register(preferences.get().miniShortcut || 'Control+Alt+Y', toggleMini);
 });
 app.on('window-all-closed', () => { if (!installingUpdate) app.quit(); });

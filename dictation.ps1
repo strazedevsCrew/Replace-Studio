@@ -1,0 +1,47 @@
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
+try {
+  Add-Type -AssemblyName System.Speech
+  Add-Type -ReferencedAssemblies ([System.Speech.Recognition.SpeechRecognitionEngine].Assembly.Location) -TypeDefinition @'
+using System;
+using System.Linq;
+using System.Threading;
+using System.Speech.Recognition;
+
+public static class Dictation {
+  public static void Run(string file) {
+    var info = SpeechRecognitionEngine.InstalledRecognizers()
+      .FirstOrDefault(r => r.Culture.TwoLetterISOLanguageName == "de");
+    if (info == null) throw new Exception("Bitte installiere die deutsche Spracherkennung in den Windows-Spracheinstellungen.");
+    using (var engine = new SpeechRecognitionEngine(info))
+    using (var done = new ManualResetEvent(false)) {
+      engine.LoadGrammar(new DictationGrammar());
+      if (String.IsNullOrEmpty(file)) engine.SetInputToDefaultAudioDevice();
+      else engine.SetInputToWaveFile(file);
+      engine.AudioLevelUpdated += (s,e) => Console.WriteLine("level " + e.AudioLevel);
+      engine.SpeechRecognized += (s,e) => Console.WriteLine("text " + e.Result.Text);
+      engine.SpeechRecognitionRejected += (s,e) => Console.WriteLine("retry ");
+      engine.RecognizeCompleted += (s,e) => {
+        if (e.Error != null) Console.WriteLine("error " + e.Error.Message);
+        done.Set();
+      };
+      engine.RecognizeAsync(RecognizeMode.Multiple);
+      Console.WriteLine("ready ");
+      if (String.IsNullOrEmpty(file)) {
+        var reader = System.Threading.Tasks.Task.Run(() => Console.ReadLine());
+        while (!done.WaitOne(50)) {
+          if (!reader.IsCompleted) continue;
+          engine.RecognizeAsyncStop();
+          done.WaitOne(2000);
+          break;
+        }
+      } else done.WaitOne(12000);
+    }
+  }
+}
+'@
+  [Dictation]::Run($null)
+} catch {
+  [Console]::WriteLine('error ' + $_.Exception.GetBaseException().Message)
+  exit 1
+}

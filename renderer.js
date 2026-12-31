@@ -1752,7 +1752,7 @@ $('#delete-chat-confirm').onclick = () => {
   }
   deleteChatDialog.close();
   chats = chats.filter(k => k !== c);
-  if (c === chat) { chat = chats.find(item => !item.archived) || null; chat ? renderChat() : newChat(); }
+  if (c === chat) { stopVoice(true); chat = chats.find(item => !item.archived) || null; chat ? renderChat() : newChat(); }
   saveChats(); drawHist();
   $('#hs').focus();
 };
@@ -2801,6 +2801,7 @@ const chatDrafts = new Map();
 let chatViewAnimations = [];
 function selectChat(next) {
   const changed = chat && chat !== next;
+  if (changed) stopVoice(true);
   if (chat) chatDrafts.set(chat, { parts: readPromptParts(), images: [...pendingImages] });
   chat = next;
   chat.seenAt = Date.now();
@@ -2903,8 +2904,9 @@ function chatErrorText(text) {
   return [...new Set(String(text).trim().split(/\n+/).map(line => line.trim()).filter(Boolean))].join('\n');
 }
 function render(box, t, persistentActivity = null) {
-  box.textContent = '';
-  if (persistentActivity?.classList?.contains('live-activity')) box.append(persistentActivity);
+  if (persistentActivity && box.firstChild === persistentActivity) {
+    while (box.lastChild !== persistentActivity) box.lastChild.remove();
+  } else box.replaceChildren(...(persistentActivity ? [persistentActivity] : []));
   if (box.closest('.m.e')) {
     box.setAttribute('role', 'status');
     box.textContent = chatErrorText(t);
@@ -3268,6 +3270,7 @@ function drawChatHome() {
 let codexMotion = null;
 let codexSizeMotion = null;
 function setCodexOpen(open, focus = true) {
+  if (!open) stopVoice(true);
   if (codexSizeMotion) { codexSizeMotion.cancel(); codexSizeMotion = null; }
   const main = document.querySelector('main'), panel = $('#ai');
   const changed = main.classList.contains('codex-closed') === open;
@@ -3448,9 +3451,9 @@ function drawAccount() {
   $('#chat-account-plan').textContent = loggedIn === true ? accountProfile?.plan || 'Persönliches Konto' : 'Nicht angemeldet';
   const button = $('#account-avatar'); button.replaceChildren();
   const label = loggedIn === true ? accountProfile?.name || accountProfile?.email || 'ChatGPT-Konto' : 'Bei Codex anmelden';
-  button.title = label; button.setAttribute('aria-label', label);
+  button.removeAttribute("title"); button.setAttribute('aria-label', label);
   const logo = el('span', 'account-fallback');
-  const img = el('img'); img.src = 'logos/codex.svg'; img.alt = '';
+  const img = el('img', 'account-chatgpt-logo'); img.src = 'logos/codex.svg'; img.alt = '';
   logo.append(img); button.append(logo);
 }
 const accountMenu = el('div', 'account-menu');
@@ -3921,50 +3924,58 @@ promptInput.addEventListener('compositionend', () => schedulePromptInput());
 promptInput.addEventListener('blur', hideMentions);
 
 /* ---------- Persönliche Prompt-Bibliothek und Sprache ---------- */
-let voiceRecognition = null, voiceWaveFrame = 0, voiceWavePhase = 0;
-function stopVoiceMeter() {
-  if (voiceWaveFrame) cancelAnimationFrame(voiceWaveFrame);
-  voiceWaveFrame = 0;
-  if (voiceRecognition) { voiceRecognition.onend = null; try { voiceRecognition.stop(); } catch {} }
-  voiceRecognition = null;
-  const button = $('#voice-input'); button.classList.remove('listening'); button.setAttribute('aria-pressed', 'false');
+let dictation = null;
+const voiceButton = $('#voice-input');
+const voiceBars = [...voiceButton.querySelectorAll('.voice-wave i')];
+function resetVoice() {
+  clearInterval(dictation?.timer);
+  dictation?.resolve();
+  dictation = null;
+  voiceButton.classList.remove('listening');
+  voiceButton.setAttribute('aria-pressed', 'false');
+  voiceButton.setAttribute('aria-label', 'Spracheingabe');
+  voiceButton.disabled = false;
 }
-function animateVoiceMeter() {
-  const bars = [...$('#voice-input .voice-wave').children];
-  const draw = () => {
-    voiceWavePhase += .13;
-    bars.forEach((bar, index) => { const wave = Math.sin((index - voiceWavePhase) * .55); const center = (voiceWavePhase * 2) % (bars.length + 26) - 13; const envelope = Math.max(.12, 1 - Math.abs(index - center) / 13); bar.style.height = `${3 + Math.abs(wave) * envelope * 16}px`; });
-    voiceWaveFrame = requestAnimationFrame(draw);
-  };
-  draw();
+function stopVoice(discard = false) {
+  if (!dictation) return;
+  if (discard) dictation.discard = true;
+  voiceButton.disabled = true;
+  api.voiceStop().catch(resetVoice);
 }
-$('#voice-input').onclick = async () => {
-  const button = $('#voice-input');
-  if (voiceRecognition) { stopVoiceMeter(); return; }
-  $('#q').focus();
-  try {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) throw new Error('Die integrierte Spracherkennung ist in dieser Electron-Version nicht verfügbar.');
-    const recognition = new SpeechRecognition(); voiceRecognition = recognition;
-    recognition.lang = navigator.language || 'de-DE'; recognition.continuous = true; recognition.interimResults = true;
-    let committed = '';
-    recognition.onresult = event => {
-      let interim = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) { const text = event.results[i][0].transcript; if (event.results[i].isFinal) committed += text; else interim += text; }
-      const current = $('#q').textContent, base = current.slice(0, current.length - (recognition.lastDraftLength || 0));
-      const draft = committed + interim; recognition.lastDraftLength = draft.length;
-      $('#q').textContent = base + draft; $('#q').dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: draft }));
-    };
-    recognition.onerror = event => { stopVoiceMeter(); say(event.error === 'not-allowed' ? 'Mikrofonzugriff wurde nicht erlaubt.' : 'Spracheingabe: ' + event.error); };
-    recognition.onend = () => { if (voiceRecognition === recognition) stopVoiceMeter(); };
-    recognition.start();
-    button.classList.add('listening');
-    button.setAttribute('aria-pressed', 'true');
-    animateVoiceMeter();
-  } catch (error) {
-    stopVoiceMeter();
-    say(errMsg(error));
+api.onVoice(({ type, value }) => {
+  if (!dictation) return;
+  if (type === 'end') return resetVoice();
+  if (dictation.discard) return;
+  if (type === 'error') return say('Spracheingabe – prüfe Mikrofon und Windows-Sprachpaket. ' + value);
+  if (type === 'ready') {
+    voiceButton.setAttribute('aria-label', 'Spracheingabe beenden');
+    dictation.timer = setInterval(() => {
+      const first = voiceBars.shift();
+      first.style.height = (2 + 19 * Math.sqrt(Math.min(100, dictation.peak) / 100)) + 'px';
+      first.parentNode.append(first);
+      voiceBars.push(first);
+      dictation.peak *= .48;
+    }, 75);
   }
+  if (type === 'level') dictation.peak = Math.max(dictation.peak, Number(value) || 0);
+  if (type === 'retry') say('Nicht verstanden. Bitte sprich noch einmal.');
+  if (type === 'text' && value) {
+    appendPrompt((/\S$/.test(promptInput.textContent) ? ' ' : '') + value);
+    promptInput.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: value }));
+  }
+});
+voiceButton.onclick = async () => {
+  if (dictation) return stopVoice();
+  promptInput.focus();
+  dictation = { peak: 0 };
+  dictation.done = new Promise(resolve => { dictation.resolve = resolve; });
+  voiceBars.forEach(bar => bar.style.height = '2px');
+  voiceButton.classList.add('listening');
+  voiceButton.setAttribute('aria-label', 'Mikrofon wird gestartet');
+  voiceButton.setAttribute('aria-pressed', 'true');
+  try {
+    if (!await api.voiceStart()) throw new Error('Das Mikrofon ist noch belegt.');
+  } catch (error) { resetVoice(); say(errMsg(error)); }
 };
 const folderFilter = el('select'); folderFilter.id = 'chat-folder-filter'; folderFilter.setAttribute('aria-label', 'Chatordner filtern');
 $('#hist-filters').append(folderFilter); folderFilter.onchange = drawHist;
@@ -4158,6 +4169,12 @@ async function send() {
   if (busy && !drainingQueue) return say('Warte, bis die Anmeldung abgeschlossen ist');
   sending = true; drawUpdate();
   try {
+    if (dictation) {
+      const current = dictation;
+      stopVoice();
+      await current.done;
+      if (current.discard) return;
+    }
     await pendingAttach;
     const parts = readPromptParts(), text = promptText(parts);
     const q = text.trim(), images = [...pendingImages];
@@ -5310,7 +5327,7 @@ function cycleEditorTab(direction) {
   if (open.length > 1) openFile(open[(open.indexOf(active) + direction + open.length) % open.length]);
 }
 const titleButtons = [...document.querySelectorAll('.title-menu')];
-let titleMenu = null, titleMenuButton = null, titleMenuOrigin = null, childTitleMenu = null, menuHoverTimer;
+let titleMenu = null, titleMenuButton = null, titleMenuOrigin = null, childTitleMenu = null;
 const closingTitlePopups = new WeakMap();
 const titlePopupHidden = { opacity: 0, transform: 'translateY(-6px)' };
 const titlePopupVisible = { opacity: 1, transform: 'none' };
@@ -5357,7 +5374,7 @@ function runTitleCommand(item) {
   Promise.resolve().then(item.run).catch(error => menuNotice(errMsg(error)));
 }
 function closeTitleChild() {
-  clearTimeout(menuHoverTimer);
+
   if (!childTitleMenu) return;
   childTitleMenu.anchor.setAttribute('aria-expanded', 'false');
   dismissTitlePopup(childTitleMenu.panel, childTitleMenu.anchor);
@@ -5415,11 +5432,6 @@ function makeTitlePopup(label, items, anchor, child = false) {
       if (origin?.isConnected && origin !== document.body) origin.focus({ preventScroll: true });
       runTitleCommand(item);
     };
-    button.onmouseenter = () => {
-      clearTimeout(menuHoverTimer);
-      if (child || !childTitleMenu && !item.items) return;
-      menuHoverTimer = setTimeout(item.items ? () => openChild(false) : closeTitleChild, 160);
-    };
     button.onkeydown = event => {
       if (item.items && event.key === 'ArrowRight') { event.preventDefault(); event.stopPropagation(); openChild(); }
     };
@@ -5432,7 +5444,7 @@ function makeTitlePopup(label, items, anchor, child = false) {
   const y = parent ? rect.top - 6 + parent.offsetTop - parent.getBoundingClientRect().top : rect.bottom + 5;
   panel.style.left = Math.max(margin, Math.min(x, innerWidth - panel.offsetWidth - margin)) + 'px';
   panel.style.top = Math.max(margin, Math.min(y, innerHeight - panel.offsetHeight - margin)) + 'px';
-  panel.addEventListener('pointerenter', () => clearTimeout(menuHoverTimer));
+
   const closing = closingTitlePopups.get(anchor);
   const start = closing ? titlePopupFrame(closing) : titlePopupHidden;
   if (closing) {
@@ -5469,7 +5481,7 @@ for (const button of titleButtons) {
     if (event.detail && !titleMenu) titleMenuOrigin = pointerMenuOrigin;
     openTitleMenu(button);
   };
-  button.onmouseenter = () => { if (titleMenu && titleMenuButton !== button) openTitleMenu(button); };
+
 }
 document.addEventListener('pointerdown', event => {
   if (titleMenu && !event.target.closest('.studio-menu, .studio-menubar')) closeTitleMenu();

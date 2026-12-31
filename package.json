@@ -16,6 +16,8 @@
     "productName": "Nodus",
     "files": [
       "main.js",
+      "dictation.js",
+      "dictation.ps1",
       "git-executable.js",
       "token-usage.js",
       "roblox-project.js",

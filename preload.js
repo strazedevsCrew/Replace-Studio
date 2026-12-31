@@ -2,6 +2,9 @@ const { contextBridge, ipcRenderer } = require('electron');
 const inv = (c, ...a) => ipcRenderer.invoke(c, ...a);
 const on = (ch, f) => ipcRenderer.on(ch, (_e, d) => f(d));
 contextBridge.exposeInMainWorld('api', {
+  voiceStart: () => inv('voice:start'),
+  voiceStop: () => inv('voice:stop'),
+  onVoice: f => on('voice:event', f),
   templatesLoad: () => inv('templates:load'),
   templatesSave: items => inv('templates:save', items),
   initialProject: () => inv('preferences:initial-project'),
