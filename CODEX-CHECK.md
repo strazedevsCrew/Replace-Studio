@@ -1,3 +1,9 @@
+## 2026-12-31 / 2.0.658
+
+- Die globale npm-Installation wurde von 0.177.1 auf das stabile npm-Dist-Tag 0.180.0 aktualisiert und mit „codex.cmd --version“ geprüft. npm konnte eine gesperrte Datei der alten Installation nicht entfernen. Der Nodus-Installer enthält die CLI nicht.
+- [Änderungsprotokoll](https://learn.chatgpt.com/docs/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://learn.chatgpt.com/docs/config-file/config-reference) und [Modelle](https://learn.chatgpt.com/docs/models) geprüft. Der Modellabgleich bestätigte alle sieben IDs. Die CLI-Hilfe bestätigt exec mit Modell, Sandbox, Bildern und JSONL sowie app-server. Die dokumentierten MCP-Fortschrittsmeldungen erfordern keine Änderung am Update-Dialog. Modellabhängige Denkstufen, Berechtigungen und gespeicherte Einstellungen bleiben unverändert.
+- main.js, preload.js und renderer.js geprüft. Syntax, CLI-Starttest, Modelltest, Update-Ereignisse, Startprüfung, Update-Dienst und simulierte Klicks einschließlich Downloadfehler, Speicherschutz und aufgeschobenem Neustart bestanden. Kein echter Neustart einer Benutzersitzung.
+
 ## 2026-11-29 / 2.0.643
 
 - Die global über npm installierte Codex CLI meldet 0.166.0. Das npm-Dist-Tag `latest` und das offizielle Änderungsprotokoll führen 0.172.0. Die Änderungen an Terminalnavigation, Argumentvervollständigung und Code Mode erfordern für die Antwortleiste kein CLI-Upgrade. [Änderungsprotokoll](https://learn.chatgpt.com/docs/changelog)

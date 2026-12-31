@@ -1,12 +1,16 @@
 {
-  "version": "2.0.657",
+  "version": "2.0.658",
   "date": "2026-12-31",
-  "title": "Einstellungen schneller erfassen",
-  "intro": "Die Hinweise zu Projektdateien und zum Code sind jetzt auf einen Klick reduziert und lassen sich gezielt \u00f6ffnen.",
+  "title": "Nodus mit einem Klick aktualisieren",
+  "intro": "Wenn du „Updates“ öffnest, prüft Nodus, ob eine neue Version verfügbar ist.",
   "sections": [
     {
-      "title": "Projekt & Dateien und Code-Hilfe",
-      "text": "Die Karteninhalte erscheinen erst nach einem Klick. Beim Hover wird die Schrift heller; das gr\u00f6\u00dfere Logo wird heller, ohne dass sich die Schrift vergr\u00f6\u00dfert."
+      "title": "Download und Neustart",
+      "text": "Mit „Jetzt aktualisieren“ lädt Nodus das Update herunter, speichert deine Änderungen und startet mit der neuen Version neu. Während des Downloads kannst du den Neustart mit „Später“ verschieben."
+    },
+    {
+      "title": "Laufende Aufträge bleiben geschützt",
+      "text": "Wenn ein Auftrag läuft oder eine Datei noch gespeichert werden muss, bleibt das Update für die spätere Installation bereit."
     }
   ]
 }

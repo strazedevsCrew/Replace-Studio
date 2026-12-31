@@ -968,6 +968,7 @@ applyFs();
 /* ---------- App-Updates ---------- */
 let update = { status: 'disabled' };
 let requestingUpdate = false;
+let restartAfterDownload = false;
 const updateNotice = $('#update-notice');
 const dismissedUpdateNotices = new Set();
 function dismissUpdateNotice() {
@@ -998,7 +999,8 @@ updateNotice.addEventListener('keydown', event => {
 function promptWorkPending() { return busy || drainingQueue || sending || promptQueue.length > 0; }
 function drawUpdate() {
   const m = $('#upmodal'), b = $('#upbtn'), close = $('#upclose'), dismiss = $('#updismiss'), s = update.status;
-  const waiting = s === 'ready' && promptWorkPending();
+  const canDownload = s === 'available' || (s === 'error' && update.phase === 'download');
+  const waiting = (s === 'ready' || canDownload) && promptWorkPending();
   const installing = s === 'installing';
   m.classList.toggle('installing', installing);
   m.dataset.status = s;
@@ -1023,6 +1025,9 @@ function drawUpdate() {
   if (installing) { m.hidden = false; m.classList.remove('is-closing'); }
   const messages = {
     disabled: 'In der Entwicklungsversion sind Updates deaktiviert. Installierte Versionen können direkt hier aktualisiert werden.',
+    current: 'Nodus ist auf dem neuesten Stand.',
+    available: 'Nodus lädt das Update herunter, speichert deine Änderungen und startet neu.',
+    downloading: restartAfterDownload ? 'Mit „Später“ verschiebst du den Neustart. Der Download läuft weiter.' : '',
     ready: update.message,
     error: (update.phase === 'download' ? 'Der Download konnte nicht abgeschlossen werden. ' : update.phase === 'install' ? 'Die Installation konnte nicht gestartet werden. ' : 'Die Update-Quelle ist gerade nicht erreichbar. ') + 'Bitte versuche es erneut.'
   };
@@ -1032,11 +1037,10 @@ function drawUpdate() {
   b.hidden = false;
   b.disabled = ['disabled', 'checking', 'downloading', 'installing'].includes(s) || waiting || requestingUpdate;
   close.disabled = dismiss.disabled = installing;
-  b.textContent = waiting ? 'Prompt läuft …' : s === 'ready' ? 'Neu starten & installieren' : s === 'available' || (s === 'error' && update.phase === 'download') ? 'Update herunterladen' : s === 'error' ? 'Erneut versuchen' : s === 'current' ? 'Erneut prüfen' : 'Nach Updates suchen';
+  b.textContent = waiting ? 'Prompt läuft …' : s === 'ready' ? 'Neu starten & installieren' : canDownload ? 'Jetzt aktualisieren' : s === 'error' ? 'Erneut versuchen' : 'Nach Updates suchen';
   if (s === 'checking') b.textContent = 'Suchvorgang läuft …';
   if (s === 'downloading') b.textContent = 'Download läuft …';
   if (s === 'installing') b.textContent = 'Installation läuft …';
-  if (s === 'current') b.textContent = 'Nach Updates suchen';
   close.textContent = ['current', 'error', 'disabled', 'idle'].includes(s) ? 'Schließen' : 'Später';
   const loading = ['checking', 'downloading', 'installing'].includes(s);
   const buttonPercent = Math.round(Math.max(0, Math.min(100, Number(update.percent) || 0)));
@@ -1046,6 +1050,7 @@ function drawUpdate() {
   trigger.dataset.status = s;
   trigger.style.setProperty('--update-progress', buttonPercent + '%');
   const title = titles[s];
+  $('#uptitle').textContent = title || 'Updates';
   trigger.setAttribute('aria-label', title ? title + (s === 'downloading' ? ': ' + buttonPercent + ' %' : '') + ' – Update-Dialog öffnen' : 'Update-Dialog öffnen');
   $('#upopen').classList.toggle('update-loading', loading);
   $('#upopen').classList.toggle('update-ready', s === 'ready');
@@ -1066,9 +1071,13 @@ $('#upopen').onclick = async () => {
   m.hidden = false;
   drawUpdate();
   dismiss.focus();
+  if (['idle', 'current', 'available'].includes(update.status) || (update.status === 'error' && update.phase === 'check')) {
+    await checkForAppUpdates();
+  }
 };
 function closeUpdateDialog() {
   if (update.status === 'installing') return;
+  restartAfterDownload = false;
   $('#upopen').focus();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { $('#upmodal').hidden = true; return; }
   $('#upmodal').classList.add('is-closing');
@@ -1096,28 +1105,38 @@ $('#upmodal').addEventListener('animationend', event => {
     $('#upmodal').classList.remove('is-closing');
   }
 });
+async function checkForAppUpdates() {
+  if (requestingUpdate) return;
+  requestingUpdate = true;
+  drawUpdate();
+  try { acceptUpdate(await api.updateCheck()); }
+  catch (error) { update = { ...update, status: 'error', phase: 'check', message: errMsg(error) }; }
+  finally { requestingUpdate = false; drawUpdate(); }
+}
 async function installDownloadedUpdate() {
   if ([...untitledFiles].some(path => files[path])) throw new Error('Speichere die unbenannten Textdateien vor der Installation.');
   if (!await saveAllFiles()) throw new Error('Dateien konnten nicht gespeichert werden.');
   if (dirtyFiles.size || pendingWrites.size) throw new Error('Dateien wurden während des Speicherns geändert. Bitte versuche es erneut.');
-  if (promptWorkPending()) return;
+  if (!restartAfterDownload || promptWorkPending()) return;
   saveChats();
   if (!await api.updateInstall()) throw new Error('Die Installation konnte nicht gestartet werden. Bitte versuche es erneut.');
 }
 $('#upbtn').onclick = async () => {
   const { status, phase } = update;
   if (requestingUpdate || ['installing', 'checking', 'downloading', 'disabled'].includes(status)) return;
-  if (status === 'ready' && promptWorkPending()) return;
   const download = status === 'available' || (status === 'error' && phase === 'download');
+  if (!download && status !== 'ready') return checkForAppUpdates();
+  if (promptWorkPending()) return;
+  restartAfterDownload = true;
   requestingUpdate = true;
   drawUpdate();
   try {
-    if (status === 'ready') await installDownloadedUpdate();
-    else acceptUpdate(await (download ? api.updateDownload() : api.updateCheck()));
+    if (download) acceptUpdate(await api.updateDownload());
+    if (restartAfterDownload && update.status === 'ready' && !promptWorkPending()) await installDownloadedUpdate();
   } catch (error) {
-    if (status === 'ready') update = { ...update, message: errMsg(error) };
-    else update = { ...update, status: 'error', phase: download ? 'download' : 'check', message: errMsg(error) };
-  } finally { requestingUpdate = false; drawUpdate(); }
+    if (update.status === 'ready') update = { ...update, message: errMsg(error) };
+    else if (update.status !== 'error') update = { ...update, status: 'error', phase: 'download', message: errMsg(error) };
+  } finally { restartAfterDownload = false; requestingUpdate = false; drawUpdate(); }
 };
 
 let set = { model: '', mode: 'workspace-write', effort: 'medium', limitexpressEffort: 'medium', fast: false, custom: [] };
