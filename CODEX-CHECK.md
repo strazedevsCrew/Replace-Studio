@@ -1,3 +1,7 @@
+## 2026-12-31 / 2.0.680
+
+Codex CLI und npm latest 0.180.0. Changelog, CLI, Konfigurationsreferenz und Modellkatalog wie bei 2.0.678 erneut abgerufen. Alle sieben Modelle vorhanden. Die Kontokarte verwendet bestehende Nutzungsdaten. Keine Änderungen an CLI, JSONL, Berechtigungen oder app-server erforderlich. Syntax und isolierter Test der Mausereignisse bestanden.
+
 ## 2026-12-31 / 2.0.679
 
 Codex CLI und npm latest 0.180.0. Quellen wie bei 2.0.678 erneut geprüft (Changelog, CLI, Konfiguration, Modellkatalog). Alle sieben Modelle vorhanden. Prüfung von main.js, preload.js und renderer.js sowie exec --help (Sandbox, JSONL) ergab keinen Änderungsbedarf für das Schließen-Symbol. Update-Test und isolierter Klick-Handler bestanden.

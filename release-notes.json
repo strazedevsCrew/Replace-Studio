@@ -1,9 +1,9 @@
 {
-  "version": "2.0.679",
+  "version": "2.0.680",
   "date": "2026-12-31",
-  "title": "Klassisches X im Update-Dialog",
-  "intro": "Oben rechts erscheint wieder das schlichte X zum Schließen.",
+  "title": "ChatGPT-Kontokarte offen halten",
+  "intro": "Bewege die Maus über das ChatGPT-Symbol unten links, um dein Kontingent zu sehen.",
   "sections": [
-    { "title": "Darstellung", "text": "Das X passt sich dem hellen und dunklen Design an. Die Nodus-Symbole für den Update-Status bleiben erhalten." }
+    { "title": "Karte offen halten", "text": "Klicke auf das Symbol, damit die Karte beim Wegbewegen der Maus geöffnet bleibt. Ein weiterer Klick auf das Symbol, ein Klick außerhalb oder Escape schließt sie." }
   ]
 }
