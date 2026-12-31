@@ -835,6 +835,14 @@ ipcMain.handle('codex:run', async (e, { root, prompt, mode, effort, model, fast,
   if (preferences.get().restrictFolders !== false && m === 'danger-full-access') m = 'workspace-write';
   const eff = ['low', 'medium', 'high'].includes(effort) ? effort : 'medium';
   safe(root);
+  if (model === 'claude-code') {
+    if (images.length) return { code: 1, err: 'Claude unterstützt hier nur Text. Bitte Bilder entfernen.' };
+    const job = require('./claude')(root, prompt, preferences.get());
+    if (!job.child) return job.result;
+    proc = job.child;
+    try { return await job.result; }
+    finally { if (proc === job.child) proc = null; }
+  }
   const args = ['exec', ...(preferences.get().saveChats === false ? ['--ephemeral'] : []), '--json', '--skip-git-repo-check', '--sandbox', m, '-c', 'model_reasoning_effort=' + eff];
   if (model && /^[\w.\-:\/]+$/.test(model)) args.push('-m', model);
   if (fast === true) args.push('-c', 'service_tier="fast"');

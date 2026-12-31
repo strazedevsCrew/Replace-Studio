@@ -1464,7 +1464,9 @@ $('#sketch-dialog').addEventListener('keydown', event => {
   }
 });
 const LIMITEXPRESS = 'limitexpress';
+const CLAUDE = 'claude-code';
 const MODELS = [
+  { id: CLAUDE, n: 'Claude Code', d: 'Nur lesen · Anmeldung über claude auth login im Terminal' },
   { id: LIMITEXPRESS, n: 'Limitexpress' },
   { id: 'gpt-6.3-astra', n: 'GPT-6.3 Astra' },
   { id: 'gpt-6.2-sol', n: 'GPT-6.2 Sol' }, { id: 'gpt-6.2-astra', n: 'GPT-6.2 Astra' },
@@ -1482,9 +1484,9 @@ const EFFS = [
   { id: 'high', n: 'Hoch', d: 'Gründlicher, dauert länger' }
 ];
 const LIMITEXPRESS_EFFORT_DESCRIPTIONS = {
-  low: 'Spart möglichst viel Kontingent',
-  medium: 'Wählt Modell und Denkaufwand passend zur Aufgabe',
-  high: 'Setzt bei anspruchsvollen Aufgaben früher auf stärkere Modelle und mehr Denkaufwand'
+  low: 'GPT-6 Luna mit geringem Denkaufwand',
+  medium: 'GPT-6.1 Terra oder GPT-6.2 Sol mit mittlerem Denkaufwand',
+  high: 'GPT-6.2 oder GPT-6.3 Astra mit hohem Denkaufwand'
 };
 const allModels = () => {
   const models = [...MODELS, ...set.custom];
@@ -1495,32 +1497,31 @@ const selectedModelName = () => allModels().find(item => item.id === set.model)?
 const effortSetting = () => set.model === LIMITEXPRESS ? 'limitexpressEffort' : 'effort';
 const selectedEffort = () => EFFS.find(item => item.id === set[effortSetting()]) ?? EFFS[1];
 function chooseLimitexpressModel({ text, images, mentionedFiles, priority }) {
-  if (priority === 'low') return { model: 'gpt-6-luna', effort: 'low' };
-
-  const task = text.trim().toLowerCase();
-  const complex = /\b(?:architektur\w*|architecture|refactor\w*|migrat\w*|parallelisier\w*|race condition|deadlock|regression\w*|mehrere (?:dateien|dienste|module)|dateiübergreifend\w*|systemübergreifend\w*|across (?:services|modules|repositories)|root cause|ursachenanalyse|komplex\w*|complex)\b/u.test(task);
-  if (complex || mentionedFiles >= 3) return { model: 'gpt-6.2-astra', effort: 'high' };
-  if (images) return { model: 'gpt-6.1-terra', effort: priority === 'high' ? 'high' : 'medium' };
-
-  const greeting = /^(?:hallo|hi|hey|danke|vielen dank|thanks|thank you)[!?.]*$/.test(task);
-  const routine = /^(?:(?:bitte|please)\s+)?(?:übersetz\w*|translate|fasse\b.*\bzusammen|summari[sz]\w*|korrigier\w*\b.*\b(?:tippfehler|rechtschreibung)|fix\b.*\btypos?|benenn\w*\b.*\bum|rename|was bedeut\w*|what does)\b/u.test(task);
-  if ((greeting || routine) && task.length <= 300 && mentionedFiles < 2) return { model: 'gpt-6-luna', effort: 'low' };
-  if (priority === 'high') {
-    const model = mentionedFiles >= 2 || task.length > 600 ? 'gpt-6.2-astra' : 'gpt-6.2-sol';
-    return { model, effort: 'high' };
-  }
-  return { model: 'gpt-6.2-sol', effort: 'medium' };
+  // Bounded local classification, no extra model request.
+  const effort = ['low', 'high'].includes(priority) ? priority : 'medium';
+  const sample = text.slice(0, 4096).toLowerCase();
+  const demanding = images > 0 || mentionedFiles >= 2 || text.length > 600 ||
+    /architektur|architecture|refactor|migration|migrier|race condition|deadlock|regression|mehrere (dateien|dienste|module)|übergreifend|root cause|ursachenanalyse|komplex|complex|debug|fehler|implement|testen|erstell|einbau|fix\b/.test(sample);
+  if (effort === 'low') return { model: 'gpt-6-luna', effort };
+  if (effort === 'high') return { model: demanding ? 'gpt-6.3-astra' : 'gpt-6.2-astra', effort };
+  return { model: demanding ? 'gpt-6.2-sol' : 'gpt-6.1-terra', effort };
+}
+function limitexpressInstruction(mode) {
+  const action = mode === 'read-only' ? 'Nur lesen. Keine Änderungen.' :
+    'Setze Änderungsaufträge mit den verfügbaren Werkzeugen direkt im Projekt um und prüfe das Ergebnis. Bei Blockaden nenne den konkreten Grund. Beantworte reine Fragen ohne Änderungen.';
+  return action + ' Lies gezielt relevante Stellen und antworte knapp.\n\n';
 }
 function setPill(sel, ic, txt, tip) { const b = $(sel); b.replaceChildren(icon(ic, 17)); b.title = tip + ': ' + txt; b.setAttribute('aria-label', b.title); }
 function drawPills() {
+  $('#pmo').hidden = set.model === CLAUDE;
   setPill('#pmo', 'shield', MODES.find(x => x.id == set.mode).n, 'Zugriffsmodus');
   $('#pmo').classList.toggle('warn', set.mode != 'read-only');
   $('#pmo').classList.toggle('full-access', set.mode === 'danger-full-access');
   const automatic = set.model === LIMITEXPRESS;
-  const effortName = selectedEffort().n;
+  const effortName = set.model === CLAUDE ? 'Nur lesen' : selectedEffort().n;
   const modelName = selectedModelName();
   setPill('#pe', 'gauge', effortName, modelName);
-  $('#pe').replaceChildren(...(set.fast && !automatic ? [icon('zap', 14)] : []), el('span', 'composer-model-name', modelName), el('span', 'composer-model-effort', effortName), icon('chevron-down', 12));
+  $('#pe').replaceChildren(...(set.fast && set.model !== CLAUDE && !automatic ? [icon('zap', 14)] : []), el('span', 'composer-model-name', modelName), el('span', 'composer-model-effort', effortName), icon('chevron-down', 12));
 }
 $('#pmo').onclick = e => menu(e.currentTarget, 'Modus', MODES, set.mode, i => { set.mode = i.id; saveSet(); drawPills(); if (i.id == 'danger-full-access') say('Voller Zugriff: Codex darf überall auf deinem Rechner arbeiten.'); });
 function effortMenu(btn) {
@@ -1615,7 +1616,8 @@ function effortMenu(btn) {
   }
   function drawEffortControls() {
     const automatic = set.model === LIMITEXPRESS;
-    fast.hidden = automatic;
+    fast.hidden = automatic || set.model === CLAUDE;
+    efforts.hidden = set.model === CLAUDE;
     efforts.setAttribute('aria-label', automatic ? 'Limitexpress-Stufe' : 'Denkaufwand');
     const selected = selectedEffort().id;
     EFFS.forEach((effort, index) => {
@@ -4459,7 +4461,8 @@ async function runQueued({ chat: jobChat, user, x, b, root: jobRoot, active: job
   x.queued = false; cur = b; showActivity(b, 'Ich bereite deine Aufgabe vor. Gleich prüfe ich, welche Schritte nötig sind.'); updateDurationLabel(b.label, x); saveChats();
   api.miniOutput({ type: 'start' });
   const earlier = jobChat.msgs.slice(0, jobChat.msgs.indexOf(user));
-  const hist = earlier.filter(m => m.t || m.images?.length).slice(-6).map(m => (m.r == 'u' ? 'Nutzer: ' : 'Codex: ') + promptMarkdown(m).slice(0, 1500) + (m.images?.length ? ' [Bildanhang]' : '')).join('\n\n');
+  const automatic = model === LIMITEXPRESS;
+  const hist = earlier.filter(m => m.t || m.images?.length).slice(automatic ? -4 : -6).map(m => (m.r == 'u' ? 'Nutzer: ' : 'Codex: ') + promptMarkdown(m).slice(0, automatic && m.r !== 'u' ? 600 : 1500) + (m.images?.length ? ' [Bildanhang]' : '')).join('\n\n');
   let durationTimer = null;
   const stopDurationTimer = () => { if (durationTimer) clearInterval(durationTimer); durationTimer = null; };
   const fail = t => {
@@ -4471,18 +4474,19 @@ async function runQueued({ chat: jobChat, user, x, b, root: jobRoot, active: job
     api.miniOutput({ type: 'done', text: t, error: true });
     api.notify('Codex-Auftrag fehlgeschlagen', t.slice(0, 140));
   };
-  if (!codexOK) { await checkCodex(); if (!codexOK) return fail(codexError || HELP); }
-  if (loggedIn === false) return fail('Du bist nicht angemeldet. Klicke oben rechts auf „Anmelden“.');
+  if (model !== CLAUDE && !codexOK) { await checkCodex(); if (!codexOK) return fail(codexError || HELP); }
+  if (model !== CLAUDE && loggedIn === false) return fail('Du bist nicht angemeldet. Klicke oben rechts auf „Anmelden“.');
   try {
     await flush(); setBusy(true); x.started = Date.now(); b.a.classList.add('running'); updateDurationLabel(b.label, x);
     durationTimer = setInterval(() => { if (b.label.isConnected) updateDurationLabel(b.label, x); }, 1000);
-    let snapped = mode != 'read-only'; if (snapped) { showActivity(b, 'Ich sichere den aktuellen Projektstand. So lassen sich Änderungen bei Bedarf zurücknehmen.'); try { await api.snap(jobRoot); } catch (e) { snapped = false; } }
+    let snapped = model !== CLAUDE && mode != 'read-only'; if (snapped) { showActivity(b, 'Ich sichere den aktuellen Projektstand. So lassen sich Änderungen bei Bedarf zurücknehmen.'); try { await api.snap(jobRoot); } catch (e) { snapped = false; } }
     showActivity(b, 'Ich verschaffe mir einen Überblick über die Aufgabe und das Projekt.');
-    const mentions = [...new Set([...String(user.t || '').matchAll(/@`([^`]+)`|@([^\s@]+)/g)].map(m => m[1] || m[2]))].filter(p => flat(tree).includes(p));
+    const paths = user.t?.includes('@') ? new Set(flat(tree)) : new Set();
+    const mentions = [...new Set([...String(user.t || '').matchAll(/@`([^`]+)`|@([^\s@]+)/g)].map(m => m[1] || m[2]))].filter(p => paths.has(p));
     const instruction = [prefs.instructions, prefs.projectInstructions[jobRoot]].filter(Boolean).join('\n\n');
     const task = promptMarkdown(user);
-    const prompt = (instruction ? 'Zusätzliche Anweisungen:\n' + instruction + '\n\n' : '') + (hist ? 'Bisheriger Chatverlauf (zur Orientierung):\n' + hist + '\n\n---\n\n' : '') + (jobActive ? 'Im Editor ist gerade diese Datei geöffnet: ' + jobActive + '\n\n' : '') + (mentions.length ? 'Erwähnte Projektdateien: ' + mentions.join(', ') + '\n\n' : '') + 'Aktuelle Aufgabe: ' + (task || 'Sieh dir die angehängten Bilder an.') + '\n\n(Antwortsprache: ' + (prefs.responseLanguage || 'Deutsch') + '.)';
-    if (model === LIMITEXPRESS && !x.cancelRequested) {
+    const prompt = (automatic ? limitexpressInstruction(mode) : '') + (instruction ? 'Zusätzliche Anweisungen:\n' + instruction + '\n\n' : '') + (hist ? 'Bisheriger Chatverlauf (zur Orientierung):\n' + hist + '\n\n---\n\n' : '') + (jobActive ? 'Im Editor ist gerade diese Datei geöffnet: ' + jobActive + '\n\n' : '') + (mentions.length ? 'Erwähnte Projektdateien: ' + mentions.join(', ') + '\n\n' : '') + 'Aktuelle Aufgabe: ' + (task || 'Sieh dir die angehängten Bilder an.') + '\n\n(Antwortsprache: ' + (prefs.responseLanguage || 'Deutsch') + '.)';
+    if (automatic && !x.cancelRequested) {
       ({ model, effort } = chooseLimitexpressModel({ text: user.t || task, images: user.images?.length, mentionedFiles: mentions.length, priority: effort }));
       fast = false;
       const modelName = MODELS.find(item => item.id === model).n;
@@ -4498,6 +4502,7 @@ async function runQueued({ chat: jobChat, user, x, b, root: jobRoot, active: job
     clearActivity(b);
     x.duration = Math.max(1, Math.round((Date.now() - x.started) / 1000)); x.finished = true; x.interrupted = !!(x.cancelRequested || r.cancelled); b.a.classList.remove('running'); updateDurationLabel(b.label, x);
     if (x.interrupted) { x.e = false; if (!x.t) x.t = r.out || 'Antwort wurde unterbrochen.'; }
+    else if (model === CLAUDE && r.code !== 0) { x.e = true; x.t = r.err || 'Claude konnte nicht antworten.'; }
     else if (r.err === 'NOT_FOUND') { codexOK = false; drawAccount(); x.e = true; x.t = HELP; }
     else if (r.code !== 0 && /usage[_ -]?limit|rate[_ -]?limit|too many requests|credits|limit reached|Nutzungslimit/i.test([r.err, r.out, x.t].filter(Boolean).join('\n'))) {
       x.e = true; x.limit = true; x.t = LIMIT_MESSAGE;

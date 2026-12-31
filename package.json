@@ -1,6 +1,6 @@
 {
   "name": "code-studio",
-  "version": "2.0.674",
+  "version": "2.0.675",
   "description": "Code Studio – Code-Editor mit Codex",
   "main": "main.js",
   "scripts": {
@@ -17,6 +17,8 @@
     "files": [
       "main.js",
       "dictation.js",
+      "speech-framework.js",
+      "claude.js",
       "dictation.ps1",
       "voice-meter.ps1",
       "git-executable.js",

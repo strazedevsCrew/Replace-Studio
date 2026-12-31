@@ -3,7 +3,7 @@ const source = fs.readFileSync('renderer.js', 'utf8');
 const nodes = new Map();
 let wordChecks = 0, textReads = 0, lineQueries = 0;
 const node = id => {
-  if (!nodes.has(id)) nodes.set(id, { classList: {contains() {return false;}}, style: {setProperty() {}}, children: [], querySelector() { lineQueries++; return null; } });
+  if (!nodes.has(id)) nodes.set(id, { matches() { return false; }, classList: {contains() {return false;}}, style: {setProperty() {}}, children: [], querySelector() { lineQueries++; return null; } });
   return nodes.get(id);
 };
 const lockfile = fs.readFileSync('package-lock.json', 'utf8');
