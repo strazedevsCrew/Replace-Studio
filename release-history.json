@@ -1,5 +1,25 @@
 [
     {
+        "version":  "2.0.659",
+        "date":  "2026-12-31",
+        "title":  "Direkt in Nodus diktieren",
+        "intro":  "Über das Mikrofon kannst du deutschen Text in deinen Entwurf einfügen. Die Welle zeigt die Lautstärke des Windows-Standardmikrofons.",
+        "sections":  [
+                         {
+                             "title":  "Lokale Spracherkennung",
+                             "text":  "Nodus verwendet die deutsche Windows-Spracherkennung ohne separates Diktierfenster. Klicke erneut auf das Mikrofon, um das Diktat zu beenden."
+                         },
+                         {
+                             "title":  "Neue Logos",
+                             "text":  "Das neue schwarz-weiße Logo erscheint oben rechts und im Windows-App-Symbol. Die ChatGPT-Symbole in der Seitenleiste, im Chat und im Kontomenü sind größer."
+                         },
+                         {
+                             "title":  "Karten und Menüs",
+                             "text":  "Beim Darüberfahren werden die Schaltflächen für Konto und Nutzungslimits heller. Die Karten und Untermenüs öffnen sich per Klick. Die Statuskarte bleibt beim Textwechsel sichtbar."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.658",
         "date":  "2026-12-31",
         "title":  "Nodus mit einem Klick aktualisieren",
