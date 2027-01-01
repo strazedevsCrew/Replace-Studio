@@ -3301,15 +3301,16 @@ function syncLimitActions() {
   for (const message of $('#msgs').querySelectorAll('.m.limit')) {
     const card = message.querySelector('.limit-card');
     if (!card.querySelector('.limit-symbol')) {
-      const symbol = el('span', 'limit-symbol');
-      symbol.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg>';
+      const symbol = el('img', 'limit-symbol');
+      symbol.src = 'icons-chat/info.png';
+      symbol.alt = '';
       symbol.setAttribute('aria-hidden', 'true');
       card.prepend(symbol);
       card.setAttribute('role', 'status');
     }
     const answer = message.querySelector('.answer');
     answer.textContent = LIMIT_MESSAGE;
-    answer.prepend(el('strong', 'limit-title', 'Codex-Nutzungslimit erreicht'), el('br'));
+    answer.prepend(el('strong', 'limit-title', 'Codex-Nutzungslimit erreicht'));
     const timing = el('div', 'limit-timing', limitResetText());
     answer.append(timing);
     let actions = message.querySelector('.limit-actions');
