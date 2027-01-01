@@ -4,7 +4,7 @@ const on = (ch, f) => ipcRenderer.on(ch, (_e, d) => f(d));
 contextBridge.exposeInMainWorld('api', {
   voiceChoose: () => inv('voice:choose'),
   voiceWindows: () => inv('voice:windows'),
-  voiceStart: () => inv('voice:start'),
+  voiceStart: language => inv('voice:start', language),
   voiceAudio: samples => inv('voice:audio', samples),
   voiceStop: () => inv('voice:stop'),
   onVoice: f => on('voice:event', f),

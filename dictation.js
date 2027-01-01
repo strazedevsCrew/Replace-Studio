@@ -7,13 +7,19 @@ module.exports = function registerDictation(ipcMain, getWindow) {
     senderFrame === sender.mainFrame && !speech.busy;
   ipcMain.handle('voice:choose', async event => {
     if (!allowed(event)) return;
+    const modes = ['german', 'english'];
+    const buttons = ['Whisper (Deutsch)', 'Whisper (Englisch)'];
+    if (process.platform === 'win32') {
+      modes.unshift('windows');
+      buttons.unshift('Windows');
+    }
     const { response } = await require('electron').dialog.showMessageBox(getWindow(), {
       title: 'Spracheingabe', message: 'Wie möchtest du diktieren?',
-      detail: 'Whisper erkennt Deutsch lokal. Beim ersten Start werden etwa 250 MB von Hugging Face geladen. Windows (Win + H) kann Audio online bei Microsoft verarbeiten. Rechtsklick aufs Mikrofon ändert die Auswahl.',
-      buttons: process.platform === 'win32' ? ['Whisper (Deutsch)', 'Windows', 'Abbrechen'] : ['Whisper (Deutsch)', 'Abbrechen'],
-      cancelId: process.platform === 'win32' ? 2 : 1
+      detail: 'Windows nutzt die Eingabesprache (Win + Leertaste) und kann Audio online bei Microsoft verarbeiten. Whisper nutzt die gewählte Sprache. Beim ersten Start lädt Whisper ca. 250 MB von Hugging Face und verarbeitet Audio lokal.',
+      buttons: [...buttons, 'Abbrechen'],
+      cancelId: modes.length
     });
-    return response === 0 ? 'whisper' : response === 1 && process.platform === 'win32' ? 'windows' : undefined;
+    return modes[response];
   });
   ipcMain.handle('voice:windows', event => {
     if (!allowed(event) || process.platform !== 'win32') return false;
@@ -23,7 +29,8 @@ module.exports = function registerDictation(ipcMain, getWindow) {
     if (event.senderFrame === event.sender.mainFrame) speech.stop(event.sender);
   });
   let active;
-  ipcMain.handle('voice:start', event => allowed(event) && speech.start('local', event.sender));
+  ipcMain.handle('voice:start', (event, language) => allowed(event) &&
+    speech.start('local', event.sender, language === 'english' ? language : 'german'));
   ipcMain.handle('voice:audio', (event, samples) => {
     if (event.senderFrame !== event.sender.mainFrame || active?.owner !== event.sender ||
         !active.ready || !(samples instanceof Float32Array) || samples.length > 128000) return false;
@@ -73,10 +80,10 @@ foreach ($key in 16,17,18,91,92,72) { if ([Nodus.VoiceTyping]::GetAsyncKeyState(
     });
   }
 
-  function local(session) {
+  function local(session, language) {
     const { utilityProcess, app } = require('electron');
     const child = utilityProcess.fork(path.join(__dirname, 'whisper.cjs'),
-      [path.join(app.getPath('userData'), 'speech-models')]);
+      [path.join(app.getPath('userData'), 'speech-models'), language]);
     active = session;
     let timer;
     session.cancel = () => {

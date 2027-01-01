@@ -853,6 +853,7 @@ ipcMain.handle('codex:check', async () => {
 ipcMain.handle('claude:auth', (_, login) => require('./claude').auth(login === true));
 ipcMain.handle('codex:login', async e => run(['login'], { sender: e.sender }));
 ipcMain.handle('codex:run', async (e, { root, prompt, mode, effort, model, fast, images = [] }) => {
+  prompt += '\n\nVerwende im Antworttext keine Emojis. Nodus fügt eigene Icons automatisch ein. Bewahre Code und wörtliche Zitate unverändert.';
   if (proc) return { code: -1, err: 'Es läuft bereits ein Auftrag.' };
   let m = ['read-only', 'workspace-write', 'danger-full-access'].includes(mode) ? mode : 'read-only';
   if (preferences.get().restrictFolders !== false && m === 'danger-full-access') m = 'workspace-write';

@@ -24,7 +24,7 @@ async function processAudio({ data }) {
       return;
     }
     const result = await recognize(new Float32Array(data), {
-      language: 'german', task: 'transcribe', do_sample: false,
+      language: process.argv[3] || 'german', task: 'transcribe', do_sample: false,
       max_new_tokens: 96, no_repeat_ngram_size: 5
     });
     process.parentPort.postMessage({ type: 'text', value: result.text.replace(/\[(?:Musik|Music|Applaus|Stille|Gel?chter|Lachen)\]/gi, '').trim() });

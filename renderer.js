@@ -569,11 +569,10 @@ function paintEditorInput(source) {
 }
 
 let editorViewportFirst = 0, gutterHasErrors = null, viewportRowHeight = 0;
-function paintEditorViewport() {
-  const starts = editorLineStarts(), height = lineH();
+function paintEditorViewport(starts, height) {
   const scroll = ta.scrollTop;
-  const first = Math.max(0, Math.floor((scroll - 12) / height) - 4);
-  const end = Math.min(starts.length, first + Math.ceil(ta.clientHeight / height) + 10);
+  const first = Math.max(0, Math.floor((scroll - 12) / height / 16) * 16);
+  const end = Math.min(starts.length, first + Math.ceil(ta.clientHeight / height) + 18);
   const gutter = $('#ln');
   gutter.style.setProperty('--gutter-scroll', scroll + 'px');
   if (gutterHasErrors === null && viewportRowHeight === height &&
@@ -801,22 +800,28 @@ function syncCursorLine(metrics = minimapMetrics(), rowHeight = lineH(), scrolli
   minimapCursor.style.top = y + 'px';
   minimapCursor.style.height = Math.max(2, rowHeight * scale) + 'px';
 }
+let syncedTop = -1, syncedLeft = -1;
 function syncEditorScroll(scrolling = false) {
   cancelAnimationFrame(editorScrollSyncFrame);
   editorScrollSyncFrame = 0;
   // Read geometry before updating layers to avoid repeated forced layouts.
   const metrics = minimapMetrics(), rowHeight = lineH();
-  if ($('#ed').matches('.large-file, .syntax-pending')) { paintEditorViewport(); $('#ln').scrollTop = 0; }
-  else $('#ln').scrollTop = ta.scrollTop;
-  codeLines.style.transform = `translate(${-ta.scrollLeft}px, ${-ta.scrollTop}px)`;
-  errorLines.style.transform = `translateY(${-ta.scrollTop}px)`;
+  syncedTop = ta.scrollTop;
+  syncedLeft = ta.scrollLeft;
+  if ($('#ed').matches('.large-file, .syntax-pending')) {
+    paintEditorViewport(scrolling === true && cursorLineSource !== undefined ? cursorLineStarts : editorLineStarts(), rowHeight);
+    $('#ln').scrollTop = 0;
+  } else $('#ln').scrollTop = syncedTop;
+  codeLines.style.transform = `translate(${-syncedLeft}px, ${-syncedTop}px)`;
+  errorLines.style.transform = `translateY(${-syncedTop}px)`;
   syncMinimap(metrics, rowHeight, scrolling === true);
+  if (scrolling === true && !errorFix.hidden) drawErrorFix();
 }
 let editorScrollSyncFrame = 0;
 function scheduleEditorScrollSync() {
+  if (ta.scrollTop === syncedTop && ta.scrollLeft === syncedLeft) return;
   if (!editorScrollSyncFrame) editorScrollSyncFrame = requestAnimationFrame(() => {
     syncEditorScroll(true);
-    drawErrorFix();
   });
 }
 // Only horizontal caret movement after Enter is animated.
@@ -880,13 +885,16 @@ function handleEditorWheel(event) {
     if (editorReducedMotion.matches || prefs.reduceMotion || Math.abs(ta.scrollTop - editorWheelPosition) > 1) {
       stopEditorScroll(); return;
     }
-    const remaining = editorWheelTarget - ta.scrollTop;
-    const blend = 1 - Math.exp(-Math.max(1, time - editorWheelTime) / 85);
+    const remaining = editorWheelTarget - editorWheelPosition;
+    const blend = 1 - Math.exp(-Math.max(4, time - editorWheelTime) / 55);
     editorWheelTime = time;
-    ta.scrollTop = Math.abs(remaining) < 1 ? editorWheelTarget : ta.scrollTop + remaining * blend;
+    // Finish when a fractional step rounds back to the same device pixel.
+    ta.scrollTop = editorWheelPosition + remaining * blend;
+    const finish = ta.scrollTop === editorWheelPosition || Math.abs(editorWheelTarget - ta.scrollTop) <= 1;
+    if (finish) ta.scrollTop = editorWheelTarget;
     editorWheelPosition = ta.scrollTop;
     syncEditorScroll(true);
-    editorWheelFrame = Math.abs(editorWheelTarget - ta.scrollTop) > 0.5 ? requestAnimationFrame(step) : 0;
+    editorWheelFrame = finish ? 0 : requestAnimationFrame(step);
   };
   editorWheelFrame = requestAnimationFrame(step);
 }
@@ -903,6 +911,7 @@ function minimapMetrics() {
   const top = progress * travel;
   return { height, scale, maxScroll, size, travel, top, offset: ta.scrollTop * scale - top };
 }
+let previewWindow;
 function syncMinimap(metrics = minimapMetrics(), rowHeight = lineH(), scrolling = false) {
   const { scale, offset, size, top, height } = metrics;
   const lineCount = scrolling ? cursorLineStarts.length : editorLineStarts().length;
@@ -910,15 +919,17 @@ function syncMinimap(metrics = minimapMetrics(), rowHeight = lineH(), scrolling 
   const { classList } = $('#ed');
   if (classList.contains('large-file') || classList.contains('syntax-pending')) {
     // Render only the miniature rows currently visible, including a small buffer.
-    const starts = editorLineStarts();
-    first = Math.max(0, Math.floor((offset / scale - 12) / rowHeight) - 2);
-    const end = Math.min(starts.length, first + Math.ceil(height / (rowHeight * scale)) + 5);
-    const rows = [], source = ta.value;
-    for (let i = first; i < end; i++) rows.push(source.slice(starts[i], Math.min(starts[i] + 120, (starts[i + 1] ?? source.length + 1) - 1)).replace(/\r$/, ''));
-    const preview = rows.join('\n');
+    const starts = cursorLineStarts;
+    first = Math.max(0, Math.floor((offset / scale - 12) / rowHeight / 32) * 32);
+    const end = Math.min(starts.length, first + Math.ceil(height / (rowHeight * scale)) + 34);
     const code = $('#minimap-code');
-    if (code.childElementCount || code.textContent !== preview) code.textContent = preview;
-  }
+    if (previewWindow?.starts !== starts || previewWindow.first !== first || previewWindow.end !== end) {
+      const rows = [], source = cursorLineSource;
+      for (let i = first; i < end; i++) rows.push(source.slice(starts[i], Math.min(starts[i] + 120, (starts[i + 1] ?? source.length + 1) - 1)).replace(/\r$/, ''));
+      code.textContent = rows.join('\n');
+      previewWindow = { starts, first, end };
+    }
+  } else previewWindow = null;
   const codeEnd = Math.max(0, Math.min(height, (24 + lineCount * rowHeight) * scale - offset));
   $('#code-minimap').style.setProperty('--minimap-code-end', codeEnd + 'px');
   $('#minimap-code').style.transform = 'translateY(' + (first * rowHeight * scale - offset) + 'px) scale(' + scale + ')';
@@ -928,7 +939,7 @@ function syncMinimap(metrics = minimapMetrics(), rowHeight = lineH(), scrolling 
   }
   const marker = $('#minimap-viewport');
   marker.style.height = Math.max(0, Math.min(size, codeEnd - top)) + 'px';
-  marker.style.top = top + 'px';
+  marker.style.transform = 'translateY(' + top + 'px)';
   syncCursorLine(metrics, rowHeight, scrolling);
 }
 const minimap = $('#code-minimap');
@@ -4159,6 +4170,39 @@ promptInput.addEventListener('blur', hideMentions);
 
 /* ---------- Persönliche Prompt-Bibliothek und Sprache ---------- */
 let dictation = null;
+const voiceModes = new Map([
+  ['windows', 'Windows-Diktat (Win + H)'],
+  ['german', 'Whisper (Deutsch)'],
+  ['english', 'Whisper (Englisch)'],
+]);
+let voiceMode = localStorage.getItem('voiceMode');
+if (!voiceModes.has(voiceMode)) voiceMode = 'windows';
+
+// Only normalize the transcript. Leave native composition and existing drafts intact.
+const spokenTerms = [
+  ['GitHub', /(?:git|gitt|gitte)[ -]?hub|git[ -]?hab|git[ -]?hup|get[ -]hub/i],
+  ['GitLab', /git[ -]?lab/i],
+  ['JavaScript', /java[ -]?s[ck]ript/i],
+  ['TypeScript', /type[ -]?s[ck]ript/i],
+  ['Scripts', /s[ck]ript[se]/i],
+  ['Script', /s[ck]ript/i],
+  ['Node.js', /node[ .-]?j ?s/i],
+  ['VS Code', /v ?s[ -]?code/i],
+  ['ChatGPT', /chat[ -]?g ?p ?t/i],
+  ['OpenAI', /open[ -]?a ?i/i],
+  ['API', /a ?p ?i/i], ['HTML', /h ?t ?m ?l/i],
+  ['CSS', /c ?s ?s/i], ['JSON', /json/i], ['npm', /n ?p ?m/i]
+].map(([word, pattern]) => [word, new RegExp(
+  '(?<![\\p{L}\\p{N}_/@#\\\\-])(?<![\\w]\\.)(?:' + pattern.source +
+  ')(?![\\p{L}\\p{N}_/\\\\-]|\\.\\w)', 'giu')]);
+
+function normalizeDictation(text) {
+  return text.replace(/\x60[^\x60]*\x60|https?:\/\/\S+|[^\x60]+?(?=\x60|https?:\/\/|$)/gi, part => {
+    if (part.startsWith(String.fromCharCode(96)) || /^https?:\/\//i.test(part)) return part;
+    for (const [word, pattern] of spokenTerms) part = part.replace(pattern, word);
+    return part;
+  });
+}
 
 function previewVoice(s, text) {
   if (s.discard || s !== dictation) return;
@@ -4170,7 +4214,7 @@ function previewVoice(s, text) {
     s.preview.className = 'voice-preview';
     s.preview.contentEditable = 'false';
   }
-  s.preview.textContent = s.prefix + text;
+  s.preview.textContent = s.prefix + normalizeDictation(text);
   if (!text) s.preview.remove();
   else if (!s.preview.isConnected) {
     if (promptInput.innerHTML === '<br>') promptInput.replaceChildren();
@@ -4222,7 +4266,7 @@ function showLevel(s, rms) {
   s.peak = 0;
 }
 function updateVoiceTitle() {
-  voiceButton.title = 'Windows-Diktat (Win + H)';
+  voiceButton.title = voiceModes.get(voiceMode) + ' · Rechtsklick für Sprachauswahl';
   voiceButton.setAttribute('aria-label', voiceButton.title);
 }
 updateVoiceTitle();
@@ -4355,7 +4399,7 @@ api.onVoice(({ type, value }) => {
   if (!s || s.discard) return;
   if (type === 'end' || type === 'meter-end') return finishVoice(s);
   if (type === 'error') return finishVoice(s, value || 'Whisper konnte nicht starten.');
-  if (type === 'ready' && !s.stopping) return beginCapture(s);
+  if (type === 'ready' && !s.stopping) { say('Whisper bereit'); return beginCapture(s); }
   if (type !== 'text') return;
   const text = value?.trim();
   if (text) {
@@ -4367,6 +4411,21 @@ api.onVoice(({ type, value }) => {
   drainVoice(s);
 });
 voiceButton.addEventListener('mousedown', event => event.preventDefault());
+voiceButton.oncontextmenu = async event => {
+  event.preventDefault();
+  event.stopPropagation();
+  if (dictation || voiceButton.disabled) return;
+  voiceButton.disabled = true;
+  try {
+    const mode = await api.voiceChoose();
+    if (voiceModes.has(mode)) {
+      voiceMode = mode;
+      localStorage.setItem('voiceMode', mode);
+      updateVoiceTitle();
+    }
+  } catch (error) { say(errMsg(error)); }
+  finally { voiceButton.disabled = false; }
+};
 voiceButton.onclick = async () => {
   if (dictation) return stopVoice();
   if (voiceButton.disabled) return;
@@ -4375,7 +4434,7 @@ voiceButton.onclick = async () => {
   try {
     promptInput.focus();
     getSelection().collapse(promptInput, promptInput.childNodes.length);
-    s = dictation = { windows: true, blocks: [], queue: [], size: 0, voiced: 0, quiet: 0 };
+    s = dictation = { windows: voiceMode === 'windows', blocks: [], queue: [], size: 0, voiced: 0, quiet: 0 };
     s.done = new Promise(resolve => { s.resolve = resolve; });
     wave.replaceChildren(...Array.from({ length: 42 }, () => document.createElement('i')));
     voiceButton.classList.add('listening');
@@ -4383,6 +4442,12 @@ voiceButton.onclick = async () => {
     voiceButton.setAttribute('aria-label', voiceButton.title);
     voiceButton.setAttribute('aria-pressed', 'true');
     voiceButton.disabled = false;
+    if (!s.windows) {
+      say('Whisper wird geladen …');
+      const started = await api.voiceStart(voiceMode);
+      if (!started) finishVoice(s, 'Whisper konnte nicht starten.');
+      return;
+    }
     startWindowsInput(s);
     const ok = await api.voiceWindows();
     if (s !== dictation || s.stopping) return;
