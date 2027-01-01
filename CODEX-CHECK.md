@@ -3735,3 +3735,7 @@ CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog https:
 ## 2027-01-01 / 2.0.698
 
 Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models abgerufen. Alle sieben Modelle im Renderer vorhanden. CLI-Hilfe bestätigt JSONL und Sandbox. Die Änderung betrifft nur CSS. Keine Anpassungen an main.js, preload.js, Renderer, Denkstufen, Berechtigungen oder app-server erforderlich. Syntax und isolierter Electron-Test des dynamischen Verlaufs bestanden.
+
+## 2027-01-01 / 2.0.699
+
+Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models geprüft. Alle sieben Modelle vorhanden, exec unterstützt JSONL und Sandbox. Anbieterwechsel im Renderer, bestehende IPC über preload.js und main.js. Keine Änderung der Codex-Optionen oder Berechtigungen nötig. Electron-Wechseltest und CLI-Transport mit simulierten Limits bestanden. Claude Code 2.1.356 lokal abgemeldet, daher keine Live-Prüfung von Anmeldung und Kontingent.

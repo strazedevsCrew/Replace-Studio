@@ -12,14 +12,11 @@ function executable() {
 
 module.exports = function runClaude(root, prompt, prefs, images = []) {
   const exe = executable();
-  if (!exe) return { result: { code: 1, err: 'Claude Code fehlt. Installiere die native CLI, starte Code Studio neu und melde dich im Terminal mit „claude auth login“ an.' } };
+  if (!exe) return { result: { code: 1, err: 'Claude Code fehlt. Installiere die native CLI, starte Code Studio neu und melde dich im Claude-Menü an.' } };
   const args = ['-p', '--safe-mode', '--strict-mcp-config', '--permission-mode', 'dontAsk',
-    '--tools', 'Read,Glob,Grep', '--output-format', 'text'];
+    '--tools', 'Read,Glob,Grep', '--output-format', 'stream-json', '--verbose'];
   if (prefs.saveChats === false) args.push('--no-session-persistence');
-  if (images.length) {
-    args[args.indexOf('--output-format') + 1] = 'stream-json';
-    args.push('--input-format', 'stream-json', '--verbose');
-  }
+  if (images.length) args.push('--input-format', 'stream-json');
   const minutes = Math.min(1440, Math.max(0, Number(prefs.maxDuration) || 0));
   const child = spawn(exe, args, { cwd: root, windowsHide: true, timeout: minutes * 60000 });
   const result = new Promise(resolve => {
@@ -28,12 +25,21 @@ module.exports = function runClaude(root, prompt, prefs, images = []) {
     child.stderr.setEncoding('utf8').on('data', chunk => { err = (err + chunk).slice(-4096); });
     child.on('error', error => resolve({ code: 1, err: error.message }));
     child.on('close', code => {
-      if (images.length) {
+      const limits = new Map();
+      {
         const lines = out.trim().split('\n');
         out = '';
         for (const line of lines) {
           try {
             const event = JSON.parse(line);
+            if (event.type === 'rate_limit_event') {
+              const info = event.rate_limit_info;
+              const minutes = {five_hour:300, seven_day:10080}[info?.rateLimitType];
+              const used = info?.status === 'rejected' ? 1 : info?.utilization;
+              if (Number.isFinite(minutes) && Number.isFinite(used) && used >= 0 && used <= 1 && Number.isFinite(info.resetsAt)) {
+                limits.set(minutes, {window_minutes:minutes, used_percent:used * 100, resets_at:info.resetsAt});
+              }
+            }
             if (event.type !== 'result') continue;
             out = event.result || event.errors?.join('\n') || '';
             if (event.is_error) code = 1;
@@ -42,7 +48,8 @@ module.exports = function runClaude(root, prompt, prefs, images = []) {
         if (!out && !code) code = 1;
       }
       resolve({
-      code: code ?? -1, cancelled: !!child.cancelRequested, out: out.trim(),
+        limits: [...limits.values()],
+        code: code ?? -1, cancelled: !!child.cancelRequested, out: out.trim(),
       err: code === 0 ? '' : err.trim() || out.trim() || 'Claude Code wurde beendet. Prüfe die Anmeldung mit „claude auth status“.'
       });
     });

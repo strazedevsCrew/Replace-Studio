@@ -1618,42 +1618,29 @@ function effortMenu(btn) {
     modelList.append(option);
     return option;
   }
+  const providers = el('div', 'providers');
+  const auth = el('button', 'provider-login');
+  auth.onclick = () => updateClaude(true);
+  for (const name of ['ChatGPT', 'Claude']) {
+    const button = el('button', '', name);
+    button.onclick = () => {
+      if ((name === 'Claude') === (set.model === CLAUDE)) return;
+      if (name === 'Claude') set.lastGPT = set.model;
+      const id = name === 'Claude' ? CLAUDE : set.lastGPT || '';
+      selectModel(allModels().find(item => item.id === id) || {id, n:id || 'Standard'});
+      drawAccount();
+      if (id === CLAUDE) updateClaude(false);
+      else refreshUsage();
+    };
+    providers.append(button);
+  }
   for (const item of allModels()) {
+    if (item.id === CLAUDE) continue;
     const option = modelButton(item, () => selectModel(item));
     option.dataset.model = item.id;
     option.setAttribute('aria-pressed', String(item.id === set.model));
     option.append(icon('check', 15));
-    if (item.id === CLAUDE) {
-      const auth = modelButton({ n: 'Claude-Anmeldung prüfen …' }, () => refresh(true));
-      auth.classList.add('claude-auth');
-      async function refresh(login) {
-        auth.disabled = true;
-        const label = auth.querySelector('.mn');
-        if (login) label.textContent = 'Anmeldung im Browser abschließen …';
-        try { label.textContent = await api.claudeAuth(login); }
-        catch { label.textContent = 'Anmeldung erneut versuchen'; }
-        finally { auth.disabled = false; }
-      }
-      refresh(false);
-    }
   }
-  modelButton({ n: 'Eigenes Modell hinzufügen …', d: 'Modellnamen selbst eintragen' }, () => {
-    closeMenu();
-    ask('Modellname (genau wie bei Codex):', name => {
-      set.custom.push({ id: name, n: name });
-      set.model = name;
-      saveSet(); drawPills(); effortMenu(btn);
-    });
-  });
-  const fast = modelButton({ n: 'Schnellmodus', d: 'Höherer Kontingentverbrauch' }, () => {
-    set.fast = !set.fast;
-    saveSet(); drawPills(); drawFast();
-  });
-  fast.append(icon('check', 15));
-  const drawFast = () => {
-    fast.setAttribute('aria-pressed', String(!!set.fast));
-  };
-  drawFast();
   header.append(heading);
   const efforts = el('div', 'effort-options');
   efforts.setAttribute('role', 'group');
@@ -1672,19 +1659,49 @@ function effortMenu(btn) {
   slider.type = 'range';
   slider.min = '0';
   slider.max = String(EFFS.length - 1);
-  slider.oninput = () => efforts.children[slider.valueAsNumber].click();
-  efforts.append(slider);
+  const rail = el('div', 'effort-rail');
+  rail.append(slider);
+  efforts.append(rail);
+  slider.step = '0.001';
+  function previewEffort(value) {
+    const level = Math.round(value);
+    rail.style.setProperty('--position', value * 50 + '%');
+    efforts.classList.toggle('is-high', EFFS[level].id === 'high');
+    slider.setAttribute('aria-valuetext', EFFS[level].n);
+  }
+  slider.oninput = () => {
+    rail.classList.add('dragging');
+    previewEffort(slider.valueAsNumber);
+  };
+  slider.onchange = () => {
+    const level = Math.round(slider.valueAsNumber);
+    efforts.children[level].click();
+    drawEffortControls();
+  };
+  slider.onpointercancel = drawEffortControls;
+  slider.onkeydown = event => {
+    const delta = {ArrowLeft:-1, ArrowDown:-1, PageDown:-1, ArrowRight:1, ArrowUp:1, PageUp:1}[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    efforts.children[Math.round(slider.valueAsNumber) + delta]?.click();
+  };
   function drawEffortControls() {
     const automatic = set.model === LIMITEXPRESS;
-    fast.hidden = automatic || set.model === CLAUDE;
+    const claude = set.model === CLAUDE;
+    providers.firstChild.setAttribute('aria-pressed', String(!claude));
+    providers.lastChild.setAttribute('aria-pressed', String(claude));
+    header.hidden = claude;
+    auth.hidden = !claude;
+    auth.disabled = signingIn;
+    auth.textContent = claudeStatus;
     efforts.hidden = set.model === CLAUDE;
     efforts.setAttribute('aria-label', automatic ? 'Limitexpress-Stufe' : 'Denkaufwand');
     const selected = selectedEffort().id;
     const position = EFFS.findIndex(item => item.id === selected);
     slider.value = String(position);
     slider.setAttribute('aria-label', efforts.getAttribute('aria-label'));
-    slider.setAttribute('aria-valuetext', EFFS[position].n);
-    slider.style.setProperty('--fill', (position * 50) + '%');
+    rail.classList.remove('dragging');
+    previewEffort(position);
     EFFS.forEach((effort, index) => {
       const option = efforts.children[index];
       option.title = automatic ? LIMITEXPRESS_EFFORT_DESCRIPTIONS[effort.id] : effort.d;
@@ -1702,9 +1719,9 @@ function effortMenu(btn) {
     else { closeMenu(); btn.focus(); }
   };
   drawEffortControls();
-  m.append(modelPanel, header, efforts); document.body.append(m);
+  m.append(providers, modelPanel, header, efforts, auth); document.body.append(m);
   showEffortMenu(m, btn);
-  heading.focus();
+  (set.model === CLAUDE ? providers.lastChild : heading).focus();
 }
 $('#pe').onclick = e => effortMenu(e.currentTarget);
 
@@ -2975,7 +2992,7 @@ function renderInline(box, text) {
 function chatErrorText(text) {
   if (/usage[_ -]?limit|rate[_ -]?limit|too many requests|credits|limit reached|Nutzungslimit/i.test(text)) return LIMIT_MESSAGE;
   if (/at capacity|overloaded|überlastet/i.test(text)) return 'Das gewählte Modell ist gerade ausgelastet. Wähle ein anderes Modell oder versuche es später erneut.';
-  if (/model.*(?:not found|not supported|does not exist|not available)|gewählte Modell wurde nicht akzeptiert/i.test(text)) return 'Das gewählte Modell ist nicht verfügbar. Wähle unten ein anderes Modell oder prüfe den Namen unter „Eigenes Modell hinzufügen“.';
+  if (/model.*(?:not found|not supported|does not exist|not available)|gewählte Modell wurde nicht akzeptiert/i.test(text)) return 'Das gewählte Modell ist nicht verfügbar. Wähle unten ein anderes Modell.';
   return [...new Set(String(text).trim().split(/\n+/).map(line => line.trim()).filter(Boolean))].join('\n');
 }
 function render(box, t, persistentActivity = null) {
@@ -3575,7 +3592,62 @@ async function reloadOpen() {
 /* ---------- Codex: Status, Anmeldung, Limits ---------- */
 const HELP = 'Codex wurde nicht gefunden. Installiere es einmalig im Terminal mit:\n\nnpm install -g @openai/codex\n\nStarte Code Studio danach neu.';
 let accountProfile = null;
+let claudeStatus = 'Bei Claude anmelden', claudeLimits = [], signingIn = false, authRequest = 0;
+async function updateClaude(login) {
+  if (signingIn) return;
+  const request = ++authRequest;
+  if (login) {
+    signingIn = true;
+    claudeLimits = [];
+    claudeStatus = 'Im Browser bestätigen …';
+    drawAccount();
+    say('Bitte bestätige die Claude-Anmeldung im Browser.');
+  }
+  let status;
+  try { status = await api.claudeAuth(login); }
+  catch { status = 'Anmeldung erneut versuchen'; }
+  if (request !== authRequest) return;
+  signingIn = false;
+  claudeStatus = status;
+  if (!status.startsWith('Angemeldet')) claudeLimits = [];
+  if (set.model === CLAUDE) {
+    drawAccount();
+    if (accountMenuOpen) drawAccountMenu();
+    if (login) say(status.startsWith('Angemeldet') ? 'Bei Claude angemeldet' : status);
+  }
+}
+function currentClaudeLimits() {
+  return claudeLimits.filter(row => row.resets_at * 1000 > Date.now());
+}
+function appendClaudeLimits(panel) {
+  const limits = currentClaudeLimits();
+  if (limits.length) limits.forEach(row => panel.append(limitRow(row)));
+  else panel.append(el('div', 'note', 'Claude hat noch keine Prozentwerte gemeldet.'));
+  const link = el('button', 'account-menu-item', 'Nutzung bei Claude öffnen');
+  link.onclick = () => api.openExternal('https://claude.ai/settings/usage').catch(e => say(errMsg(e)));
+  panel.append(link);
+}
 function drawAccount() {
+  const claude = set.model === CLAUDE;
+  document.body.classList.toggle('using-claude', claude);
+  const title = claude ? 'Claude-Konto' : 'ChatGPT-Konto';
+  const trigger = $('#chat-account');
+  trigger.replaceChildren(icon('user', 16), document.createTextNode(title));
+  $('#chat-account-menu').setAttribute('aria-label', title);
+  $('#usg').setAttribute('aria-label', (claude ? 'Claude' : 'Codex') + '-Nutzungslimits');
+  if (!$('#usg').hidden) drawUsage();
+  if (claude) {
+    const auth = document.querySelector('.provider-login');
+    if (auth) { auth.textContent = claudeStatus; auth.disabled = signingIn; }
+    $('#login').hidden = claudeStatus.startsWith('Angemeldet');
+    $('#chat-logout').hidden = true;
+    $('#chat-account-name').textContent = title;
+    $('#chat-account-plan').textContent = claudeStatus.split(' · ')[0];
+    $('#account-avatar').replaceChildren(el('span', 'claude-mark'));
+    $('#account-avatar').setAttribute('aria-label', title);
+    drawUsageIndicator();
+    return;
+  }
   $('#login').hidden = !codexOK || loggedIn === true; $('#usgb').hidden = false;
   drawUsageIndicator();
   $('#chat-logout').hidden = loggedIn !== true;
@@ -3640,6 +3712,14 @@ function drawAccountMenu() {
     button.append(icon(glyph, 16), el('span', '', name));
     button.onclick = () => { closeAccountMenu(); handler(); }; accountMenu.append(button);
   };
+  if (set.model === CLAUDE) {
+    identity.replaceChildren(el('b', '', 'Claude'), el('span', '', 'Claude Code · Nur lesen'));
+    limits.replaceChildren(el('div', 'account-menu-caption', 'Verbleibendes Kontingent'));
+    appendClaudeLimits(limits);
+    action(claudeStatus, 'log-in', () => updateClaude(true));
+    action('Software-Updates', 'update', () => $('#upopen').click());
+    return;
+  }
   action('Nutzung und Limits', 'circle', () =>
     api.openExternal('https://chatgpt.com/codex/settings/usage').catch(error => say(errMsg(error))));
   action('Software-Updates', 'update', () => $('#upopen').click());
@@ -3657,7 +3737,7 @@ function showAccountMenu() {
 }
 const accountTrigger = $('#account-avatar');
 accountTrigger.onclick = () => {
-  if (loggedIn !== true) { $('#login').click(); return; }
+  if (set.model !== CLAUDE && loggedIn !== true) { $('#login').click(); return; }
   if (accountMenuOpen) { closeAccountMenu(); return; }
   showAccountMenu();
   accountMenu.querySelector('button')?.focus();
@@ -3718,7 +3798,8 @@ function limitRow(l) {
 }
 function drawUsageIndicator() {
   const button = $('#codex-limit');
-  const limits = codexOK && loggedIn !== false && usage?.ok ? [usage.primary, usage.secondary] : [];
+  const claude = set.model === CLAUDE;
+  const limits = claude ? currentClaudeLimits() : codexOK && loggedIn !== false && usage?.ok ? [usage.primary, usage.secondary] : [];
   let limit = null, free = null;
   for (const candidate of limits) {
     if (candidate?.used_percent == null || !Number.isFinite(Number(candidate.used_percent))) continue;
@@ -3728,7 +3809,10 @@ function drawUsageIndicator() {
   button.style.setProperty('--codex-limit-remaining', (free ?? 0) + '%');
   button.classList.toggle('limit-low', free != null && free <= 15);
   const detail = limit ? winName(limit.window_minutes || limit.limit_window_minutes) + ', ' + free + ' % frei' : 'noch keine Daten';
-  button.setAttribute('aria-label', 'Codex-Nutzungslimits – ' + detail);
+  button.setAttribute('aria-label', (claude ? 'Claude' : 'Codex') + '-Nutzungslimits – ' + detail);
+  button.title = button.getAttribute('aria-label');
+  $('#usgb').replaceChildren(icon('circle', 15), document.createTextNode(free == null ? 'Limits' : free + ' % frei'));
+  $('#provider-free').textContent = claude && free != null ? free + ' %' : '';
 }
 let usageRefresh = null;
 async function refreshUsage() {
@@ -3748,6 +3832,12 @@ async function refreshUsage() {
   try { await usageRefresh; } finally { usageRefresh = null; }
 }
 function drawUsage() {
+  if (set.model === CLAUDE) {
+    const panel = $('#usg');
+    panel.replaceChildren(el('h4', '', 'Claude · Nutzungslimits'));
+    appendClaudeLimits(panel);
+    return;
+  }
   const u = $('#usg'); u.textContent = ''; u.append(el('h4', '', 'Nutzungslimits'));
   const tokens = usage?.tokens;
   const total = el('div', 'token-total');
@@ -3810,6 +3900,7 @@ function toggleUsage(trigger = null) {
   if (trigger) u.focus({ preventScroll: true });
 }
 setInterval(() => {
+  if (set.model === CLAUDE) drawUsageIndicator();
   if (document.hidden || !codexOK || loggedIn === false) return;
   refreshUsage();
 }, 30000);
@@ -3817,6 +3908,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && codexOK && loggedIn !== false) refreshUsage();
 });
 $('#login').onclick = async () => {
+  if (set.model === CLAUDE) return updateClaude(true);
   if (busy) return; setBusy(true);
   const x = { t: 'Ein Browserfenster öffnet sich – melde dich dort mit deinem ChatGPT-Konto an …', log: '' };
   const b = bubbleFor(x); $('#msgs').append(b.a); render(b.ans, x.t); b.setActivityOpen(true); cur = b;
@@ -4675,6 +4767,13 @@ async function runQueued({ reuseUser, chat: jobChat, user, x, b, root: jobRoot, 
       if (chatErrorText(error) !== LIMIT_MESSAGE || model === CLAUDE) return fail(error);
       r = { code: 1, err: 'usage_limit' };
     }
+    if (model === CLAUDE && r.limits) {
+      claudeLimits = r.limits;
+      if (set.model === CLAUDE) {
+        drawAccount();
+        if (accountMenuOpen) drawAccountMenu();
+      }
+    }
     stopDurationTimer();
     clearActivity(b);
     x.duration = Math.max(1, Math.round((Date.now() - x.started) / 1000)); x.finished = true; x.interrupted = !!(x.cancelRequested || r.cancelled); b.a.classList.remove('running'); updateDurationLabel(b.label, x);
@@ -4689,7 +4788,7 @@ async function runQueued({ reuseUser, chat: jobChat, user, x, b, root: jobRoot, 
       if (/usage[_ -]?limit|rate[_ -]?limit|too many requests|credits|limit reached|Nutzungslimit/i.test(r.err || r.out || '')) {
         x.limit = true;
         x.t = LIMIT_MESSAGE;
-      } else x.t = (/model/i.test(tail) ? 'Das gewählte Modell wurde nicht akzeptiert. Wähle unten ein anderes Modell oder trage den genauen Namen über „Eigenes Modell hinzufügen“ ein.' : 'Codex hat einen Fehler gemeldet. Falls du nicht angemeldet bist, klicke oben auf „Anmelden“.') + '\n\n' + tail;
+      } else x.t = (/model/i.test(tail) ? 'Das gewählte Modell wurde nicht akzeptiert. Wähle unten ein anderes Modell.' : 'Codex hat einen Fehler gemeldet. Falls du nicht angemeldet bist, klicke oben auf „Anmelden“.') + '\n\n' + tail;
     } else if (!x.t) x.t = r.out || '(Fertig, keine Textantwort)';
     if (snapped) { try { x.changes = (await api.diff(jobRoot)).map(c => ({ p: c.path, s: c.status })); if (x.changes.length) lastRun = x; } catch (e) { } }
     updateDurationLabel(b.label, x); b.setActivityOpen(false);
@@ -5061,6 +5160,7 @@ window.addEventListener('preferences-applied', () => { fsz = prefs.editorSize; e
 if (!prefs.saveChats) for (const key of Object.keys(localStorage)) if (key.startsWith('cn_chats_')) localStorage.removeItem(key);
 fsz = prefs.editorSize; applyPreferences(); setPlanMode(prefs.proposal);
 drawPills(); setProj(); drawAccount();
+if (set.model === CLAUDE) updateClaude(false);
 (async () => {
   const initialProject = api.initialProject();
   void checkCodex().catch(error => say(errMsg(error)));

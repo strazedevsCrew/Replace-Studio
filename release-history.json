@@ -1,5 +1,21 @@
 [
     {
+        "version":  "2.0.699",
+        "date":  "2027-01-01",
+        "title":  "ChatGPT oder Claude wählen",
+        "intro":  "Über dem Modellmenü wechselst du den Anbieter.",
+        "sections":  [
+                         {
+                             "title":  "Getrennte Konten",
+                             "text":  "Bei Claude wechseln das Logo links und die Limitanzeige oben. Die Anmeldung startest du direkt im Menü und bestätigst sie im Browser."
+                         },
+                         {
+                             "title":  "Verbleibendes Kontingent",
+                             "text":  "Sobald Claude Prozentwerte meldet, siehst du oben, wie viel noch frei ist."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.698",
         "date":  "2027-01-01",
         "title":  "Minimap ohne Trennlinie",

@@ -551,19 +551,37 @@ body.pref-reduceMotion .effort-model-panel{transition:none}
 @media(prefers-reduced-motion:reduce){.effort-model-panel{transition:none}}
 .effort-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px;padding-top:9px;border-top:1px solid color-mix(in srgb,var(--fg) 10%,transparent)}
 .effort-options[hidden]{display:none}
-.effort-slider{
-  grid-column:1/-1;grid-row:1;width:100%;margin:2px 0;height:20px;appearance:none;
-  border-radius:12px;cursor:pointer;
-  background:radial-gradient(circle,#fff7 .7px,transparent 1px) 2px 3px/17px 13px,
-    radial-gradient(circle,#fff5 .8px,transparent 1px) 7px 1px/23px 9px,
-    linear-gradient(90deg,#a580e9,#6835ad var(--fill),#8262ad40 var(--fill));
+.effort-rail{
+  grid-column:1/-1;grid-row:1;position:relative;margin:2px 0;height:20px;border-radius:12px;
+  background-color:white;color:#3185eb;transition:background-color .28s,color .28s;
+  background-image:radial-gradient(circle,currentColor 1px,transparent 1.4px),
+    radial-gradient(circle,currentColor .7px,transparent 1.1px),
+    radial-gradient(circle,currentColor .8px,transparent 1.2px);
+  background-size:37px 17px,23px 13px,53px 11px;
+  animation:effort-flow 6s linear infinite;
 }
-.effort-slider::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 5px #25114066}
-.effort-option{border:0;background:transparent;color:var(--mut);font:inherit;font-size:12px;cursor:pointer;padding:3px 0}
-.effort-option:first-child{text-align:left}
-.effort-option:nth-child(3){text-align:right}
-.effort-option:hover{color:var(--fg)}
-.effort-option[aria-pressed="true"]{color:color-mix(in srgb,#a873ff 75%,var(--fg));font-weight:600}
+@keyframes effort-flow{
+  from{background-position:0 0,7px 3px,13px 6px}
+  to{background-position:148px -17px,99px 16px,225px 6px}
+}
+.is-high .effort-rail{background-color:#8951db;color:white}
+.effort-rail::before{
+  content:"";position:absolute;inset:1px auto auto 1px;width:18px;height:18px;
+  left:clamp(1px,calc(var(--position) - 9px),100% - 19px);
+  border-radius:50%;background:#2379eb;box-shadow:0 1px 4px #17295755;
+  transition:left .22s cubic-bezier(.2,.8,.25,1),background-color .25s;
+}
+.effort-rail.dragging::before{transition-duration:45ms,.25s;transition-timing-function:linear,ease}
+.is-high .effort-rail::before{background:white}
+.effort-slider{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:grab;appearance:none;touch-action:none}
+.effort-slider:active{cursor:grabbing}
+.effort-slider::-webkit-slider-thumb{appearance:none;width:20px;height:20px}
+.effort-rail:has(:focus-visible){outline:2px solid #639fff;outline-offset:3px}
+.effort-options .effort-option{display:flex;justify-content:center;align-items:center;text-align:center;width:100%;border:0;background:transparent;color:var(--mut);font:inherit;font-size:12px;cursor:pointer;padding:3px 0}
+.effort-options .effort-option:hover{color:var(--fg)}
+.effort-options .effort-option[aria-pressed="true"]{color:color-mix(in srgb,#479aff 75%,var(--fg));font-weight:600}
+.effort-options.is-high .effort-option[aria-pressed="true"]{color:color-mix(in srgb,#a873ff 75%,var(--fg))}
+@media(prefers-reduced-motion:reduce){.effort-rail,.effort-rail::before{animation:none;transition:none}}
 .mt{padding:8px 10px 6px;font-size:12px;color:var(--mut)}
 .mi{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:7px;cursor:pointer}
 .mi:hover,.mi:focus-visible{background:var(--popover-hover)}.mi.on{background:var(--popover-hover)}
@@ -1225,6 +1243,17 @@ main.codex-closed #mid{border-top-right-radius:var(--workspace-radius);border-bo
 #upmodal #upactions #upbtn:hover:not(:disabled){background:#fff;color:#17181a}
 #upmodal #updismiss{top:10px;right:10px}
 @media(max-width:380px){#upmodal #upcard{padding:24px 20px;column-gap:12px}#upmodal #uptitle{font-size:18px}#upmodal #upactions{flex-wrap:wrap}#upmodal #upactions button{flex-grow:1}}
+
+.providers{display:flex;padding:3px;background:#0003;border-radius:9px;margin-bottom:6px}
+.providers button,.provider-login{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 3px;color:var(--mut);border-radius:7px;background:transparent;border:0}
+.providers button[aria-pressed=true],.provider-login:hover{background:var(--popover-hover);color:var(--fg)}
+.provider-login{width:100%;font-size:12px}
+.provider-login[hidden],.effort-header[hidden],.effort-options[hidden],#provider-free:empty{display:none!important}
+.providers button:before,.claude-mark,.using-claude .codex-limit-ring:after{content:"";display:block;width:16px;height:16px;background:#d97757;mask:url("icons-chat/claude.svg") center/contain no-repeat;transform:none}
+.providers button:first-child:before{background:currentColor;mask-image:url("icons-chat/openai.svg")}
+.claude-mark{width:27px;height:27px}
+.using-claude .codex-limit-ring:after{width:14px;height:14px}
+.using-claude #ai .ah #codex-limit{width:auto;gap:4px;font-size:11px;white-space:nowrap}
 </style>
 <style>
 #template-library{width:min(1000px,94vw);max-height:90vh;box-sizing:border-box;overflow:auto;background:var(--bg,#202020);color:var(--fg,#ddd);border:0;border-radius:22px;padding:30px;box-shadow:0 30px 100px #0009;font:13px var(--ui);animation:template-enter .24s ease-out}
@@ -1339,7 +1368,7 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
   <div id="chat-resizer" role="separator" tabindex="0" aria-label="Breite des Codex-Bereichs ändern" aria-orientation="vertical" title="Codex-Bereich breiter oder schmaler ziehen"></div>
   <div class="ah">
    <div class="codex-tabbar"><span id="codex-tab" class="assistant-label">Codex</span><span class="sp"></span>
-    <button id="codex-limit" class="ib" type="button" aria-label="Codex-Nutzungslimits" aria-controls="usg" aria-expanded="false"><span class="codex-limit-ring" aria-hidden="true"></span></button>
+    <button id="codex-limit" class="ib" type="button" aria-label="Codex-Nutzungslimits" aria-controls="usg" aria-expanded="false"><span class="codex-limit-ring" aria-hidden="true"></span><span id="provider-free"></span></button>
     <button id="codex-expand" class="ib" data-i="expand" aria-label="Codex vergrößern" title="Codex vergrößern"></button><button id="codex-collapse" class="ib" data-i="x" aria-label="Codex einklappen" title="Codex einklappen"></button>
    </div>
    <div class="codex-chatbar">

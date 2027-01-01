@@ -30,7 +30,11 @@ test('Claude CLI transport', async t => {
   const args = spawn.mock.calls[0].arguments[1];
   assert(args.includes('--no-session-persistence'));
   assert.equal(args[args.indexOf('--tools')+1], 'Read,Glob,Grep');
-  child.stdout.write('answer');
+  assert(args.includes('stream-json'));
+  child.stdout.write(JSON.stringify({type:'rate_limit_event',rate_limit_info:{rateLimitType:'five_hour', utilization:0.25, resetsAt:1900000000}})+'\n');
+  child.stdout.write(JSON.stringify({type:'result',result:'answer'}));
+
   child.emit('close', 0);
+  assert.deepEqual((await result).limits,[{window_minutes:300,used_percent:25,resets_at:1900000000}]);
   assert.equal((await result).out, 'answer');
 });

@@ -9,7 +9,8 @@ const chatIcons = (() => {
     '🗑':'papierkorb','➕':'plus','➖':'minus','📷':'kamera','🖼':'bilder','🎤':'mikrofon',
     '⏱':'stoppuhr_gelb','🏆':'pokal','🎮':'gaming','📢':'ankuendigung','🚫':'verbot'
   };
-  const pattern = new RegExp('[' + Object.keys(symbols).join('') + ']\uFE0F?', 'gu');
+  // Match complete emoji sequences before individual text symbols.
+  const pattern = /\p{RGI_Emoji}|[✓✔☑✖⚠ℹ⬇⚙🛡🗑🖼⏱]\uFE0F?/gv;
   function image(name, alt = '') {
     const img = document.createElement('img');
     img.src = 'icons-chat/' + name + '.png';
@@ -34,7 +35,9 @@ const chatIcons = (() => {
       if (isGithub) { parts.push(image('github')); github = true; }
       let start = 0;
       for (const match of text.matchAll(pattern)) {
-        parts.push(text.slice(start, match.index), image(symbols[match[0].replace(/\uFE0F$/, '')], match[0]));
+        const key = match[0].replace(/[\uFE0F\p{Emoji_Modifier}]/gu, '');
+        const name = symbols[key] || (/^[😊🙂😃😄😁👍👌]$/u.test(key) ? 'haken' : 'chat');
+        parts.push(text.slice(start, match.index), image(name));
         start = match.index + match[0].length;
       }
       if (parts.length) node.replaceWith(...parts, text.slice(start));
