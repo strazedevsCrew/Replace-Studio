@@ -1,3 +1,7 @@
+## 2027-01-01 / 2.0.705
+
+CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli und https://developers.openai.com/codex/config-reference abgerufen. https://learn.chatgpt.com/docs/models.md gegen sieben Modelle geprüft. codex exec --help bestätigt --json und --sandbox. Für die Menüänderung kein Anpassungsbedarf an main.js, preload.js oder der Renderer-IPC. Syntax und isolierter Electron-Test mit erzwungenem Hover und Kopieraktion erfolgreich. Keine Live-Anfrage.
+
 ## 2027-01-01 / 2.0.704
 
 Installiert und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli und https://developers.openai.com/codex/config-reference geprüft. Sieben Modelle gegen https://learn.chatgpt.com/docs/models.md bestätigt. exec unterstützt JSONL und Sandbox weiterhin. Keine IPC-Umstellung erforderlich. Persistent für GPT-6.3 Astra im Renderer und in main.js ergänzt. CLI-Konfiguration mit features list und Anbieterwechsel mit Electron geprüft, keine Live-Anfrage.

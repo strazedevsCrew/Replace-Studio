@@ -1,5 +1,37 @@
 [
     {
+        "version":  "2.0.705",
+        "date":  "2027-01-01",
+        "title":  "Einheitliches Menü für wartende Aufgaben",
+        "intro":  "Das Drei-Punkte-Menü sieht jetzt aus wie das Menü „Hinzufügen“.",
+        "sections":  [
+                         {
+                             "title":  "Gleiche Darstellung",
+                             "text":  "Breite, Abstände und Symbole stimmen mit dem Hinzufügen-Menü überein."
+                         },
+                         {
+                             "title":  "Dezenter Hover-Effekt",
+                             "text":  "Beim Darüberfahren werden nur Text und Symbole heller. Der Hintergrund bleibt unverändert."
+                         }
+                     ]
+    },
+    {
+        "version":  "2.0.704",
+        "date":  "2027-01-01",
+        "title":  "Mehr Abstand zwischen den Chat-Anbietern",
+        "intro":  "ChatGPT, Claude und Copilot sind beim Wechsel klarer voneinander getrennt.",
+        "sections":  [
+                         {
+                             "title":  "Getrennte Schaltflächen",
+                             "text":  "Auch beim Darüberfahren bleiben vier Pixel Platz zwischen den hervorgehobenen Flächen."
+                         },
+                         {
+                             "title":  "Denkleistung",
+                             "text":  "Für GPT-6.3 Astra steht die Stufe Persistent zur Auswahl. Der Regler zeigt die Auswahl mit einem Farbverlauf an."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.703",
         "date":  "2027-01-01",
         "title":  "Ruhigerer Schieberegler",

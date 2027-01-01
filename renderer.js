@@ -1260,9 +1260,19 @@ function showEffortMenu(m, btn) {
 }
 function menu(btn, title, items, curId, pick) {
   if (mnu && mnuButton === btn) { closeMenu(); return; }
-  closeMenu(); const m = el('div', 'menu'); m.append(el('div', 'mt', title));
-  if (btn.classList.contains('queue-action')) m.classList.add('queue-menu');
+  closeMenu();
+  const queue = btn.classList.contains('queue-action');
+  const m = el('div', queue ? 'menu add-menu queue-menu' : 'menu');
+  m.append(el('div', queue ? 'add-heading' : 'mt', title));
   items.forEach(i => {
+    if (queue) {
+      const row = el('button', 'add-item');
+      row.type = 'button';
+      row.append(icon(i.ic, 16), el('span', '', i.n));
+      row.onclick = () => { closeMenu(); pick(i); };
+      m.append(row);
+      return;
+    }
     const r = el('div', 'mi' + (i.id == curId ? ' on' : '')), c = el('div', 'mc'); c.append(el('div', 'mn', i.n)); if (i.d) c.append(el('div', 'md', i.d));
     if (i.ic) r.append(icon(i.ic, 16));
     r.append(c); if (i.id == curId) r.append(icon('check', 15)); r.onclick = () => { closeMenu(); pick(i); }; m.append(r);
