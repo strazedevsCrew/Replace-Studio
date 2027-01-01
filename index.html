@@ -1051,9 +1051,8 @@ main.side-closed #side-resizer{visibility:hidden}
 main.side-closed #mid{border-radius:var(--workspace-radius)}
 #mid #editor-top{background:var(--side)}
 #mid #code-minimap{
-  --preview-end:var(--minimap-code-end,0px);
-  background:linear-gradient(to bottom,var(--code-bg) var(--preview-end),
-    color-mix(in srgb,var(--code-bg) 65%,transparent) calc(var(--preview-end) + 32px));
+  background:var(--code-bg);
+  mask-image:linear-gradient(to bottom,black 0%,transparent var(--minimap-code-end,100%));
 }
 #ai{border-radius:var(--workspace-radius);overflow:visible;margin-left:var(--frame-inset)}
 #ai > .ah{border-radius:var(--workspace-radius) var(--workspace-radius) 0 0}

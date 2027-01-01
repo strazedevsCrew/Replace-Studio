@@ -1,5 +1,17 @@
 [
     {
+        "version":  "2.0.702",
+        "date":  "2027-01-01",
+        "title":  "Sanfter Verlauf in der Minimap",
+        "intro":  "Die Codevorschau am rechten Editorrand wird nach unten hin immer transparenter.",
+        "sections":  [
+                         {
+                             "title":  "Verlauf bis zur letzten Zeile",
+                             "text":  "Oben bleibt die Vorschau gut sichtbar. Am unteren Ende der Vorschau ist sie vollständig transparent."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.701",
         "date":  "2027-01-01",
         "title":  "GitHub Copilot in der Modellauswahl",

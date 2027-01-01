@@ -1,10 +1,12 @@
 {
-  "version": "2.0.701",
+  "version": "2.0.702",
   "date": "2027-01-01",
-  "title": "GitHub Copilot in der Modellauswahl",
-  "intro": "Wechsle direkt zwischen ChatGPT, Claude und GitHub Copilot. Die Anmeldung der anderen Anbieter bleibt beim Wechsel erhalten.",
+  "title": "Sanfter Verlauf in der Minimap",
+  "intro": "Die Codevorschau am rechten Editorrand wird nach unten hin immer transparenter.",
   "sections": [
-    {"title": "Copilot anmelden", "text": "Starte die Anmeldung in der App und bestätige sie bei GitHub im Browser. Copilot kann Textfragen beantworten und Projektdateien lesen."},
-    {"title": "Logos und Limits", "text": "Die Symbole wechseln mit dem Anbieter. Sobald GitHub Prozentwerte liefert, siehst du dein verbleibendes Kontingent."}
+    {
+      "title": "Verlauf bis zur letzten Zeile",
+      "text": "Oben bleibt die Vorschau gut sichtbar. Am unteren Ende der Vorschau ist sie vollständig transparent."
+    }
   ]
 }

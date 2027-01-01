@@ -1,3 +1,7 @@
+## 2027-01-01 / 2.0.702
+
+Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models geprüft. Alle sieben Modelle im Renderer bestätigt. exec --help bestätigt JSONL und Sandbox. Die optionale --effort-Alternative erfordert keine Umstellung von model_reasoning_effort. Keine Änderungen an IPC, App-Server oder Benutzereinstellungen für den CSS-Verlauf erforderlich.
+
 ## 2027-01-01 / 2.0.701
 
 Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models geprüft. Alle sieben Modelle im Renderer bestätigt. Die lokale Hilfe bestätigt JSONL und Sandbox. Die getrennte Copilot-Anbindung erfordert keine Änderungen an den Codex-Modellen, Denkstufen, Berechtigungen oder am App-Server.
