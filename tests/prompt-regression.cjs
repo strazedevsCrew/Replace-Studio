@@ -48,7 +48,7 @@ async function test() {
   const node = { classList: { add: noop, remove: noop }, append: noop, scrollTo: noop };
   const chat = { msgs: [] };
   let active = 0, peak = 0, completed = 0, failSetup = true;
-  const q = vm.createContext({ prefs: { reduceMotion: true }, drainingQueue: false, cur: null, chat, promptQueue: [],
+  const q = vm.createContext({ prefs: { reduceMotion: true }, CLAUDE: Symbol(), quotaBlocked: () => false, queuePaused: false, drainingQueue: false, cur: null, chat, promptQueue: [],
     setBusy: b => { q.busy = b; }, $: () => node, syncChatHome: noop,
     bubbleFor: x => { if (failSetup) { failSetup = false; throw Error('bubble setup failure'); } return { x, a: node }; },
     userBubble: () => node, matchMedia: () => ({ matches: true }), saveChats: noop, drawQueue: noop, updateSendButton: noop,

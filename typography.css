@@ -50,8 +50,10 @@
   scrollbar-width: auto;
 }
 #q .voice-preview {
-  padding-inline-start: 10px;
-  color: #aaaeb5;
+  font: inherit;
+  white-space: inherit;
+  overflow-wrap: anywhere;
+  color: color-mix(in srgb, var(--fg) 74%, var(--mut));
   text-decoration: none;
 }
 .voice-capture {

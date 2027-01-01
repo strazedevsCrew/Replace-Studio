@@ -1668,12 +1668,23 @@ function effortMenu(btn) {
     };
     efforts.append(option);
   }
+  const slider = el('input', 'effort-slider');
+  slider.type = 'range';
+  slider.min = '0';
+  slider.max = String(EFFS.length - 1);
+  slider.oninput = () => efforts.children[slider.valueAsNumber].click();
+  efforts.append(slider);
   function drawEffortControls() {
     const automatic = set.model === LIMITEXPRESS;
     fast.hidden = automatic || set.model === CLAUDE;
     efforts.hidden = set.model === CLAUDE;
     efforts.setAttribute('aria-label', automatic ? 'Limitexpress-Stufe' : 'Denkaufwand');
     const selected = selectedEffort().id;
+    const position = EFFS.findIndex(item => item.id === selected);
+    slider.value = String(position);
+    slider.setAttribute('aria-label', efforts.getAttribute('aria-label'));
+    slider.setAttribute('aria-valuetext', EFFS[position].n);
+    slider.style.setProperty('--fill', (position * 50) + '%');
     EFFS.forEach((effort, index) => {
       const option = efforts.children[index];
       option.title = automatic ? LIMITEXPRESS_EFFORT_DESCRIPTIONS[effort.id] : effort.d;
@@ -4060,15 +4071,20 @@ let dictation = null;
 function previewVoice(s, text) {
   if (s.discard || s !== dictation) return;
   if (!s.preview) {
-    s.preview = document.createElement('div');
+    s.preview = document.createElement('span');
+    const before = promptText();
+    s.prefix = !before.trim() || /\n\s*$/.test(before) ? '' :
+      (/[.!?\u2026:;]$/.test(before.trimEnd()) ? '\n' : '.\n');
     s.preview.className = 'voice-preview';
     s.preview.contentEditable = 'false';
   }
-  s.preview.textContent = text;
+  s.preview.textContent = s.prefix + text;
   if (!text) s.preview.remove();
   else if (!s.preview.isConnected) {
     if (promptInput.innerHTML === '<br>') promptInput.replaceChildren();
-    promptInput.append(s.preview);
+    let parent = promptInput;
+    while (parent.lastChild && isPromptBlock(parent.lastChild)) parent = parent.lastChild;
+    parent.append(s.preview);
   }
   updateSendButton();
   promptInput.scrollTop = promptInput.scrollHeight;
@@ -4076,7 +4092,7 @@ function previewVoice(s, text) {
 function commitVoice(s) {
   const line = s.preview;
   s.preview = null;
-  if (line?.parentNode !== promptInput) return;
+  if (!line || !promptInput.contains(line)) return;
   line.removeAttribute('contenteditable');
   line.removeAttribute('class');
   if (document.activeElement === promptInput) getSelection().collapse(line, line.childNodes.length);
@@ -4091,27 +4107,14 @@ function startWindowsInput(s) {
   input.setAttribute('aria-label', 'Windows-Diktat');
   promptInput.after(input);
   const sync = () => previewVoice(s, input.value.trim());
-  const scheduleCommit = () => {
-    clearTimeout(s.pause);
-    s.pause = setTimeout(() => {
-      if (s !== dictation || s.stopping || s.discard) return;
-      sync();
-      commitVoice(s);
-      input.value = '';
-    }, 600);
-  };
-  input.oninput = event => {
-    sync();
-    if (!event.isComposing) scheduleCommit();
-  };
+  input.oninput = sync;
   input.onkeydown = event => {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
       send();
     }
   };
-  input.oncompositionend = scheduleCommit;
-  input.oncompositionstart = () => clearTimeout(s.pause);
+  input.oncompositionend = sync;
   input.onblur = () => { if (dictation === s && !s.stopping) stopVoice(); };
   input.focus({ preventScroll: true });
 }
@@ -4127,19 +4130,10 @@ function showLevel(s, rms) {
   s.peak = 0;
 }
 function updateVoiceTitle() {
-  const title = localStorage.voiceMode === 'windows' ? 'Windows (Win + H)' :
-    localStorage.voiceMode === 'whisper' ? 'Whisper (Deutsch)' : 'Spracheingabe';
-  voiceButton.title = title + ' · Rechtsklick zum Wechseln';
+  voiceButton.title = 'Windows-Diktat (Win + H)';
   voiceButton.setAttribute('aria-label', voiceButton.title);
 }
 updateVoiceTitle();
-voiceButton.oncontextmenu = async event => {
-  event.preventDefault();
-  if (dictation || voiceButton.disabled) return;
-  const mode = await api.voiceChoose();
-  if (mode) localStorage.voiceMode = mode;
-  updateVoiceTitle();
-};
 function releaseAudio(s) {
   s.stream?.getTracks().forEach(track => track.stop());
   if (s.context && s.context.state !== 'closed') s.context.close().catch(() => {});
@@ -4287,13 +4281,9 @@ voiceButton.onclick = async () => {
   voiceButton.disabled = true;
   let s;
   try {
-    const saved = localStorage.voiceMode;
-    const mode = ['windows', 'whisper'].includes(saved) ? saved : await api.voiceChoose();
-    if (!mode) return;
-    localStorage.voiceMode = mode;
     promptInput.focus();
     getSelection().collapse(promptInput, promptInput.childNodes.length);
-    s = dictation = { windows: mode === 'windows', blocks: [], queue: [], size: 0, voiced: 0, quiet: 0 };
+    s = dictation = { windows: true, blocks: [], queue: [], size: 0, voiced: 0, quiet: 0 };
     s.done = new Promise(resolve => { s.resolve = resolve; });
     wave.replaceChildren(...Array.from({ length: 42 }, () => document.createElement('i')));
     voiceButton.classList.add('listening');
@@ -4301,11 +4291,11 @@ voiceButton.onclick = async () => {
     voiceButton.setAttribute('aria-label', voiceButton.title);
     voiceButton.setAttribute('aria-pressed', 'true');
     voiceButton.disabled = false;
-    if (s.windows) startWindowsInput(s);
-    const ok = await (s.windows ? api.voiceWindows() : api.voiceStart());
+    startWindowsInput(s);
+    const ok = await api.voiceWindows();
     if (s !== dictation || s.stopping) return;
     if (!ok) return finishVoice(s, 'Start fehlgeschlagen. Bitte erneut versuchen.');
-    if (s.windows) await beginCapture(s);
+    await beginCapture(s);
   } catch (error) {
     if (s) finishVoice(s, errMsg(error));
     else say(errMsg(error));
