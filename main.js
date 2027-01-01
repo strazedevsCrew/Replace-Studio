@@ -858,7 +858,7 @@ ipcMain.handle('codex:run', async (e, { root, prompt, mode, effort, model, fast,
   if (proc) return { code: -1, err: 'Es läuft bereits ein Auftrag.' };
   let m = ['read-only', 'workspace-write', 'danger-full-access'].includes(mode) ? mode : 'read-only';
   if (preferences.get().restrictFolders !== false && m === 'danger-full-access') m = 'workspace-write';
-  const eff = ['low', 'medium', 'high'].includes(effort) ? effort : 'medium';
+  const eff = ['low', 'medium', 'high', 'ultra', 'persistent'].includes(effort) ? effort : 'medium';
   safe(root);
   if (model === 'claude-code' || model === 'copilot') {
     if (!Array.isArray(images) || images.length > 15) throw new Error('Höchstens 15 Bilder pro Nachricht');

@@ -1534,7 +1534,9 @@ const MODES = [
 const EFFS = [
   { id: 'low', n: 'Gering', d: 'Schnell, für einfache Aufgaben' },
   { id: 'medium', n: 'Mittel', d: 'Guter Mittelweg' },
-  { id: 'high', n: 'Hoch', d: 'Gründlicher, dauert länger' }
+  { id: 'high', n: 'Hoch', d: 'Gründlicher, dauert länger' },
+  { id: 'ultra', n: 'Ultra', d: 'Sehr hoher Denkaufwand' },
+  { id: 'persistent', n: 'Persistent', d: 'Persistent – für besonders umfangreiche Aufgaben' }
 ];
 const LIMITEXPRESS_EFFORT_DESCRIPTIONS = {
   low: 'GPT-6 Luna mit geringem Denkaufwand',
@@ -1548,7 +1550,14 @@ const allModels = () => {
 };
 const selectedModelName = () => allModels().find(item => item.id === set.model)?.n ?? (set.model || 'Standard');
 const effortSetting = () => set.model === LIMITEXPRESS ? 'limitexpressEffort' : 'effort';
-const selectedEffort = () => EFFS.find(item => item.id === set[effortSetting()]) ?? EFFS[1];
+function maxEffortIndex(model) {
+  if (model === 'gpt-6.3-astra') return 4;
+  return /^gpt-6(?:\.[12])?-(astra|sol|terra)$/.test(model) ? 3 : 2;
+}
+function selectedEffort() {
+  const index = EFFS.findIndex(item => item.id === set[effortSetting()]);
+  return EFFS[index < 0 ? 1 : Math.min(index, maxEffortIndex(set.model))];
+}
 function chooseLimitexpressModel({ text, images, mentionedFiles, priority }) {
   // Bounded local classification, no extra model request.
   const effort = ['low', 'high'].includes(priority) ? priority : 'medium';
@@ -1574,6 +1583,7 @@ function drawPills() {
   const effortName = externalModel(set.model) ? 'Nur lesen' : selectedEffort().n;
   const modelName = selectedModelName();
   setPill('#pe', 'gauge', effortName, modelName);
+  $('#pe').dataset.effort = externalModel(set.model) ? '' : selectedEffort().id;
   $('#pe').replaceChildren(...(set.fast && !externalModel(set.model) && !automatic ? [icon('zap', 14)] : []), el('span', 'composer-model-name', modelName), el('span', 'composer-model-effort', effortName), icon('chevron-down', 12));
 }
 $('#pmo').onclick = e => menu(e.currentTarget, 'Modus', MODES, set.mode, i => { set.mode = i.id; saveSet(); drawPills(); if (i.id == 'danger-full-access') say('Voller Zugriff: Codex darf überall auf deinem Rechner arbeiten.'); });
@@ -1659,7 +1669,8 @@ function effortMenu(btn) {
   const efforts = el('div', 'effort-options');
   efforts.setAttribute('role', 'group');
   for (const effort of EFFS) {
-    const option = el('button', 'effort-option', effort.n);
+    const option = el('button', 'effort-option', effort.id === 'persistent' ? '∞' : effort.n);
+    option.setAttribute('aria-label', effort.n);
     option.type = 'button';
     option.onclick = () => {
       if (selectedEffort().id === effort.id) return;
@@ -1672,15 +1683,15 @@ function effortMenu(btn) {
   const slider = el('input', 'effort-slider');
   slider.type = 'range';
   slider.min = '0';
-  slider.max = String(EFFS.length - 1);
   const rail = el('div', 'effort-rail');
   rail.append(slider);
   efforts.append(rail);
   slider.step = '0.001';
   function previewEffort(value) {
     const level = Math.round(value);
-    rail.style.setProperty('--position', value * 50 + '%');
-    efforts.classList.toggle('is-high', EFFS[level].id === 'high');
+    rail.style.setProperty('--position', String(value / Number(slider.max)));
+    efforts.dataset.effort = EFFS[level].id;
+    EFFS.forEach((_, i) => efforts.children[i].setAttribute('aria-pressed', String(i === level)));
     slider.setAttribute('aria-valuetext', EFFS[level].n);
   }
   slider.oninput = () => {
@@ -1697,7 +1708,8 @@ function effortMenu(btn) {
     const delta = {ArrowLeft:-1, ArrowDown:-1, PageDown:-1, ArrowRight:1, ArrowUp:1, PageUp:1}[event.key];
     if (!delta) return;
     event.preventDefault();
-    efforts.children[Math.round(slider.valueAsNumber) + delta]?.click();
+    const next = Math.round(slider.valueAsNumber) + delta;
+    if (next >= 0 && next <= Number(slider.max)) efforts.children[next].click();
   };
   function drawEffortControls() {
     const automatic = set.model === LIMITEXPRESS;
@@ -1711,6 +1723,9 @@ function effortMenu(btn) {
     efforts.hidden = externalModel(set.model);
     efforts.setAttribute('aria-label', automatic ? 'Limitexpress-Stufe' : 'Denkaufwand');
     const selected = selectedEffort().id;
+    const max = maxEffortIndex(set.model);
+    slider.max = String(max);
+    efforts.style.gridTemplateColumns = 'repeat(' + (max + 1) + ',minmax(0,1fr))';
     const position = EFFS.findIndex(item => item.id === selected);
     slider.value = String(position);
     slider.setAttribute('aria-label', efforts.getAttribute('aria-label'));
@@ -1718,8 +1733,8 @@ function effortMenu(btn) {
     previewEffort(position);
     EFFS.forEach((effort, index) => {
       const option = efforts.children[index];
+      option.hidden = index > max;
       option.title = automatic ? LIMITEXPRESS_EFFORT_DESCRIPTIONS[effort.id] : effort.d;
-      option.setAttribute('aria-pressed', String(effort.id === selected));
     });
     if (m.isConnected) {
       const collapsedHeight = m.offsetHeight - modelPanel.offsetHeight;

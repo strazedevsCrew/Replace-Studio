@@ -20,6 +20,17 @@ app.whenReady().then(async()=>{
     ${part('const winName =','\n')}
     ${part('function drawUsageIndicator()', 'let usageRefresh')}
     drawPills();drawAccount();$('#pe').click();
+    const range=$('.effort-slider'),rail=$('.effort-rail');
+    for(const [model,max,label] of [['gpt-6.3-astra',4,'Persistent'],['gpt-6.2-sol',3,'Ultra'],['gpt-6-luna',2,'Hoch']]){
+      $('.effort-model-list [data-model="'+model+'"]').click();
+      if(+range.max!==max) throw Error(model);
+      if(max===4){
+        range.value=max;range.oninput();range.onchange();
+      }
+      if($('.composer-model-effort').textContent!==label || !getComputedStyle(rail).backgroundImage.includes('gradient'))throw Error(label);
+    }
+    const tabs = Array.from(document.querySelectorAll('.providers button'), b => b.getBoundingClientRect());
+    if(tabs.length !== 3 || tabs.slice(1).some((r,i) => r.left - tabs[i].right < 4)) throw Error('Provider spacing');
     $('.providers button:nth-child(2)').click();
     await Promise.resolve();
     if(set.model!==CLAUDE || !$('.claude-mark') || $('#provider-free').textContent || !$('.effort-header').hidden) throw Error('Claude switch');
