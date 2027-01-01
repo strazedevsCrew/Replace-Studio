@@ -1,16 +1,10 @@
 {
-  "version": "2.0.699",
+  "version": "2.0.700",
   "date": "2027-01-01",
-  "title": "ChatGPT oder Claude wählen",
-  "intro": "Über dem Modellmenü wechselst du den Anbieter.",
+  "title": "Punkte und Fragezeichen beim Diktieren",
+  "intro": "Beim Übernehmen deutscher Diktate ergänzt Replace Studio Satzzeichen.",
   "sections": [
-    {
-      "title": "Getrennte Konten",
-      "text": "Bei Claude wechseln das Logo links und die Limitanzeige oben. Die Anmeldung startest du direkt im Menü und bestätigst sie im Browser."
-    },
-    {
-      "title": "Verbleibendes Kontingent",
-      "text": "Sobald Claude Prozentwerte meldet, siehst du oben, wie viel noch frei ist."
-    }
+    {"title": "Fragen erkennen", "text": "Typische Fragen wie „Kannst du mir helfen?“ erhalten automatisch ein Fragezeichen. Aussagen enden mit einem Punkt."},
+    {"title": "Satzzeichen diktieren", "text": "Du kannst auch „Punkt“ oder „Fragezeichen“ mitsprechen."}
   ]
 }

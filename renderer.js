@@ -4204,6 +4204,25 @@ function normalizeDictation(text) {
   });
 }
 
+function punctuateGerman(text) {
+  if (!text || /[\x60\n]|https?:\/\/|www\./i.test(text)) return text;
+  const spoken = text.replace(/(?:[.,?]?\s+)(punkt|fragezeichen)[.!?,]?(?=\s|$)/gi,
+    (match, word, offset) => {
+      if (/\b(?:der|den|dem|ein|einen|einem|dieser|diesen|mein|dein|zum|am|letzte|erster|erste|zweite|nächste|auf)\s*$/i.test(text.slice(0, offset))) return match;
+      return /^punkt$/i.test(word) ? '\uE000' : '?';
+    });
+  return spoken.split(/(?<=[.!?\uE000])(\s+)/).map((part, i) => {
+      if (i % 2) return part;
+      part = part.replace(/^\p{Ll}/u, c => c.toUpperCase());
+      if (part.endsWith('\uE000')) return part.slice(0, -1) + '.';
+      const body = part.replace(/\.$/, '');
+      if (!/[\p{L}\d]$/u.test(body)) return part;
+      const start = body.replace(/^(?:(?:hey|hallo|servus|hi|also|und|sag mal)[,\s]+)*/i, '');
+      const question = /^(?:wer|wen|wem|wessen|was|wann|warum|wieso|weshalb|wie|wo(?:hin|her|mit|zu|ran|für)?|welche[rsnm]?|kannst|könntest|können|hast|habt|bist|seid|ist|sind|gibt|geht|funktioniert|soll|sollte|darf|muss|willst|möchtest|würdest|brauche|findest|machst|weißt|verstehst)\s/i.test(start);
+      return body + (question ? '?' : '.');
+    }).join('');
+}
+
 function previewVoice(s, text) {
   if (s.discard || s !== dictation) return;
   if (!s.preview) {
@@ -4229,6 +4248,9 @@ function commitVoice(s) {
   const line = s.preview;
   s.preview = null;
   if (!line || !promptInput.contains(line)) return;
+  if (s.windows || s.german) {
+    line.textContent = s.prefix + punctuateGerman(line.textContent.slice(s.prefix.length));
+  }
   line.removeAttribute('contenteditable');
   line.removeAttribute('class');
   if (document.activeElement === promptInput) getSelection().collapse(line, line.childNodes.length);
@@ -4302,7 +4324,9 @@ function drainVoice(s) {
   if (dictation !== s || s.busy || s.ending) return;
   if (s.queue.length) {
     s.busy = true;
-    api.voiceAudio(s.queue.shift()).then(ok => {
+    const { samples, continues } = s.queue.shift();
+    s.continues = continues;
+    api.voiceAudio(samples).then(ok => {
       if (!ok) finishVoice(s, 'Audio konnte nicht verarbeitet werden.');
     }).catch(error => finishVoice(s, errMsg(error)));
   } else if (s.flushed) {
@@ -4318,7 +4342,7 @@ function flushPhrase(s) {
       samples.set(block, offset);
       offset += block.length;
     }
-    s.queue.push(samples);
+    s.queue.push({ samples, continues: s.german && !s.flushed && s.quiet < 12 });
   }
   s.blocks = [];
   s.size = s.voiced = s.quiet = 0;
@@ -4403,9 +4427,12 @@ api.onVoice(({ type, value }) => {
   if (type !== 'text') return;
   const text = value?.trim();
   if (text) {
-    commitVoice(s);
-    previewVoice(s, text);
-    s.pause = setTimeout(() => commitVoice(s), s.stopping ? 0 : 450);
+    clearTimeout(s.pause);
+    if (!s.partial) commitVoice(s);
+    const phrase = s.partial ? s.partial + ' ' + text : text;
+    previewVoice(s, phrase);
+    s.partial = s.continues ? phrase : '';
+    if (!s.partial) s.pause = setTimeout(() => commitVoice(s), s.stopping ? 0 : 450);
   } else s.review = true;
   s.busy = false;
   drainVoice(s);
@@ -4434,7 +4461,7 @@ voiceButton.onclick = async () => {
   try {
     promptInput.focus();
     getSelection().collapse(promptInput, promptInput.childNodes.length);
-    s = dictation = { windows: voiceMode === 'windows', blocks: [], queue: [], size: 0, voiced: 0, quiet: 0 };
+    s = dictation = { windows: voiceMode === 'windows', german: voiceMode === 'german', blocks: [], queue: [], size: 0, voiced: 0, quiet: 0 };
     s.done = new Promise(resolve => { s.resolve = resolve; });
     wave.replaceChildren(...Array.from({ length: 42 }, () => document.createElement('i')));
     voiceButton.classList.add('listening');

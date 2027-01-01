@@ -3739,3 +3739,6 @@ Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog,
 ## 2027-01-01 / 2.0.699
 
 Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models geprüft. Alle sieben Modelle vorhanden, exec unterstützt JSONL und Sandbox. Anbieterwechsel im Renderer, bestehende IPC über preload.js und main.js. Keine Änderung der Codex-Optionen oder Berechtigungen nötig. Electron-Wechseltest und CLI-Transport mit simulierten Limits bestanden. Claude Code 2.1.356 lokal abgemeldet, daher keine Live-Prüfung von Anmeldung und Kontingent.
+## 2027-01-01 / 2.0.700
+
+Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models geprüft. Alle sieben Modelle stimmen überein. app-server --help erfolgreich. Die neuen optionalen exec-Flags für Denkstufe und Ausgabe erfordern keine Änderung an der vorhandenen Integration. Spracheingabe läuft über eigenes IPC, ohne Änderungen an Modellen, Berechtigungen oder JSON-Ereignissen.
