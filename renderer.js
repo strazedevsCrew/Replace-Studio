@@ -1687,7 +1687,6 @@ function effortMenu(btn) {
     const option = modelButton(item, () => selectModel(item));
     option.dataset.model = item.id;
     option.setAttribute('aria-pressed', String(item.id === set.model));
-    option.append(icon('check', 15));
   }
   header.append(heading);
   const efforts = el('div', 'effort-options');
@@ -1709,11 +1708,17 @@ function effortMenu(btn) {
   slider.min = '0';
   const rail = el('div', 'effort-rail');
   rail.append(slider);
+  const ticks = EFFS.map(() => {
+    const tick = el('span', 'effort-tick');
+    rail.append(tick);
+    return tick;
+  });
   efforts.append(rail);
   slider.step = '0.001';
   function previewEffort(value) {
     const level = Math.round(value);
     rail.style.setProperty('--position', String(value / Number(slider.max)));
+    ticks.forEach((tick, i) => tick.classList.toggle('filled', i < value));
     efforts.dataset.effort = EFFS[level].id;
     EFFS.forEach((_, i) => efforts.children[i].setAttribute('aria-pressed', String(i === level)));
     slider.setAttribute('aria-valuetext', EFFS[level].n);
@@ -1758,6 +1763,7 @@ function effortMenu(btn) {
     EFFS.forEach((effort, index) => {
       const option = efforts.children[index];
       option.hidden = index > max;
+      ticks[index].hidden = index > max;
       option.title = automatic ? LIMITEXPRESS_EFFORT_DESCRIPTIONS[effort.id] : effort.d;
     });
     if (m.isConnected) {
@@ -4235,7 +4241,16 @@ if (!voiceModes.has(voiceMode)) voiceMode = 'windows';
 
 // Only normalize the transcript. Leave native composition and existing drafts intact.
 const spokenTerms = [
-  ['GitHub', /(?:git|gitt|gitte)[ -]?hub|git[ -]?hab|git[ -]?hup|get[ -]hub/i],
+  ['GitHub', /(?:gitt?e?|get|gid)[ \u2010\u2011-]?h(?:ubb?|ab|up|app?)/i],
+  ['GitHub', /(?<=(?:auf|zu|bei|von) )(?:geht|gibt) h(?:ab|ub)/i],
+  ['Pull Request', /pull[ -]?request/i],
+  ['Repository', /repo[ -]?sitory/i],
+  ['Frontend', /front[ -]?end/i],
+  ['Backend', /back[ -]?end/i],
+  ['Docker', /docker/i],
+  ['Discord', /dis[ -]?cord/i],
+  ['Visual Studio Code', /visual studio code/i],
+  ['OpenAI', /open[ -]?ey[ -]?ai/i],
   ['GitLab', /git[ -]?lab/i],
   ['JavaScript', /java[ -]?s[ck]ript/i],
   ['TypeScript', /type[ -]?s[ck]ript/i],
@@ -4333,6 +4348,12 @@ function startWindowsInput(s) {
 }
 const voiceButton = $('#voice-input');
 const wave = $('#voice-wave');
+function resizeVoiceWave() {
+  const count = Math.max(1, Math.ceil(wave.clientWidth / 7));
+  while (wave.childElementCount > count) wave.firstElementChild.remove();
+  while (wave.childElementCount < count) wave.prepend(document.createElement('i'));
+}
+const waveObserver = new ResizeObserver(resizeVoiceWave);
 function showLevel(s, rms) {
   s.peak = Math.max(s.peak || 0, rms);
   s.halfBlock = !s.halfBlock;
@@ -4360,6 +4381,7 @@ function finishVoice(s, error) {
     s.input.remove();
   }
   if (!s.discard) commitVoice(s);
+  waveObserver.disconnect();
   wave.replaceChildren();
   clearTimeout(s.flushTimer);
   releaseAudio(s);
@@ -4518,8 +4540,9 @@ voiceButton.onclick = async () => {
     getSelection().collapse(promptInput, promptInput.childNodes.length);
     s = dictation = { windows: voiceMode === 'windows', german: voiceMode === 'german', blocks: [], queue: [], size: 0, voiced: 0, quiet: 0 };
     s.done = new Promise(resolve => { s.resolve = resolve; });
-    wave.replaceChildren(...Array.from({ length: 42 }, () => document.createElement('i')));
     voiceButton.classList.add('listening');
+    resizeVoiceWave();
+    waveObserver.observe(wave);
     voiceButton.title = 'Diktat beenden';
     voiceButton.setAttribute('aria-label', voiceButton.title);
     voiceButton.setAttribute('aria-pressed', 'true');
