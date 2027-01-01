@@ -1612,7 +1612,7 @@ function effortMenu(btn) {
   document.querySelector('.effort-menu.closing')?.remove();
   const m = el('div', 'menu effort-menu'), header = el('div', 'effort-header');
   const heading = el('button', 'effort-heading');
-  heading.type = 'button'; heading.title = 'Modell auswählen';
+  heading.type = 'button';
   heading.setAttribute('aria-controls', 'effort-models');
   heading.setAttribute('aria-expanded', 'false');
   const model = el('span', 'effort-model', selectedModelName());
@@ -1623,8 +1623,7 @@ function effortMenu(btn) {
   const modelList = el('div', 'effort-model-list');
   modelPanel.id = 'effort-models'; modelPanel.inert = true;
   modelList.setAttribute('role', 'group');
-  modelList.setAttribute('aria-label', heading.title);
-  modelList.append(el('div', 'mt', heading.title));
+  modelList.setAttribute('aria-label', 'Modell auswählen');
   modelClip.append(modelList); modelPanel.append(modelClip);
 
   function toggleModels(open) {

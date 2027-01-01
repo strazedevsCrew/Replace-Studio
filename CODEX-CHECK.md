@@ -1,3 +1,7 @@
+## 2027-01-01 / 2.0.710
+
+CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli und https://developers.openai.com/codex/config-reference nach Weiterleitung gelesen. Die neuen optionalen exec-Flags und App-Server-Fortschrittsmeldungen erfordern für die bestehende JSON-Ausgabe, Sandbox und Denkaufwand-Konfiguration in main.js, preload.js und renderer.js keine Änderung. codex exec --help und Abgleich aller sieben Modelle mit https://learn.chatgpt.com/docs/models.md erfolgreich. Syntax und isolierter Electron-Menütest erfolgreich trotz fehlender IPC-Dienste im Testfenster. Keine Live-Anfrage.
+
 ## 2027-01-01 / 2.0.705
 
 CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli und https://developers.openai.com/codex/config-reference abgerufen. https://learn.chatgpt.com/docs/models.md gegen sieben Modelle geprüft. codex exec --help bestätigt --json und --sandbox. Für die Menüänderung kein Anpassungsbedarf an main.js, preload.js oder der Renderer-IPC. Syntax und isolierter Electron-Test mit erzwungenem Hover und Kopieraktion erfolgreich. Keine Live-Anfrage.
