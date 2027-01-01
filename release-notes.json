@@ -1,10 +1,20 @@
 {
-  "version": "2.0.707",
+  "version": "2.0.708",
   "date": "2027-01-01",
-  "title": "Deutlicherer Hover im Zugriffsmenü",
-  "intro": "Der aktuelle Zugriff erscheint im Chat zunächst als Text ohne Hintergrund.",
+  "title": "Kompakteres Profil und dezenteres Zugriffsmenü",
+  "intro": "Name und Abo sind im Profil besser lesbar. Das Zugriffsmenü reagiert dezenter auf den Mauszeiger.",
   "sections": [
-    {"title": "Zugriffsschalter", "text": "Der graue Hintergrund erscheint erst, wenn du den Mauszeiger über den Schalter bewegst."},
-    {"title": "Zugriffsrechte", "text": "Im Menü wird die ganze Zeile unter dem Mauszeiger heller. Das gilt auch für die aktuelle Auswahl."}
+    {
+      "title": "Profil",
+      "text": "Das Logo steht frei. Name und Abo erscheinen größer und das Menü braucht weniger Platz."
+    },
+    {
+      "title": "Zugriffsrechte",
+      "text": "Der Hilfelink entfällt. Die aktive Auswahl ist dezenter hinterlegt und Vollzugriff bleibt orange markiert."
+    },
+    {
+      "title": "Diktieren",
+      "text": "Die Wellenform ist breiter und gesprochene Fachbegriffe aus der Entwicklung werden besser erkannt."
+    }
   ]
 }
