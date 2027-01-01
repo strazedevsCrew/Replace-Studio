@@ -3701,3 +3701,6 @@ Codex CLI lokal und npm stable 0.180.0. Nach dem Build und vor der Veröffentlic
 
 ## 2.0.686 – 01.01.2027
 Codex CLI lokal und npm stable 0.180.0. Quellen https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli und https://developers.openai.com/codex/config-reference. Die optionalen Effort-Flags und MCP-Fortschrittsereignisse erfordern für den Update-Dialog keine Änderungen an den bestehenden Einstellungen oder der Kontoprüfung. exec --help bestätigt JSONL und Sandbox, app-server --help verfügbar. Modellabgleich und Syntaxprüfung von main.js, preload.js und renderer.js bestanden. Electron prüfte die CSS-Animationen mit normaler und reduzierter Bewegung.
+
+## 2.0.687 – 01.01.2027
+Codex CLI lokal und npm stable 0.180.0. Geprüft anhand https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli und https://developers.openai.com/codex/config-reference. Das optionale Effort-Flag erfordert für die Schriftgröße keine Anpassung der CLI oder Kontoprüfung. exec --help bestätigt JSONL. Modellabgleich mit https://learn.chatgpt.com/docs/models und Syntaxprüfung von main.js, preload.js und renderer.js bestanden. Electron bestätigte 17 px im laufenden Chat und 14 px für Eingaben und den Starttext.

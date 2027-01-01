@@ -1,12 +1,12 @@
 {
-  "version": "2.0.686",
+  "version": "2.0.687",
   "date": "2027-01-01",
-  "title": "Sanfte Übergänge",
-  "intro": "Im Update-Dialog erscheinen Symbol und Titel leicht versetzt.",
+  "title": "Größerer Hinweis im Chat",
+  "intro": "„Bereit wenn du es bist“ ist jetzt leichter zu lesen.",
   "sections": [
     {
-      "title": "Statuswechsel",
-      "text": "Die Überschrift blendet sich beim Öffnen und bei einem neuen Status weich ein. Bei reduzierter Bewegung erscheint sie sofort."
+      "title": "Schriftgröße",
+      "text": "Der Hinweis in laufenden Chats erscheint jetzt mit 17 statt 14 Pixeln. Deine Eingaben behalten ihre bisherige Größe."
     }
   ]
 }
