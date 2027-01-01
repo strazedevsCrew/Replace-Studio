@@ -3758,11 +3758,19 @@ function currentProviderLimits() {
 }
 function appendProviderLimits(panel) {
   const limits = currentProviderLimits();
-  if (limits.length) limits.forEach(row => panel.append(limitRow(row)));
-  else panel.append(el('div', 'note', providerName() + ' hat noch keine Prozentwerte gemeldet.'));
-  const link = el('button', 'account-menu-item', 'Nutzung bei ' + providerName() + ' öffnen');
+  const claude = set.model === CLAUDE;
+  const link = el('button', 'account-menu-item', claude ? 'Alle anzeigen →' : 'Nutzung bei ' + providerName() + ' öffnen');
+  link.type = 'button';
   link.onclick = () => api.openExternal(set.model === COPILOT ? 'https://github.com/settings/billing' : 'https://claude.ai/settings/usage').catch(e => say(errMsg(e)));
-  panel.append(link);
+  if (claude) {
+    const header = el('div', 'claude-usage-header');
+    header.append(el('b', '', 'Claude-Nutzungslimits'), link);
+    panel.append(header);
+    limits.sort((left, right) => left.window_minutes - right.window_minutes);
+  }
+  if (limits.length) limits.forEach(row => panel.append(limitRow(row, claude)));
+  else panel.append(el('div', 'note', providerName() + ' hat noch keine Prozentwerte gemeldet.'));
+  if (!claude) panel.append(link);
 }
 function drawAccount() {
   const external = externalModel(set.model);
@@ -3852,7 +3860,7 @@ function drawAccountMenu() {
   };
   if (externalModel(set.model)) {
     identity.replaceChildren(el('b', '', providerName()), el('span', '', (set.model === COPILOT ? 'GitHub Copilot' : 'Claude Code') + ' · Nur lesen'));
-    limits.replaceChildren(el('div', 'account-menu-caption', 'Verbleibendes Kontingent'));
+    limits.replaceChildren(...(set.model === CLAUDE ? [] : [el('div', 'account-menu-caption', 'Verbleibendes Kontingent')]));
     appendProviderLimits(limits);
     action(activeAccount()?.status, 'log-in', () => updateProvider(true));
     action('Software-Updates', 'update', () => $('#upopen').click());
@@ -3926,11 +3934,12 @@ function limitResetText() {
     return name + ': Zurücksetzung am ' + when + ' Uhr (in ' + (remaining < 60 ? 'weniger als 1 Min' : fmtDur(remaining)) + ').';
   }).join('\n');
 }
-function limitRow(l) {
+function limitRow(l, claude = false) {
   const used = Math.max(0, Math.min(100, Math.round(l.used_percent ?? 0))), r = el('div', 'ur'), t = el('div', 't');
-  t.append(el('b', '', l.label || winName(l.window_minutes || l.limit_window_minutes)), el('span', '', (100 - used) + ' % frei'));
+  const name = claude && l.window_minutes === 10080 ? 'Wöchentlich · alle Modelle' : l.label || winName(l.window_minutes || l.limit_window_minutes);
+  t.append(el('b', '', name), el('span', '', claude ? used + ' %' : (100 - used) + ' % frei'));
   const bar = el('div', 'bar2'), i = el('i');
-  i.style.width = (100 - used) + '%';
+  i.style.width = (claude ? used : 100 - used) + '%';
   bar.append(i);
   const meter = el('div', 'usage-meter');
   const statusIcon = chatIcons.image(Number(l.used_percent) >= 100 ? 'stoppuhr_rot' : 'stoppuhr_gelb');
@@ -3939,7 +3948,17 @@ function limitRow(l) {
   r.append(t, meter);
   const rem = resetRemaining(l);
   const txt = rem == null ? '' : (fmtDur(rem) ? 'Setzt in ' + fmtDur(rem) + ' zurück' : 'Wurde inzwischen zurückgesetzt');
-  if (txt) r.append(el('div', 's', txt)); return r;
+  if (claude) {
+    r.classList.add('claude-limit-row');
+    if (rem > 0) {
+      const reset = new Date(l.resets_at * 1000);
+      const time = reset.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      const sameDay = reset.toDateString() === new Date().toDateString();
+      const when = sameDay ? 'um ' + time : 'am ' + reset.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }) + ', ' + time;
+      t.lastElementChild.before(el('span', 'claude-limit-reset', 'Zurücksetzung ' + when));
+    }
+  } else if (txt) r.append(el('div', 's', txt));
+  return r;
 }
 function drawUsageIndicator() {
   const button = $('#codex-limit');
@@ -3979,7 +3998,7 @@ async function refreshUsage() {
 function drawUsage() {
   if (externalModel(set.model)) {
     const panel = $('#usg');
-    panel.replaceChildren(el('h4', '', providerName() + ' · Nutzungslimits'));
+    panel.replaceChildren(...(set.model === CLAUDE ? [] : [el('h4', '', providerName() + ' · Nutzungslimits')]));
     appendProviderLimits(panel);
     return;
   }
@@ -5029,8 +5048,10 @@ async function runQueued({ reuseUser, chat: jobChat, user, x, b, root: jobRoot, 
       r = { code: 1, err: 'usage_limit' };
     }
     if (model === COPILOT && set.model === model) updateProvider(false);
-    if (model === CLAUDE && r.limits) {
-      accounts[model].limits = r.limits;
+    if (model === CLAUDE && r.limits?.length) {
+      const limits = new Map(accounts[model].limits.map(row => [row.window_minutes, row]));
+      for (const row of r.limits) limits.set(row.window_minutes, row);
+      accounts[model].limits = [...limits.values()];
       if (externalModel(set.model)) {
         drawAccount();
         if (accountMenuOpen) drawAccountMenu();

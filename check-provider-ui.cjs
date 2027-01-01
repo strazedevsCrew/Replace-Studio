@@ -1,10 +1,14 @@
 const {app,BrowserWindow}=require('electron');
 const fs=require('fs');
+app.disableHardwareAcceleration();
+app.commandLine.appendSwitch('in-process-gpu');
+app.commandLine.appendSwitch('no-sandbox');
 app.setPath('userData',fs.mkdtempSync(require('path').join(require('os').tmpdir(),'nodus-provider-')));
 app.whenReady().then(async()=>{
   const win=new BrowserWindow({show:false});
   const html=fs.readFileSync('index.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
-  await win.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html.replace('<head>', '<head><base href="https://example.invalid/">')));
+  const page = html.replace('<head>', '<head><base href="https://example.invalid/">');
+  await win.loadURL('data:text/html;charset=utf-8;base64,' + Buffer.from(page).toString('base64'));
   const src=fs.readFileSync('renderer.js','utf8');
   function part(start,end){const i=src.indexOf(start);return src.slice(i,src.indexOf(end,i));}
   await win.webContents.executeJavaScript(`(async()=>{
@@ -12,12 +16,17 @@ app.whenReady().then(async()=>{
     const set={custom:[],model:'gpt-6-luna',effort:'medium',mode:'read-only'};
     const saveSet=()=>{},closeMenu=()=>{},showEffortMenu=()=>{},refreshUsage=()=>{};
     const api={claudeAuth:async login=>{if(login) throw Error('unexpected login');return 'Angemeldet'},
+      openExternal:async url=>{openedUrl=url},
       copilotAuth:async()=>({status:'Angemeldet',limits:[{used_percent:36}]})};
-    let mnu,accountMenuOpen=false,codexOK=true,loggedIn=true,usage={ok:true,primary:{used_percent:80}};
+    let mnu,openedUrl,accountMenuOpen=false,codexOK=true,loggedIn=true,usage={ok:true,primary:{used_percent:80}};
+    const chatIcons={image:name=>{const img=document.createElement('img');img.dataset.name=name;return img}};
     ${part('const el =','\n')}
     ${part('const LIMITEXPRESS =','/* ---------- Projekt')}
     ${part('let accountProfile =','const accountMenu =')}
     ${part('const winName =','\n')}
+    ${part('function fmtDur(', 'function limitResetText()')}
+    ${part('function limitRow(', 'function drawUsageIndicator()')}
+    ${part('function drawUsage()', 'let usageAnimation')}
     ${part('function drawUsageIndicator()', 'let usageRefresh')}
     drawPills();drawAccount();$('#pe').click();
     const express = $('.effort-model-list [data-model="limitexpress"]');
@@ -33,7 +42,7 @@ app.whenReady().then(async()=>{
       if(max===4){
         range.value=max;range.oninput();range.onchange();
       }
-      if($('.composer-model-effort').textContent!==label || !getComputedStyle(rail).backgroundImage.includes('gradient'))throw Error(label);
+      if($('.composer-model-effort').textContent!==label || getComputedStyle(rail,'::before').backgroundColor!=='rgb(0, 138, 255)')throw Error(label);
     }
     const tabs = Array.from(document.querySelectorAll('.providers button'), b => b.getBoundingClientRect());
     if(tabs.length !== 3 || tabs.slice(1).some((r,i) => r.left - tabs[i].right < 4)) throw Error('Provider spacing');
@@ -60,6 +69,15 @@ app.whenReady().then(async()=>{
     accounts[CLAUDE].limits=[{used_percent:25,resets_at:Date.now()/1000+60,window_minutes:300}];
     drawUsageIndicator();
     if($('#provider-free').textContent!=='75 %') throw Error('Claude limit');
+    accounts[CLAUDE].limits.unshift({used_percent:10,resets_at:Date.now()/1000+86400,window_minutes:10080});
+    drawUsage();
+    const rows = [...$('#usg').querySelectorAll('.claude-limit-row')];
+    if(rows.length!==2 || rows[0].querySelector('.bar2 i').style.width!=='25%' ||
+       !rows[0].querySelector('.claude-limit-reset') || !rows[1].textContent.includes('Wöchentlich · alle Modelle') ||
+       !rows[1].textContent.includes('10 %') || rows[0].querySelector('img').dataset.name!=='stoppuhr_gelb' ||
+       limitRow({used_percent:100},true).querySelector('img').dataset.name!=='stoppuhr_rot') throw Error('Claude usage rows');
+    $('.claude-usage-header button').click();
+    if(openedUrl!=='https://claude.ai/settings/usage') throw Error('Claude usage link');
     $('.providers button:last-child').click();
     await Promise.resolve();
     if(set.model!==COPILOT || $('#provider-free').textContent!=='64 %' ||
@@ -73,4 +91,4 @@ app.whenReady().then(async()=>{
     if(!providerExpress() || selectedEffort().id!=='high' || $('#provider-free').textContent!=='75 %'||!$('#login').hidden) throw Error('Claude restore');
   })()`);
   console.log('Provider UI passed');app.exit(0);
-}).catch(e=>{console.error(e);app.exit(1)});
+}).catch(e=>{console.error(e.stack?.split('\n').slice(0, 5).join('\n').slice(0, 600) || e.message);app.exit(1)});

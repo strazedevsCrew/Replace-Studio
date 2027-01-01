@@ -520,6 +520,16 @@ body.compact-files #tree .file-batch{contain-intrinsic-height:calc(var(--rows,48
 .bar2{height:8px;border-radius:99px;background:var(--hov);overflow:hidden}
 .bar2 i{display:block;height:100%;background:#fff;border-radius:99px}
 .ur .s{font-size:11px;color:var(--mut);margin-top:4px}
+.claude-usage-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:var(--mut);font-size:12px}
+.claude-usage-header .account-menu-item{width:auto;padding:3px 4px;white-space:nowrap;font-size:11px}
+.ur.claude-limit-row .t{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 8px;margin:0;font-size:11px}
+.claude-limit-row .t span{color:var(--mut);font-variant-numeric:tabular-nums}
+.claude-limit-row .t span:last-child{grid-column:2;justify-self:end}
+.claude-limit-row .claude-limit-reset{grid-column:1;grid-row:2}
+.ur.claude-limit-row .usage-meter{margin-top:2px}
+.ur.claude-limit-row .bar2{height:4px}
+.ur.claude-limit-row .bar2 i{background:#3697f5}
+#usg .claude-limit-row:last-child{margin-bottom:0}
 .note{font-size:11px;color:var(--mut);line-height:1.45}
 .limit-reset{background:rgba(255,255,255,.16);color:var(--fg);border:0}
 .limit-reset:hover:not(:disabled){background:rgba(255,255,255,.24)}

@@ -1,5 +1,17 @@
 [
     {
+        "version":  "2.0.720",
+        "date":  "2027-01-01",
+        "title":  "Claude-Nutzungslimits auf einen Blick",
+        "intro":  "Das Claude-Limitmenü zeigt für gemeldete Zeitfenster den verbrauchten Anteil und die Rücksetzzeit.",
+        "sections":  [
+                         {
+                             "title":  "Stunden- und Wochenlimit",
+                             "text":  "Blaue Balken und Nodus-Stoppuhren zeigen den Verbrauch. Über „Alle anzeigen“ öffnest du die Nutzungsübersicht bei Claude."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.719",
         "date":  "2027-01-01",
         "title":  "Nutzungslimits auf einen Blick",
