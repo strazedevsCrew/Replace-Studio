@@ -110,18 +110,17 @@
 
 /* Title bar update action */
 body #titlebar #upopen.sm{
-  --ink:235 238 244;--tint:.065;
-  width:auto;min-width:0;flex:0 0 auto;height:28px;padding:0 11px;gap:7px;
-  border:0;border-radius:9px;overflow:hidden;font-size:12px;font-weight:500;
+  --ink:195 195 195;--tint:0;
+  width:auto;min-width:0;flex:0 0 auto;height:26px;padding:0 7px;gap:5px;
+  border:0;border-radius:5px;overflow:hidden;font-size:12px;font-weight:400;
   background:rgb(var(--ink) / var(--tint))!important;color:rgb(var(--ink))!important;
   filter:none;box-shadow:none;transform:none;cursor:pointer;-webkit-app-region:no-drag
 }
 body.pref-light #titlebar #upopen.sm{--ink:36 41 50}
-body #titlebar #upopen.sm.update-available{--ink:143 224 183;--tint:.12}
-body.pref-light #titlebar #upopen.sm.update-available{--ink:12 106 71}
-body #titlebar #upopen.sm:hover:not(:disabled){--tint:.15}
+body #titlebar #upopen.sm:hover:not(:disabled){--tint:.10}
 body #titlebar #upopen.sm:active:not(:disabled){--tint:.23}
-body #titlebar #upopen.sm svg{width:15px;height:15px;opacity:1}
+body #titlebar #upopen .update-download{width:14px;height:14px;background:currentColor;mask:url("icons-chat/download.png") center/contain no-repeat}
+body #titlebar #upopen.update-ready .update-download{display:none}
 body #titlebar #upopen.sm.update-ready::before{background:currentColor}
 body #titlebar #upopen.sm:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
