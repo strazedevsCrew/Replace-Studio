@@ -1042,7 +1042,7 @@ function drawUpdate() {
   m.classList.toggle('installing', installing);
   const sameStatus = m.dataset.status === s;
   m.dataset.status = s;
-  const titles = { current: 'Kein neues Update', checking: 'Nach Updates wird gesucht', available: 'Update verfügbar', downloading: 'Download läuft', ready: 'Update bereit', installing: 'Code Studio startet neu', error: 'Update fehlgeschlagen' };
+  const titles = { disabled: 'Updates deaktiviert', current: 'Kein neues Update', checking: 'Nach Updates wird gesucht', available: 'Update verfügbar', downloading: 'Download läuft', ready: 'Update bereit', installing: 'Code Studio startet neu', error: 'Update fehlgeschlagen' };
   $('#upinstalled').textContent = update.version || '–';
   $('#upversion').hidden = false;
   $('#upversion').textContent = update.latest || (s === 'current' ? update.version : '–') || '–';
@@ -1059,16 +1059,6 @@ function drawUpdate() {
     ? Math.round(percent) + ' % · ' + bytes(update.transferred) + (update.total ? ' von ' + bytes(update.total) : '') + (update.bytesPerSecond ? ' · ' + bytes(update.bytesPerSecond) + '/s' : '')
     : installing ? 'Installation wird gestartet …' : downloaded ? 'Download abgeschlossen' : '0 % · ' + bytes(0), downloading && sameStatus);
   if (installing) { m.hidden = false; m.classList.remove('is-closing'); }
-  const messages = {
-    current: update.latest && update.latest !== update.version ? 'Deine installierte Version ist neuer als die veröffentlichte Version. Ein Downgrade ist nicht nötig.' : '',
-    disabled: 'In der Entwicklungsversion sind Updates deaktiviert. Installierte Versionen können direkt hier aktualisiert werden.',
-    ready: update.message,
-    error: (update.phase === 'download' ? 'Der Download konnte nicht abgeschlossen werden. ' : update.phase === 'install' ? 'Die Installation konnte nicht gestartet werden. ' : 'Die Update-Quelle ist gerade nicht erreichbar. ') + 'Bitte versuche es erneut.'
-  };
-  const details = $('#uptext');
-  const detailText = waiting ? 'Sobald alle laufenden Aufträge abgeschlossen sind, kannst du das Update installieren.' : messages[s] || '';
-  details.hidden = !detailText;
-  updateDialogLabel(details, detailText);
   b.hidden = false;
   b.disabled = ['disabled', 'checking', 'downloading', 'installing'].includes(s) || waiting || requestingUpdate;
   close.disabled = dismiss.disabled = installing;

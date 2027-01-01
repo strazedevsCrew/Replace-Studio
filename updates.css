@@ -9,7 +9,6 @@
 #upcard #upicon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #upcard .up-eyebrow{font-size:13px;font-weight:600;color:#b3b3b3}
 #upcard #uptitle{padding:0;margin:0 0 10px;font-size:26px;line-height:1.2;letter-spacing:-.8px;font-weight:650;color:#f2f2f2}
-#upcard #uptext{padding:0;margin:0 0 24px;min-height:42px;font-size:13px;line-height:1.65}
 #upcard .up-versions{display:grid;grid-template-columns:1fr 24px 1fr;align-items:center;gap:16px;padding:18px 20px;border-radius:12px;background:#ffffff05}
 #upcard .up-versions>div{display:flex;flex-direction:column;gap:7px}
 #upcard .up-versions span{color:#9a9a9a;font-size:11px}
@@ -46,11 +45,9 @@
 #upmodal #upcard #upactions #upbtn{width:100%;height:auto;min-height:44px;padding:10px 14px;border-radius:9px;background:#fff;color:#202020;font-size:16px;font-weight:600;line-height:20px;white-space:normal}
 #upmodal #upcard #upactions #upbtn:hover:not(:disabled){background:#e9e9e9;color:#202020}
 #upmodal #upcard #upactions #upbtn:disabled{background:#ffffff0e;color:#c8c8c8;opacity:1;cursor:default}
-#upmodal #upcard #uptext{grid-column:1/-1;grid-row:3;margin:16px 0 0;color:#b0b0b0}
-#upmodal #upcard #uptext[hidden]{display:none}
 #upmodal #upcard #up-progress{grid-column:1/-1;grid-row:4;min-height:34px;margin-top:16px;gap:0}
 #upmodal.installing #upcard #upactions{display:block}
-@media(max-width:540px){#upmodal #upcard{min-height:min(300px,calc(100dvh - 48px));padding:30px 22px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;gap:0}#upmodal #upcard #upactions{grid-column:1;grid-row:3;margin-top:20px}#upmodal #upcard #uptext{grid-row:4}#upmodal #upcard #up-progress{grid-row:5}}
+@media(max-width:540px){#upmodal #upcard{min-height:min(300px,calc(100dvh - 48px));padding:30px 22px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;gap:0}#upmodal #upcard #upactions{grid-column:1;grid-row:3;margin-top:20px}#upmodal #upcard #up-progress{grid-row:5}}
 #upmodal #upcard #upactions #upclose{display:none}
 /* Motion inside the scrollable update dialog. */
 #upmodal #upcard{animation:up-settings-in .42s cubic-bezier(.16,1,.3,1) both}
@@ -72,7 +69,7 @@
 
 .pref-light #upmodal #upcard{background:var(--dialog-bg);color:#202020;box-shadow:0 12px 34px #0003,0 2px 8px #0001}
 .pref-light #upmodal #upcard :is(#uptitle,.up-versions span){color:#202020}
-.pref-light #upmodal #upcard :is(#uptext,#upinstalled,#updismiss,#up-progress>span){color:#5c5c5c}
+.pref-light #upmodal #upcard :is(#upinstalled,#updismiss,#up-progress>span){color:#5c5c5c}
 .pref-light #upmodal #upcard #updismiss:hover:not(:disabled){background:#e9e9e9;color:#202020}
 .pref-light #upmodal #upcard #upactions #upbtn{background:#202020;color:#fff}
 .pref-light #upmodal #upcard #upactions #upbtn:hover:not(:disabled){background:#383838;color:#fff}
@@ -138,7 +135,7 @@ body #titlebar #upopen.sm:focus-visible{outline:2px solid currentColor;outline-o
   #upmodal #upcard #uptitle > img { animation:update-symbol-in 360ms cubic-bezier(.2,.8,.25,1) backwards }
   #upmodal #upcard #uptitle > span { animation:update-title-in 330ms 45ms cubic-bezier(.2,.8,.25,1) backwards }
 }
-#upcard :is(.update-heading,#upbtn,#uptext,#up-progress>span){position:relative}
+#upcard :is(.update-heading,#upbtn,#up-progress>span){position:relative}
 #upcard .update-label{display:block}
 #upcard .update-outgoing{position:absolute;inset:0 auto auto 0;width:max-content;max-width:100%;pointer-events:none}
 #upcard #upbtn .update-outgoing{inset:0 14px;width:auto;display:grid;place-items:center}

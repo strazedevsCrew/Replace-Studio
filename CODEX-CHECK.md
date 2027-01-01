@@ -3808,3 +3808,6 @@ Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog,
 
 ## 2.0.713 – 2027-01-01
 Codex CLI und npm latest 0.180.0. Quellen https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models. Online-Modelltest mit sieben Modellen bestanden. main.js, preload.js und renderer.js geprüft. codex exec --help bestätigt --json, --sandbox und --ephemeral. Für den visuellen Wechsel sind keine Änderungen an Denkstufen, Berechtigungen, JSON-Ereignissen oder App-Server nötig. Syntax und isolierter Electron-Test für schnelle Wechsel und 5 px Abstand bestanden. Keine Live-Anmeldung getestet.
+
+## 2.0.717 - 2027-01-01
+Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference. main.js, preload.js und renderer.js geprüft. exec --help bestätigt --json, --ephemeral, --skip-git-repo-check und --sandbox. app-server --help erfolgreich. Der Update-Dialog berührt weder Modelle und Denkstufen noch Berechtigungen, JSON-Ereignisse oder App-Server. Keine Konfigurationsänderung, kein Live-Prompt.

@@ -1,5 +1,17 @@
 [
     {
+        "version":  "2.0.717",
+        "date":  "2027-01-01",
+        "title":  "Kompakter Update-Dialog",
+        "intro":  "Der Update-Dialog zeigt den Status ohne zusätzliche Hinweise.",
+        "sections":  [
+                         {
+                             "title":  "Laufende Aufträge",
+                             "text":  "Solange ein Auftrag läuft, bleibt die Schaltfläche gesperrt. Der Hinweis darunter entfällt."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.716",
         "date":  "2027-01-01",
         "title":  "Denkaufwand direkt beim Ziehen ändern",
