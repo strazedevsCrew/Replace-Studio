@@ -25,6 +25,7 @@ for (const max of [2, 3, 4]) {
     slider.value = String(value);
     slider.oninput();
     assert.equal(position, value / max);
+    assert.equal(set.effort, String(Math.round(value)));
     assert.ok(classes.has('dragging'));
   }
   function wheel(deltaY, options = {}) {
@@ -38,7 +39,7 @@ for (const max of [2, 3, 4]) {
   slider.onchange();
   assert.equal(position, 0);
   drag(max - .1);
-  assert.equal(writes, 0);
+  assert.equal(writes, 1);
   slider.onchange();
   assert.equal(position, 1);
   assert.equal(set.effort, String(max));

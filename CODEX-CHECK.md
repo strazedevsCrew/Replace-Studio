@@ -1,3 +1,9 @@
+## 2027-01-01 / 2.0.716
+
+- Codex CLI und npm latest stehen auf 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. Der Modellabgleich bestätigt alle sieben IDs im Renderer.
+- main.js, preload.js und renderer.js geprüft. Die CLI-Hilfe bestätigt --effort und --json. Die bestehende Übergabe über model_reasoning_effort bleibt für ältere Clients erhalten. Die lokale Konfigurationsprüfung akzeptierte high. Die direkte Auswahl im Renderer benötigt keine Änderung an Sandbox, JSON-Ereignissen oder App-Server.
+- Syntax, Modelltest und Regler-Test bestanden. Electron bestätigte bei gedrückter Maustaste die gespeicherte Stufe high und die Anzeige „Hoch“ im Chat sowie die Bedienung mit Mausrad und Tastatur. Keine Live-Modellanfrage.
+
 ## 2027-01-01 / 2.0.715
 
 - Die global per npm installierte Codex CLI und npm `latest` stehen auf 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. `node check-model-freshness.cjs` bestätigt alle sieben offiziellen Modell-IDs in `renderer.js`. Der Regressionstest für den Modellabgleich bestand.

@@ -74,7 +74,7 @@ async function verifySlider(web, profile) {
     do {
       await delay(20);
       s = await state();
-      assert.deepEqual(s.size, [20, 20]);
+      assert.ok(s.size.every(px => Math.abs(px - 20) < .001), JSON.stringify(s.size));
       assert.ok(s.inset >= 1.99, JSON.stringify(s));
       assert.ok(Math.abs(s.fillEnd - s.x) < 1, JSON.stringify(s));
       x = s.left + (s.right - s.left) * value / s.max;
@@ -108,9 +108,16 @@ async function verifySlider(web, profile) {
     { type, x, y, button: 'left', buttons, clickCount: 1 });
   await mouse('mousePressed', x, 1);
   await mouse('mouseMoved', Math.round(start.left + (start.right - start.left) * .28), 1);
-  await check(1.12, 'low', .03);
+  await check(1.12, 'medium', .03);
+  const high = await run(`(() => {
+    const rect = document.querySelector('.effort-option[aria-label="Hoch"]').getBoundingClientRect();
+    return Math.round(rect.left + rect.width / 2);
+  })()`);
+  await mouse('mouseMoved', high, 1);
+  await check(2, 'high', .03);
+  assert.equal(await run("document.querySelector('#pe .composer-model-effort').textContent"), 'Hoch');
   await mouse('mouseMoved', drag, 1);
-  await check(2.72, 'low', .03);
+  await check(2.72, 'ultra', .03);
   await mouse('mouseReleased', drag, 0);
   await check(3, 'ultra');
   await capture('ultra');

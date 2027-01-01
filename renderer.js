@@ -1765,6 +1765,9 @@ function effortMenu(btn) {
   }
   function commitEffort(level) {
     showEffort(level);
+    selectEffort(level);
+  }
+  function selectEffort(level) {
     if (selectedEffort().id === EFFS[level].id) return;
     set[effortSetting()] = EFFS[level].id;
     saveSet(); drawPills();
@@ -1772,6 +1775,7 @@ function effortMenu(btn) {
   slider.oninput = () => {
     rail.classList.add('dragging');
     previewEffort(slider.valueAsNumber);
+    selectEffort(Math.round(slider.valueAsNumber));
   };
   slider.onchange = () => commitEffort(Math.round(slider.valueAsNumber));
   // Chromium skips change when a drag ends exactly where it began.
@@ -1813,8 +1817,7 @@ function effortMenu(btn) {
     const selected = selectedEffort().id;
     const max = maxEffortIndex(set.model);
     slider.max = String(max);
-    efforts.style.gridTemplateColumns = max === 4 ? 'repeat(4,minmax(0,1fr)) max-content'
-      : 'repeat(' + (max + 1) + ',minmax(0,1fr))';
+    efforts.style.gridTemplateColumns = 'repeat(' + (max + 1) + ',minmax(0,1fr))';
     const position = EFFS.findIndex(item => item.id === selected);
     slider.setAttribute('aria-label', efforts.getAttribute('aria-label'));
     showEffort(position);

@@ -1,5 +1,17 @@
 [
     {
+        "version":  "2.0.716",
+        "date":  "2027-01-01",
+        "title":  "Denkaufwand direkt beim Ziehen ändern",
+        "intro":  "Sobald du den Regler über „Hoch“ ziehst, ist „Hoch“ ausgewählt.",
+        "sections":  [
+                         {
+                             "title":  "Sofortige Rückmeldung",
+                             "text":  "Auch die Anzeige im Chat wechselt bei jeder Stufe mit. Beim Loslassen rastet der Griff an der gewählten Stufe ein."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.715",
         "date":  "2027-01-01",
         "title":  "Denkaufwand mit dem Mausrad einstellen",
