@@ -72,7 +72,7 @@
 }
 
 #ai:not(.chat-empty) #q[data-empty]::before {
-  font-size: 17px;
+  font-size: 15px;
 }
 
 #q a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

@@ -3704,3 +3704,6 @@ Codex CLI lokal und npm stable 0.180.0. Quellen https://developers.openai.com/co
 
 ## 2.0.687 – 01.01.2027
 Codex CLI lokal und npm stable 0.180.0. Geprüft anhand https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli und https://developers.openai.com/codex/config-reference. Das optionale Effort-Flag erfordert für die Schriftgröße keine Anpassung der CLI oder Kontoprüfung. exec --help bestätigt JSONL. Modellabgleich mit https://learn.chatgpt.com/docs/models und Syntaxprüfung von main.js, preload.js und renderer.js bestanden. Electron bestätigte 17 px im laufenden Chat und 14 px für Eingaben und den Starttext.
+
+## 2.0.688 – 01.01.2027
+Codex CLI lokal und npm stable 0.180.0. Geprüft wurden https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models (alle sieben Modelle vorhanden). CLI-Hilfe bestätigt JSONL und Sandbox. Die optionale Effort-Angabe und MCP-Fortschrittsmeldungen erfordern für die Schriftänderung keine Anpassung der vorhandenen Konfiguration oder des App-Servers. Syntax von main.js, preload.js und renderer.js geprüft. Electron misst 15 px für den Hinweis und 14 px für Eingaben und Starttext.
