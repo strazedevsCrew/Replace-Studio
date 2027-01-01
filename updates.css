@@ -139,3 +139,8 @@ body #titlebar #upopen.sm:focus-visible{outline:2px solid currentColor;outline-o
   #upmodal #upcard #uptitle > img { animation:update-symbol-in 360ms cubic-bezier(.2,.8,.25,1) backwards }
   #upmodal #upcard #uptitle > span { animation:update-title-in 330ms 45ms cubic-bezier(.2,.8,.25,1) backwards }
 }
+#upcard :is(.update-heading,#upbtn,#uptext,#up-progress>span){position:relative}
+#upcard .update-label{display:block}
+#upcard .update-outgoing{position:absolute;inset:0 auto auto 0;width:max-content;max-width:100%;pointer-events:none}
+#upcard #upbtn .update-outgoing{inset:0 14px;width:auto;display:grid;place-items:center}
+#upcard #up-progress>span>span{text-align:inherit}

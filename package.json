@@ -1,6 +1,6 @@
 {
   "name": "code-studio",
-  "version": "2.0.688",
+  "version": "2.0.689",
   "description": "Code Studio – Code-Editor mit Codex",
   "main": "main.js",
   "scripts": {

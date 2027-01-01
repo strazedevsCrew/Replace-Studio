@@ -1,12 +1,12 @@
 {
-  "version": "2.0.688",
+  "version": "2.0.689",
   "date": "2027-01-01",
-  "title": "Kleinerer Hinweis im Chat",
-  "intro": "„Bereit wenn du es bist“ erscheint jetzt etwas kleiner.",
+  "title": "Sanftere Textwechsel im Update-Dialog",
+  "intro": "Beim Wechsel von der Suche zum Download und zur Installation blenden die Texte weich ineinander über.",
   "sections": [
     {
-      "title": "Schriftgröße",
-      "text": "Der Hinweis in laufenden Chats ist jetzt 15 statt 17 Pixel groß. Deine Eingaben bleiben unverändert."
+      "title": "Ruhigere Fortschrittsanzeige",
+      "text": "Die Prozentangabe und die Downloadgeschwindigkeit aktualisieren sich direkt, ohne dass die Überschrift oder der Button erneut einblenden."
     }
   ]
 }

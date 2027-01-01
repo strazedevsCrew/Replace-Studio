@@ -1,5 +1,41 @@
 [
     {
+        "version":  "2.0.689",
+        "date":  "2027-01-01",
+        "title":  "Sanftere Textwechsel im Update-Dialog",
+        "intro":  "Beim Wechsel von der Suche zum Download und zur Installation blenden die Texte weich ineinander über.",
+        "sections":  [
+                         {
+                             "title":  "Ruhigere Fortschrittsanzeige",
+                             "text":  "Die Prozentangabe und die Downloadgeschwindigkeit aktualisieren sich direkt, ohne dass die Überschrift oder der Button erneut einblenden."
+                         }
+                     ]
+    },
+    {
+        "version":  "2.0.688",
+        "date":  "2027-01-01",
+        "title":  "Kleinerer Hinweis im Chat",
+        "intro":  "„Bereit wenn du es bist“ erscheint jetzt etwas kleiner.",
+        "sections":  [
+                         {
+                             "title":  "Schriftgröße",
+                             "text":  "Der Hinweis in laufenden Chats ist jetzt 15 statt 17 Pixel groß. Deine Eingaben bleiben unverändert."
+                         }
+                     ]
+    },
+    {
+        "version":  "2.0.687",
+        "date":  "2027-01-01",
+        "title":  "Größerer Hinweis im Chat",
+        "intro":  "„Bereit wenn du es bist“ ist jetzt leichter zu lesen.",
+        "sections":  [
+                         {
+                             "title":  "Schriftgröße",
+                             "text":  "Der Hinweis in laufenden Chats erscheint jetzt mit 17 statt 14 Pixeln. Deine Eingaben behalten ihre bisherige Größe."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.686",
         "date":  "2027-01-01",
         "title":  "Sanfte Übergänge",

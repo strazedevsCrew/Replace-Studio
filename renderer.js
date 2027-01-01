@@ -997,12 +997,39 @@ updateNotice.addEventListener('keydown', event => {
   dismissUpdateNotice();
 });
 function promptWorkPending() { return busy || drainingQueue || sending || promptQueue.length > 0; }
+function updateDialogLabel(host, text, live = false) {
+  let label = host.querySelector('.update-label');
+  if (!label) {
+    label = document.createElement('span');
+    label.className = 'update-label';
+    host.replaceChildren(label);
+  }
+  if (label.textContent === text) return;
+  const previous = label.textContent;
+  label.textContent = text;
+  if (live || !previous || !text || !host.getClientRects().length ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  host.querySelector('.update-outgoing')?.remove();
+  label.getAnimations().forEach(animation => animation.cancel());
+  const old = document.createElement('span');
+  old.className = 'update-outgoing';
+  old.setAttribute('aria-hidden', 'true');
+  old.textContent = previous;
+  host.append(old);
+  const fade = old.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-3px)' }],
+    { duration: 180, easing: 'ease-out', fill: 'forwards' });
+  const cleanup = setTimeout(() => old.remove(), 450);
+  fade.onfinish = () => { clearTimeout(cleanup); old.remove(); };
+  label.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
+    { id: 'update-in', delay: 85, duration: 310, easing: 'cubic-bezier(.22,.7,.3,1)', fill: 'backwards' });
+}
 function drawUpdate() {
   const m = $('#upmodal'), b = $('#upbtn'), close = $('#upclose'), dismiss = $('#updismiss'), s = update.status;
   const canDownload = s === 'available' || (s === 'error' && update.phase === 'download');
   const waiting = (s === 'ready' || canDownload) && promptWorkPending();
   const installing = s === 'installing';
   m.classList.toggle('installing', installing);
+  const sameStatus = m.dataset.status === s;
   m.dataset.status = s;
   const titles = { current: 'Kein neues Update', checking: 'Nach Updates wird gesucht', available: 'Update verfügbar', downloading: 'Download läuft', ready: 'Update bereit', installing: 'Code Studio startet neu', error: 'Update fehlgeschlagen' };
   $('#upinstalled').textContent = update.version || '–';
@@ -1017,9 +1044,9 @@ function drawUpdate() {
   track.style.setProperty('--download-progress', percent + '%');
   track.setAttribute('aria-valuenow', Math.round(percent));
   const bytes = n => ((Number(n) || 0) / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' MB';
-  progress.querySelector('span').textContent = downloading
+  updateDialogLabel(progress.querySelector('span'), downloading
     ? Math.round(percent) + ' % · ' + bytes(update.transferred) + (update.total ? ' von ' + bytes(update.total) : '') + (update.bytesPerSecond ? ' · ' + bytes(update.bytesPerSecond) + '/s' : '')
-    : installing ? 'Installation wird gestartet …' : downloaded ? 'Download abgeschlossen' : '0 % · ' + bytes(0);
+    : installing ? 'Installation wird gestartet …' : downloaded ? 'Download abgeschlossen' : '0 % · ' + bytes(0), downloading && sameStatus);
   if (installing) { m.hidden = false; m.classList.remove('is-closing'); }
   const messages = {
     current: update.latest && update.latest !== update.version ? 'Deine installierte Version ist neuer als die veröffentlichte Version. Ein Downgrade ist nicht nötig.' : '',
@@ -1028,15 +1055,13 @@ function drawUpdate() {
     error: (update.phase === 'download' ? 'Der Download konnte nicht abgeschlossen werden. ' : update.phase === 'install' ? 'Die Installation konnte nicht gestartet werden. ' : 'Die Update-Quelle ist gerade nicht erreichbar. ') + 'Bitte versuche es erneut.'
   };
   const details = $('#uptext');
-  details.textContent = waiting ? 'Sobald alle laufenden Aufträge abgeschlossen sind, kannst du das Update installieren.' : messages[s] || '';
-  details.hidden = !details.textContent;
+  const detailText = waiting ? 'Sobald alle laufenden Aufträge abgeschlossen sind, kannst du das Update installieren.' : messages[s] || '';
+  details.hidden = !detailText;
+  updateDialogLabel(details, detailText);
   b.hidden = false;
   b.disabled = ['disabled', 'checking', 'downloading', 'installing'].includes(s) || waiting || requestingUpdate;
   close.disabled = dismiss.disabled = installing;
-  b.textContent = waiting ? 'Prompt läuft …' : s === 'ready' ? 'Neu starten & installieren' : canDownload ? 'Jetzt aktualisieren' : s === 'error' ? 'Erneut versuchen' : 'Nach Updates suchen';
-  if (s === 'checking') b.textContent = 'Suchvorgang läuft …';
-  if (s === 'downloading') b.textContent = 'Download läuft …';
-  if (s === 'installing') b.textContent = 'Installation läuft …';
+  updateDialogLabel(b, s === 'checking' ? 'Suchvorgang läuft …' : downloading ? 'Download läuft …' : installing ? 'Installation läuft …' : waiting ? 'Prompt läuft …' : s === 'ready' ? 'Neu starten & installieren' : canDownload ? 'Jetzt aktualisieren' : s === 'error' ? 'Erneut versuchen' : 'Nach Updates suchen');
   close.textContent = ['current', 'error', 'disabled', 'idle'].includes(s) ? 'Schließen' : 'Später';
   const loading = ['checking', 'downloading', 'installing'].includes(s);
   const buttonPercent = Math.round(Math.max(0, Math.min(100, Number(update.percent) || 0)));
@@ -1050,9 +1075,15 @@ function drawUpdate() {
   const statusIcon = { checking: 'stoppuhr_gelb', available: 'download', downloading: 'download',
     ready: 'haken', current: 'haken', installing: 'rakete', error: 'warnung' }[s] || 'info';
   if (heading.dataset.status !== s || !heading.firstElementChild) {
-    const label = document.createElement('span');
-    label.textContent = title || 'Updates';
-    heading.replaceChildren(chatIcons.image(statusIcon), label);
+    if (!heading.querySelector('.update-heading')) {
+      const wrapper = document.createElement('span');
+      wrapper.className = 'update-heading';
+      heading.replaceChildren(chatIcons.image(statusIcon), wrapper);
+    } else if (heading.dataset.icon !== statusIcon) {
+      heading.firstElementChild.replaceWith(chatIcons.image(statusIcon));
+    }
+    heading.dataset.icon = statusIcon;
+    updateDialogLabel(heading.lastElementChild, title || 'Updates');
     heading.dataset.status = s;
   }
   trigger.setAttribute('aria-label', title ? title + (s === 'downloading' ? ': ' + buttonPercent + ' %' : '') + ' – Update-Dialog öffnen' : 'Update-Dialog öffnen');
