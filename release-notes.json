@@ -1,12 +1,12 @@
 {
-  "version": "2.0.689",
+  "version": "2.0.690",
   "date": "2027-01-01",
-  "title": "Sanftere Textwechsel im Update-Dialog",
-  "intro": "Beim Wechsel von der Suche zum Download und zur Installation blenden die Texte weich ineinander über.",
+  "title": "Klarere Hover-Effekte im Chat",
+  "intro": "Beim Überfahren mit der Maus hebt sich die jeweilige Modellzeile sichtbar ab.",
   "sections": [
     {
-      "title": "Ruhigere Fortschrittsanzeige",
-      "text": "Die Prozentangabe und die Downloadgeschwindigkeit aktualisieren sich direkt, ohne dass die Überschrift oder der Button erneut einblenden."
+      "title": "Symbole ohne Hintergrund",
+      "text": "Oben rechts im Chat werden beim Überfahren nur die Symbole hervorgehoben. Die rechteckige Fläche dahinter entfällt."
     }
   ]
 }
