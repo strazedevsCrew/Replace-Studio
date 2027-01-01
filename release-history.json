@@ -1,5 +1,17 @@
 [
     {
+        "version":  "2.0.694",
+        "date":  "2027-01-01",
+        "title":  "Warteschlange nach dem Codex-Limit fortsetzen",
+        "intro":  "Wenn dein Nutzungslimit erreicht ist, pausiert die Warteschlange. Weitere Prompts bleiben in ihrer Reihenfolge erhalten.",
+        "sections":  [
+                         {
+                             "title":  "Fortsetzen",
+                             "text":  "Sobald du wieder Kontingent hast, klicke in der Warteschlange auf „Fortsetzen“. Codex prüft zuerst den Stand der unterbrochenen Aufgabe. Danach laufen die übrigen Prompts automatisch weiter."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.693",
         "date":  "2027-01-01",
         "title":  "Direkt im Chat diktieren",

@@ -49,6 +49,20 @@
   overflow-wrap: anywhere;
   scrollbar-width: auto;
 }
+#q .voice-preview {
+  padding-inline-start: 10px;
+  color: #aaaeb5;
+  text-decoration: none;
+}
+.voice-capture {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
 #q::-webkit-scrollbar { width: 7px; background: transparent; }
 #q::-webkit-scrollbar-thumb { border: 0; border-radius: 999px; background: #8889; }
 #q::-webkit-scrollbar-thumb:hover { background: #999; }

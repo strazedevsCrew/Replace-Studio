@@ -1250,6 +1250,7 @@ function showEffortMenu(m, btn) {
 function menu(btn, title, items, curId, pick) {
   if (mnu && mnuButton === btn) { closeMenu(); return; }
   closeMenu(); const m = el('div', 'menu'); m.append(el('div', 'mt', title));
+  if (btn.classList.contains('queue-action')) m.classList.add('queue-menu');
   items.forEach(i => {
     const r = el('div', 'mi' + (i.id == curId ? ' on' : '')), c = el('div', 'mc'); c.append(el('div', 'mn', i.n)); if (i.d) c.append(el('div', 'md', i.d));
     if (i.ic) r.append(icon(i.ic, 16));
@@ -3625,7 +3626,8 @@ function drawAccountMenu() {
     button.append(icon(glyph, 16), el('span', '', name));
     button.onclick = () => { closeAccountMenu(); handler(); }; accountMenu.append(button);
   };
-  action('Nutzung und Limits', 'circle', () => { setUsageOpen(true); drawUsage(); refreshUsage(); });
+  action('Nutzung und Limits', 'circle', () =>
+    api.openExternal('https://chatgpt.com/codex/settings/usage').catch(error => say(errMsg(error))));
   action('Software-Updates', 'update', () => $('#upopen').click());
   accountMenu.append(el('div', 'account-menu-separator'));
   action('Abmelden', 'log-out', logoutCodex);
@@ -4052,12 +4054,63 @@ promptInput.addEventListener('blur', hideMentions);
 /* ---------- Persönliche Prompt-Bibliothek und Sprache ---------- */
 let dictation = null;
 
-function appendDictation(text) {
-  const node = document.createTextNode((/\S$/.test(promptInput.textContent) && !/^[.,!?;:]/.test(text) ? ' ' : '') + text);
-  promptInput.appendChild(node);
-  if (document.activeElement === promptInput) getSelection().collapse(node, node.length);
-  promptInput.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: text }));
+function previewVoice(s, text) {
+  if (s.discard || s !== dictation) return;
+  if (!s.preview) {
+    s.preview = document.createElement('div');
+    s.preview.className = 'voice-preview';
+    s.preview.contentEditable = 'false';
+  }
+  s.preview.textContent = text;
+  if (!text) s.preview.remove();
+  else if (!s.preview.isConnected) {
+    if (promptInput.innerHTML === '<br>') promptInput.replaceChildren();
+    promptInput.append(s.preview);
+  }
+  updateSendButton();
   promptInput.scrollTop = promptInput.scrollHeight;
+}
+function commitVoice(s) {
+  const line = s.preview;
+  s.preview = null;
+  if (line?.parentNode !== promptInput) return;
+  line.removeAttribute('contenteditable');
+  line.removeAttribute('class');
+  if (document.activeElement === promptInput) getSelection().collapse(line, line.childNodes.length);
+  promptInput.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: line.textContent }));
+  promptInput.scrollTop = promptInput.scrollHeight;
+}
+
+function startWindowsInput(s) {
+  // Keep the native composition underline and replacement range outside the draft.
+  const input = s.input = document.createElement('textarea');
+  input.className = 'voice-capture';
+  input.setAttribute('aria-label', 'Windows-Diktat');
+  promptInput.after(input);
+  const sync = () => previewVoice(s, input.value.trim());
+  const scheduleCommit = () => {
+    clearTimeout(s.pause);
+    s.pause = setTimeout(() => {
+      if (s !== dictation || s.stopping || s.discard) return;
+      sync();
+      commitVoice(s);
+      input.value = '';
+    }, 600);
+  };
+  input.oninput = event => {
+    sync();
+    if (!event.isComposing) scheduleCommit();
+  };
+  input.onkeydown = event => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      send();
+    }
+  };
+  input.oncompositionend = scheduleCommit;
+  input.oncompositionstart = () => clearTimeout(s.pause);
+  input.onblur = () => { if (dictation === s && !s.stopping) stopVoice(); };
+  input.focus({ preventScroll: true });
 }
 const voiceButton = $('#voice-input');
 const wave = $('#voice-wave');
@@ -4091,6 +4144,12 @@ function releaseAudio(s) {
 }
 function finishVoice(s, error) {
   if (dictation !== s) return;
+  clearTimeout(s.pause);
+  if (s.input) {
+    s.input.onblur = null;
+    s.input.remove();
+  }
+  if (!s.discard) commitVoice(s);
   wave.replaceChildren();
   clearTimeout(s.flushTimer);
   releaseAudio(s);
@@ -4187,7 +4246,12 @@ function stopVoice(discard = false) {
   if (s.stopping && !discard) return;
   s.stopping = true;
   voiceButton.disabled = true;
-  if (s.windows) promptInput.blur();
+  if (s.windows) {
+    s.input?.blur();
+    if (!discard && s.input) previewVoice(s, s.input.value.trim());
+  }
+  if (discard) s.preview?.remove();
+  else commitVoice(s);
   if (discard || s.windows || !s.node) {
     releaseAudio(s);
     s.ending = true;
@@ -4206,12 +4270,13 @@ api.onVoice(({ type, value }) => {
   if (type !== 'text') return;
   const text = value?.trim();
   if (text) {
-    appendDictation(text);
+    commitVoice(s);
+    previewVoice(s, text);
+    s.pause = setTimeout(() => commitVoice(s), s.stopping ? 0 : 450);
   } else s.review = true;
   s.busy = false;
   drainVoice(s);
 });
-promptInput.addEventListener('blur', () => { if (dictation?.windows) stopVoice(); });
 voiceButton.addEventListener('mousedown', event => event.preventDefault());
 voiceButton.onclick = async () => {
   if (dictation) return stopVoice();
@@ -4233,6 +4298,7 @@ voiceButton.onclick = async () => {
     voiceButton.setAttribute('aria-label', voiceButton.title);
     voiceButton.setAttribute('aria-pressed', 'true');
     voiceButton.disabled = false;
+    if (s.windows) startWindowsInput(s);
     const ok = await (s.windows ? api.voiceWindows() : api.voiceStart());
     if (s !== dictation || s.stopping) return;
     if (!ok) return finishVoice(s, 'Start fehlgeschlagen. Bitte erneut versuchen.');
@@ -4436,9 +4502,9 @@ function drawQueue() {
     const title = el('span', '', job.user.t || (job.user.images?.length ? 'Bildanhang' : 'Aufgabe'));
     title.title = job.user.t || 'Bildanhang';
     summary.append(icon('message', 13), title);
-    const steer = el('button', 'queue-action', '↳ Steuern');
-    steer.type = 'button'; steer.title = 'Wartende Aufgabe bearbeiten';
-    steer.onclick = () => removeQueuedJob(job, true);
+    const edit = el('button', 'queue-action', 'Bearbeiten');
+    edit.type = 'button'; edit.title = 'Aus der Warteschlange nehmen und im Eingabefeld bearbeiten';
+    edit.onclick = () => removeQueuedJob(job, true);
     const remove = el('button', 'queue-action icon-only');
     remove.type = 'button'; remove.title = 'Aus Warteschlange entfernen'; remove.setAttribute('aria-label', remove.title);
     remove.append(icon('trash', 14)); remove.onclick = () => removeQueuedJob(job);
@@ -4453,7 +4519,7 @@ function drawQueue() {
       if (item.id === 'copy') navigator.clipboard.writeText(job.user.t || '');
       if (item.id === 'remove') removeQueuedJob(job);
     });
-    row.append(summary, steer, remove, more); panel.append(row);
+    row.append(summary, edit, remove, more); panel.append(row);
   });
 }
 async function send() {

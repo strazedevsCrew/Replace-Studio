@@ -67,7 +67,7 @@ foreach ($key in 16,17,18,91,92,72) { if ([Nodus.VoiceTyping]::GetAsyncKeyState(
       child.stdin.on('error', () => {});
       child.stdout.once('data', async () => {
         const focused = session.running && win.isFocused() &&
-          await event.sender.executeJavaScript("document.activeElement?.matches('#q[contenteditable=true]:read-write')").catch(() => false);
+          await event.sender.executeJavaScript("document.activeElement?.matches('#prompt-input > textarea.voice-capture:read-write')").catch(() => false);
         if (session.running) child.stdin.end(focused ? 'start\n' : 'cancel\n');
       });
     });
