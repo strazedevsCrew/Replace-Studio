@@ -1,3 +1,9 @@
+## 2027-01-01 / 2.0.722
+
+- Installierte Codex CLI und npm `latest` stehen auf 0.180.0. [Changelog](https://learn.chatgpt.com/docs/changelog), [CLI](https://learn.chatgpt.com/docs/codex/cli), [Konfiguration](https://learn.chatgpt.com/docs/config-file/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. Der Modellabgleich meldet alle sieben offiziellen IDs im Renderer.
+- Die Anbieteranmeldung verwendet eigene IPC-Aufrufe. Die Prüfung von main.js, preload.js und renderer.js ergab keinen Anpassungsbedarf für die Codex-CLI-Flags, Berechtigungen oder den App-Server.
+- Node-Syntaxprüfung und lokale Statusabfragen der installierten Claude- und Copilot-CLIs bestanden. Beide meldeten in der Testumgebung eine fehlende CLI-Anmeldung. Keine Live-Modellanfrage.
+
 ## 2027-01-01 / 2.0.719
 
 - Installierte Codex CLI und npm `latest` stehen auf 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. Der Modellabgleich bestätigt alle sieben offiziellen IDs im Renderer.

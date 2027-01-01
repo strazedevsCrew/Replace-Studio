@@ -1,5 +1,21 @@
 [
     {
+        "version":  "2.0.722",
+        "date":  "2027-01-01",
+        "title":  "Anmeldestatus für Claude und Copilot",
+        "intro":  "Nodus prüft vorhandene CLI-Anmeldungen, bevor es den Browser zur Anmeldung öffnet.",
+        "sections":  [
+                         {
+                             "title":  "Claude im Browser",
+                             "text":  "Das Claude-Menü öffnet den kostenlosen Webchat direkt im Browser."
+                         },
+                         {
+                             "title":  "Copilot-Kontingent",
+                             "text":  "Auch wenn GitHub gerade keine Kontingentdaten liefert, zeigt Nodus eine erkannte Copilot-Anmeldung an."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.721",
         "date":  "2027-01-01",
         "title":  "Flüssiger Anbieterwechsel",

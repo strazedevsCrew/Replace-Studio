@@ -1662,6 +1662,8 @@ function effortMenu(btn) {
   const providers = el('div', 'providers');
   let resizeMenu;
   const auth = el('button', 'provider-login');
+  const claudeWeb = el('button', 'provider-login', 'Kostenlosen Claude-Webchat öffnen');
+  claudeWeb.onclick = () => api.openExternal('https://claude.ai/').catch(e => say(errMsg(e)));
   const team = el('button', 'provider-login', 'Codex + Claude');
   team.title = 'Claude analysiert, Codex übernimmt die nächste Aufgabe';
   team.onclick = () => {
@@ -1809,6 +1811,7 @@ function effortMenu(btn) {
     for (const button of providers.children)
       button.setAttribute('aria-pressed', String(button.textContent === providerName()));
     auth.hidden = !external;
+    claudeWeb.hidden = set.model !== CLAUDE;
     team.hidden = external;
     auth.disabled = activeAccount()?.busy;
     auth.textContent = activeAccount()?.status;
@@ -1841,7 +1844,7 @@ function effortMenu(btn) {
     else { closeMenu(); btn.focus(); }
   };
   drawEffortControls();
-  m.append(providers, modelPanel, header, efforts, auth, team); document.body.append(m);
+  m.append(providers, modelPanel, header, efforts, auth, claudeWeb, team); document.body.append(m);
   showEffortMenu(m, btn);
   (externalModel(set.model) ? providers.querySelector('[aria-pressed="true"]') : heading).focus();
 }
@@ -3716,7 +3719,7 @@ async function reloadOpen() {
 const HELP = 'Codex wurde nicht gefunden. Installiere es einmalig im Terminal mit:\n\nnpm install -g @openai/codex\n\nStarte Code Studio danach neu.';
 let accountProfile = null;
 const accounts = {
-  [CLAUDE]: { status: 'Bei Claude anmelden', limits: [], request: 0 },
+  [CLAUDE]: { status: 'Bei Claude Code anmelden', limits: [], request: 0 },
   [COPILOT]: { status: 'Bei GitHub anmelden', limits: [], request: 0 }
 };
 const activeAccount = () => accounts[set.model];
@@ -3724,16 +3727,24 @@ async function updateProvider(login) {
   const id = set.model, account = accounts[id];
   if (!account || account.busy) return;
   const request = ++account.request;
-  if (id === COPILOT && account.status.startsWith('Angemeldet')) login = false;
+  if (account.status.startsWith('Angemeldet')) login = false;
+  const check = id === COPILOT ? async login => api.copilotAuth(login) :
+    async login => ({ status: await api.claudeAuth(login) });
   if (login) {
     account.busy = true;
-    account.status = 'Im Browser bestätigen …';
-    account.limits = [];
+    account.status = 'Anmeldestatus wird geprüft …';
     drawAccount();
-    say('Bitte bestätige die Anmeldung im Browser.');
   }
   try {
-    const result = id === COPILOT ? await api.copilotAuth(login) : {status: await api.claudeAuth(login)};
+    let result = await check(false);
+    if (login && result.status.startsWith('Bei ')) {
+      account.status = 'Im Browser bestätigen …';
+      if (set.model === id) {
+        drawAccount();
+        say('Bitte bestätige die Anmeldung im Browser.');
+      }
+      result = await check(true);
+    }
     if (request !== account.request) return;
     account.status = result.status;
     if (result.limits) account.limits = result.limits;

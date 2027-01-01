@@ -30,7 +30,12 @@ async function account() {
   try {
     const auth = await conn.sendRequest('auth.getStatus', {});
     if (!auth.isAuthenticated) return { status: 'Bei GitHub anmelden', limits: [] };
-    const quota = await conn.sendRequest('account.getQuota', {}).catch(() => null);
+    const cancellation = new rpc.CancellationTokenSource();
+    const timer = setTimeout(() => cancellation.cancel(), 3000);
+    const quota = await Promise.race([
+      conn.sendRequest('account.getQuota', {}, cancellation.token).catch(() => null),
+      new Promise(resolve => cancellation.token.onCancellationRequested(() => resolve(null)))
+    ]).finally(() => { clearTimeout(timer); cancellation.dispose(); });
     return { status: 'Angemeldet · Limits aktualisieren', limits: limits(quota?.quotaSnapshots) };
   } finally { conn.dispose(); child.kill(); }
 }
@@ -40,10 +45,14 @@ exports.auth = login => {
   if (!exe) return { status: 'Copilot CLI fehlt', limits: [] };
   if (pending) return pending;
   if (!login) return account();
-  pending = new Promise((resolve, reject) => {
-    execFile(exe, ['login', '--web-flow'], { ...options, timeout: 300000 },
-      error => error ? reject(new Error('GitHub-Anmeldung fehlgeschlagen')) : resolve());
-  }).then(account).finally(() => { pending = null; });
+  pending = (async () => {
+    await new Promise(resolve => {
+      execFile(exe, ['login', '--web-flow'], { ...options, timeout: 120000 }, resolve);
+    });
+    const updated = await account();
+    return updated.status.startsWith('Angemeldet') ? updated :
+      { ...updated, status: 'GitHub-Anmeldung erneut versuchen' };
+  })().finally(() => { pending = null; });
   return pending;
 };
 

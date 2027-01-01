@@ -67,19 +67,42 @@ module.exports = function runClaude(root, prompt, prefs, images = [], model, eff
   return { child, result };
 };
 
+function authStatus(exe) {
+  return new Promise(resolve => {
+    const child = spawn(exe, ['auth', 'status', '--json'], {
+      cwd: homedir(), windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'], timeout: 8000
+    });
+    let output = '';
+    child.stdout.setEncoding('utf8').on('data', chunk => { output += chunk; });
+    child.on('error', () => resolve('Claude konnte nicht starten'));
+    child.on('close', (code, signal) => {
+      if (signal) return resolve('Claude-Status erneut prüfen');
+      try {
+        const status = JSON.parse(output.trim());
+        if (status.loggedIn === true && code === 0) return resolve('Angemeldet · Status aktualisieren');
+        if (status.loggedIn === false) return resolve('Bei Claude Code anmelden');
+      } catch {}
+      resolve('Claude-Status erneut prüfen');
+    });
+  });
+}
+
 let pending;
 module.exports.auth = function auth(login) {
   const exe = executable();
   if (!exe) return 'Claude Code fehlt · Bitte installieren';
   if (pending) return pending;
-  const task = new Promise(resolve => {
-    const child = spawn(exe, ['auth', login ? 'login' : 'status'], {
-      cwd: homedir(), windowsHide: true, stdio: 'ignore', timeout: login ? 300000 : 15000
+  if (!login) return authStatus(exe);
+  pending = (async () => {
+    await new Promise(resolve => {
+      const child = spawn(exe, ['auth', 'login'], {
+        cwd: homedir(), windowsHide: true, stdio: 'ignore', timeout: 120000
+      });
+      child.on('error', resolve);
+      child.on('close', resolve);
     });
-    child.on('error', () => resolve('Claude konnte nicht starten'));
-    child.on('close', code => resolve(code === 0 ? 'Angemeldet · Konto wechseln' :
-      login ? 'Anmeldung erneut versuchen' : 'Bei Claude anmelden'));
-  });
-  if (login) pending = task.finally(() => { pending = null; });
-  return task;
+    const updated = await authStatus(exe);
+    return updated === 'Bei Claude Code anmelden' ? 'Claude-Code-Anmeldung erneut versuchen' : updated;
+  })().finally(() => { pending = null; });
+  return pending;
 };
