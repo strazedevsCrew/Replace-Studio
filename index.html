@@ -1267,6 +1267,8 @@ main.codex-closed #mid{border-top-right-radius:var(--workspace-radius);border-bo
 .providers button:before,.claude-mark,.using-claude .codex-limit-ring:after{content:"";display:block;width:16px;height:16px;background:#d97757;mask:url("icons-chat/claude.svg") center/contain no-repeat;transform:none}
 .providers button:first-child:before{background:currentColor;mask-image:url("icons-chat/openai.svg")}
 .claude-mark{width:27px;height:27px}
+body.using-claude:not(.using-copilot) #activity-bar #account-avatar{opacity:1}
+body.using-claude:not(.using-copilot) #account-avatar .claude-mark{background:#d97757}
 .using-claude .codex-limit-ring:after{width:14px;height:14px}
 .using-claude #ai .ah #codex-limit{width:auto;gap:4px;font-size:11px;white-space:nowrap}
 
@@ -1281,7 +1283,7 @@ main.codex-closed #mid{border-top-right-radius:var(--workspace-radius);border-bo
  body:not(.pref-reduceMotion) .providers::after{transition:translate 210ms cubic-bezier(.22,1,.36,1)}
  body:not(.pref-reduceMotion) .providers button{transition:color 150ms ease}
 }
-.providers button{font-size:12px;gap:4px}
+.providers button{flex:1 1 0;min-width:0;font-size:12px;gap:4px}
 .using-copilot .composer-model-name:before,.using-claude .composer-model-name:before{content:"";display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:5px;background:#d97757;mask:url("icons-chat/claude.svg") center/contain no-repeat}
 .using-copilot .composer-model-name:before{background:currentColor;mask-image:url("icons-chat/copilot-16.svg")}
 .providers button:last-child:before,.using-copilot .claude-mark,.using-copilot .codex-limit-ring:after,

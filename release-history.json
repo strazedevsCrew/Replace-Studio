@@ -1,5 +1,17 @@
 [
     {
+        "version":  "2.0.721",
+        "date":  "2027-01-01",
+        "title":  "Flüssiger Anbieterwechsel",
+        "intro":  "Das Modellmenü passt seine Höhe beim Wechsel zwischen ChatGPT, Claude und Copilot gleichmäßig an.",
+        "sections":  [
+                         {
+                             "title":  "Oranges Claude-Symbol",
+                             "text":  "Das Claude-Symbol unten links erscheint bei ausgewähltem Claude auch ohne Anmeldung in Orange."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.720",
         "date":  "2027-01-01",
         "title":  "Claude-Nutzungslimits auf einen Blick",

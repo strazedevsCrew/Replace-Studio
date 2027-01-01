@@ -14,6 +14,7 @@ app.whenReady().then(async()=>{
   await win.webContents.executeJavaScript(`(async()=>{
     const $=q=>document.querySelector(q), icon=()=>document.createElement('i');
     const set={custom:[],model:'gpt-6-luna',effort:'medium',mode:'read-only'};
+    const prefs={reduceMotion:false};
     const saveSet=()=>{},closeMenu=()=>{},showEffortMenu=()=>{},refreshUsage=()=>{};
     const api={claudeAuth:async login=>{if(login) throw Error('unexpected login');return 'Angemeldet'},
       openExternal:async url=>{openedUrl=url},
@@ -63,6 +64,9 @@ app.whenReady().then(async()=>{
     const route=(provider,priority,text='Hallo')=>chooseLimitexpressModel({provider,priority,text}).model;
     if(route(CLAUDE,'low')!=='haiku'||route(CLAUDE,'medium')!=='sonnet'||route(CLAUDE,'medium','Debug')!=='opus'||route(CLAUDE,'high')!=='opus'||route(COPILOT,'low')!=='auto')throw Error('routing');
     $('.providers button:nth-child(2)').click();
+    const accountMark = $('#account-avatar .claude-mark');
+    if (!accountMark || getComputedStyle(accountMark).backgroundColor !== 'rgb(217, 119, 87)')
+      throw Error('Claude account icon before auth response');
     await Promise.resolve();
     if(set.model!==CLAUDE || !$('.claude-mark') || $('#provider-free').textContent || $('.effort-header').hidden) throw Error('Claude switch');
     checkExpress('claude.svg',2);
@@ -89,6 +93,21 @@ app.whenReady().then(async()=>{
     $('.providers button:nth-child(2)').click();
     await Promise.resolve();
     if(!providerExpress() || selectedEffort().id!=='high' || $('#provider-free').textContent!=='75 %'||!$('#login').hidden) throw Error('Claude restore');
+    const menu = $('.effort-menu');
+    const providerButtons = [...$('.providers').children];
+    providerButtons[0].click();
+    menu.getAnimations().forEach(animation => animation.finish());
+    const gptHeight = menu.offsetHeight;
+    set[CLAUDE + 'Express'] = false;
+    providerButtons[1].click();
+    const resize = menu.getAnimations()[0];
+    if (!resize) throw Error('Missing provider resize');
+    resize.currentTime = 80;
+    const inFlightHeight = menu.offsetHeight;
+    providerButtons[0].click();
+    if (Math.abs(menu.offsetHeight - inFlightHeight) > 1) throw Error('Provider resize jumped on reversal');
+    await Promise.all(menu.getAnimations().map(animation => animation.finished));
+    if (menu.offsetHeight !== gptHeight || set.model !== 'gpt-6-luna') throw Error('Provider resize did not settle');
   })()`);
   console.log('Provider UI passed');app.exit(0);
 }).catch(e=>{console.error(e.stack?.split('\n').slice(0, 5).join('\n').slice(0, 600) || e.message);app.exit(1)});

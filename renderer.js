@@ -1623,7 +1623,7 @@ function effortMenu(btn) {
   modelClip.append(modelList); modelPanel.append(modelClip);
 
   function toggleModels(open) {
-    if (!open) heading.focus({ preventScroll: true });
+    if (!open && modelPanel.contains(document.activeElement)) heading.focus({ preventScroll: true });
     modelPanel.inert = !open;
     modelPanel.classList.toggle('expanded', open);
     heading.setAttribute('aria-expanded', String(open));
@@ -1680,25 +1680,23 @@ function effortMenu(btn) {
       if (name === providerName()) return;
       const previousHeight = m.offsetHeight;
       resizeMenu?.cancel();
+      modelPanel.style.transition = 'none';
       if (!externalModel(set.model)) set.lastGPT = set.model;
       const id = name === 'Copilot' ? COPILOT : name === 'Claude' ? CLAUDE : set.lastGPT || '';
       selectModel(allModels().find(item => item.id === id) || {id, n:id || 'Standard'});
-      drawAccount();
-      if (externalModel(id)) updateProvider(false);
-      else refreshUsage();
+      const nextHeight = m.offsetHeight;
+      modelPanel.style.removeProperty('transition');
       if (!prefs.reduceMotion && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const nextHeight = m.offsetHeight - modelPanel.offsetHeight;
-        if (previousHeight !== nextHeight) {
+        if (Math.abs(previousHeight - nextHeight) > 1) {
           resizeMenu = m.animate({
             height: [previousHeight + 'px', nextHeight + 'px'],
             overflow: ['clip', 'clip'], boxSizing: ['border-box', 'border-box']
-          }, { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' });
-        }
-        for (const part of [header, efforts, auth]) {
-          part.getAnimations().forEach(animation => animation.cancel());
-          part.animate({ opacity: [0.25, 1], translate: ['0 3px', '0 0'] }, { duration: 170, easing: 'ease-out' });
+          }, { duration: 210, easing: 'cubic-bezier(.22,1,.36,1)' });
         }
       }
+      drawAccount();
+      if (externalModel(id)) updateProvider(false);
+      else refreshUsage();
     };
     providers.append(button);
   }
