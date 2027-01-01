@@ -3716,3 +3716,5 @@ CLI und npm stable 0.180.0. Geprüft wurden https://developers.openai.com/codex/
 
 ## 2027-01-01 / 2.0.691
 Codex CLI 0.180.0 entspricht npm latest. OpenAI developers.openai.com/codex/ (changelog, cli, config-reference) und learn.chatgpt.com/docs/models geprüft. Alle sieben Modelle im Renderer vorhanden. main.js (exec, Sandbox, Reasoning, app-server), preload.js und renderer.js geprüft. CLI-Hilfe bestätigt Sandbox-Option. Die Kontokarte benötigt keine Änderung an CLI oder Konfiguration. Syntaxprüfung erfolgreich.
+## 2027-01-01 / 2.0.692
+CLI und npm stable 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli und https://developers.openai.com/codex/config-reference abgerufen. Modellvergleich https://learn.chatgpt.com/docs/models bestanden. exec --help bestätigt JSON und Sandbox. Keine Änderungen an main.js, preload.js oder der Codex-Anbindung in renderer.js für die Menüänderung erforderlich. node --check renderer.js bestanden.

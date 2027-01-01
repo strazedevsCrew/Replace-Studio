@@ -5591,9 +5591,8 @@ const menuDefinitions = {
     command('Ausgabe', openTerminal),
     command('Entwicklerkonsole', () => api.windowAction('devtools')),
     command('Terminal', toggleTerm, shortcut('terminal', 'Strg+J')),
-    command('Zeilenumbruch', () => toggleMenuPreference('wrap'), 'Alt+Z', null, null, () => prefs.wrap)
-  ],
-  more: [
+    command('Zeilenumbruch', () => toggleMenuPreference('wrap'), 'Alt+Z', null, null, () => prefs.wrap),
+    null,
     submenu('Gehe zu', [
       command('Datei im Projekt suchen …', () => openQO(), shortcut('files', 'Strg+P')),
       command('Zu Zeile gehen …', gotoLine, shortcut('line', 'Strg+G'), textEditor),
@@ -5623,7 +5622,7 @@ const menuDefinitions = {
     ])
   ]
 };
-menuDefinitions.run = menuDefinitions.more[1].items;
+menuDefinitions.run = menuDefinitions.view.find(item => item?.label === 'Ausführen').items;
 function cycleEditorTab(direction) {
   if (open.length > 1) openFile(open[(open.indexOf(active) + direction + open.length) % open.length]);
 }

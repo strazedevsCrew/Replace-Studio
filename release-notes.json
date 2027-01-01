@@ -1,12 +1,12 @@
 {
-  "version": "2.0.691",
+  "version": "2.0.692",
   "date": "2027-01-01",
-  "title": "Kontomenü per Klick",
-  "intro": "Das größere Kontologo wird beim Überfahren mit der Maus heller.",
+  "title": "Kompaktere Menüleiste",
+  "intro": "Die drei Punkte neben „Ansicht“ entfallen.",
   "sections": [
     {
-      "title": "Kontokarte öffnen und schließen",
-      "text": "Ein Klick auf das Logo öffnet die Karte. Sie bleibt offen, wenn du die Maus wegbewegst. Ein zweiter Klick auf das Logo oder ein Klick daneben schließt sie."
+      "title": "Menüs unter „Ansicht“",
+      "text": "Dort findest du jetzt „Gehe zu“, „Ausführen“, „Terminal“ und „Hilfe“. Die Tastenkürzel bleiben gleich."
     }
   ]
 }
