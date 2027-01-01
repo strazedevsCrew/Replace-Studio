@@ -1,10 +1,12 @@
 {
-  "version": "2.0.705",
+  "version": "2.0.706",
   "date": "2027-01-01",
-  "title": "Einheitliches Menü für wartende Aufgaben",
-  "intro": "Das Drei-Punkte-Menü sieht jetzt aus wie das Menü „Hinzufügen“.",
+  "title": "Codex-Zugriff auf einen Blick",
+  "intro": "Die Schaltfläche im Chat zeigt direkt an, welche Rechte Codex hat.",
   "sections": [
-    {"title": "Gleiche Darstellung", "text": "Breite, Abstände und Symbole stimmen mit dem Hinzufügen-Menü überein."},
-    {"title": "Dezenter Hover-Effekt", "text": "Beim Darüberfahren werden nur Text und Symbole heller. Der Hintergrund bleibt unverändert."}
+    {
+      "title": "Zugriffsmenü",
+      "text": "Ein Häkchen kennzeichnet die Auswahl. Bei Vollzugriff erscheinen Text und Häkchen in Gold. Die Berechtigungen bleiben unverändert."
+    }
   ]
 }

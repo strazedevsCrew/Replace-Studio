@@ -1264,6 +1264,13 @@ function menu(btn, title, items, curId, pick) {
   const queue = btn.classList.contains('queue-action');
   const m = el('div', queue ? 'menu add-menu queue-menu' : 'menu');
   m.append(el('div', queue ? 'add-heading' : 'mt', title));
+  const access = btn.id === 'pmo';
+  if (access) {
+    m.classList.add('access-menu');
+    const help = el('button', '', 'Mehr erfahren');
+    help.onclick = () => api.openExternal('https://developers.openai.com/codex/config-reference');
+    m.firstChild.append(help);
+  }
   items.forEach(i => {
     if (queue) {
       const row = el('button', 'add-item');
@@ -1273,7 +1280,11 @@ function menu(btn, title, items, curId, pick) {
       m.append(row);
       return;
     }
-    const r = el('div', 'mi' + (i.id == curId ? ' on' : '')), c = el('div', 'mc'); c.append(el('div', 'mn', i.n)); if (i.d) c.append(el('div', 'md', i.d));
+    const r = el(access ? 'button' : 'div', 'mi' + (i.id == curId ? ' on' : '')), c = el('div', 'mc'); c.append(el('div', 'mn', i.n)); if (i.d) c.append(el('div', 'md', i.d));
+    if (access) {
+      r.classList.toggle('full', i.id === 'danger-full-access');
+      r.setAttribute('aria-pressed', String(i.id === curId));
+    }
     if (i.ic) r.append(icon(i.ic, 16));
     r.append(c); if (i.id == curId) r.append(icon('check', 15)); r.onclick = () => { closeMenu(); pick(i); }; m.append(r);
   });
@@ -1539,7 +1550,7 @@ const MODELS = [
 const MODES = [
   { id: 'read-only', n: 'Nur lesen', d: 'Codex erklärt und berät, ändert aber nichts' },
   { id: 'workspace-write', n: 'Dateien ändern', d: 'Darf im Projektordner arbeiten' },
-  { id: 'danger-full-access', n: 'Voller Zugriff', d: 'Darf überall auf deinem Rechner arbeiten – Vorsicht' }
+  { id: 'danger-full-access', n: 'Vollzugriff', d: 'Uneingeschränkter Zugriff auf das Internet und alle Dateien auf deinem Computer' }
 ];
 const EFFS = [
   { id: 'low', n: 'Gering', d: 'Schnell, für einfache Aufgaben' },
@@ -1586,7 +1597,10 @@ function limitexpressInstruction(mode) {
 function setPill(sel, ic, txt, tip) { const b = $(sel); b.replaceChildren(icon(ic, 17)); b.title = tip + ': ' + txt; b.setAttribute('aria-label', b.title); }
 function drawPills() {
   $('#pmo').hidden = externalModel(set.model);
-  setPill('#pmo', 'shield', MODES.find(x => x.id == set.mode).n, 'Zugriffsmodus');
+  const accessLabel = set.mode === 'danger-full-access' ? 'Uneingeschränkter Zugriff' : MODES.find(x => x.id == set.mode).n;
+  $('#pmo').textContent = accessLabel;
+  $('#pmo').title = 'Zugriffsmodus: ' + accessLabel;
+  $('#pmo').setAttribute('aria-label', $('#pmo').title);
   $('#pmo').classList.toggle('warn', set.mode != 'read-only');
   $('#pmo').classList.toggle('full-access', set.mode === 'danger-full-access');
   const automatic = set.model === LIMITEXPRESS;
@@ -1596,7 +1610,7 @@ function drawPills() {
   $('#pe').dataset.effort = externalModel(set.model) ? '' : selectedEffort().id;
   $('#pe').replaceChildren(...(set.fast && !externalModel(set.model) && !automatic ? [icon('zap', 14)] : []), el('span', 'composer-model-name', modelName), el('span', 'composer-model-effort', effortName), icon('chevron-down', 12));
 }
-$('#pmo').onclick = e => menu(e.currentTarget, 'Modus', MODES, set.mode, i => { set.mode = i.id; saveSet(); drawPills(); if (i.id == 'danger-full-access') say('Voller Zugriff: Codex darf überall auf deinem Rechner arbeiten.'); });
+$('#pmo').onclick = e => menu(e.currentTarget, 'Welche Zugriffsrechte soll Codex haben?', MODES, set.mode, i => { set.mode = i.id; saveSet(); drawPills(); if (i.id == 'danger-full-access') say('Voller Zugriff: Codex darf überall auf deinem Rechner arbeiten.'); });
 function effortMenu(btn) {
   if (mnu && mnuButton === btn) { closeMenu(); return; }
   closeMenu();

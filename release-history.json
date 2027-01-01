@@ -1,5 +1,17 @@
 [
     {
+        "version":  "2.0.706",
+        "date":  "2027-01-01",
+        "title":  "Codex-Zugriff auf einen Blick",
+        "intro":  "Die Schaltfläche im Chat zeigt direkt an, welche Rechte Codex hat.",
+        "sections":  [
+                         {
+                             "title":  "Zugriffsmenü",
+                             "text":  "Ein Häkchen kennzeichnet die Auswahl. Bei Vollzugriff erscheinen Text und Häkchen in Gold. Die Berechtigungen bleiben unverändert."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.705",
         "date":  "2027-01-01",
         "title":  "Einheitliches Menü für wartende Aufgaben",
