@@ -1,5 +1,21 @@
 [
     {
+        "version":  "2.0.707",
+        "date":  "2027-01-01",
+        "title":  "Deutlicherer Hover im Zugriffsmenü",
+        "intro":  "Der aktuelle Zugriff erscheint im Chat zunächst als Text ohne Hintergrund.",
+        "sections":  [
+                         {
+                             "title":  "Zugriffsschalter",
+                             "text":  "Der graue Hintergrund erscheint erst, wenn du den Mauszeiger über den Schalter bewegst."
+                         },
+                         {
+                             "title":  "Zugriffsrechte",
+                             "text":  "Im Menü wird die ganze Zeile unter dem Mauszeiger heller. Das gilt auch für die aktuelle Auswahl."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.706",
         "date":  "2027-01-01",
         "title":  "Codex-Zugriff auf einen Blick",

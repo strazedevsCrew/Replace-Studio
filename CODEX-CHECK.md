@@ -3766,3 +3766,6 @@ Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog,
 ## 2027-01-01 · 2.0.706
 Codex CLI installiert und npm stable 0.180.0. Quellen https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models.
 Modellabgleich erfolgreich. main.js, preload.js und renderer.js geprüft. exec --help bestätigt die drei Sandbox-Werte und --json. Nur Darstellung geändert, keine Änderung an CLI, Modellen oder gespeicherten Rechten erforderlich. Node-Syntax und isolierter Electron-Test bei 684 und 324 px erfolgreich (Auswahl, Farbe, Breite).
+
+## 2027-01-01 · 2.0.707
+Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models geprüft. Alle sieben Modelle stimmen überein. main.js, preload.js und renderer.js geprüft. exec --help bestätigt --sandbox und --json. Optionale Effort-Flags und MCP-Fortschritt erfordern keine Umstellung der bestehenden exec-Integration. Node-Syntax und isolierter Electron-Test für Schalter und beide Auswahlzustände erfolgreich.
