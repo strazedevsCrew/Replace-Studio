@@ -1,3 +1,7 @@
+## 2027-01-01 / 2.0.703
+
+CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli und https://developers.openai.com/codex/config-reference geprüft. Modellprüfung gegen https://learn.chatgpt.com/docs/models.md für sieben Modelle bestanden. exec --help bestätigt JSONL und Sandbox. Die optionale Einstellung --effort erfordert keine Migration. Der CSS-Fix lässt IPC, App-Server und Modellwahl unverändert.
+
 ## 2027-01-01 / 2.0.702
 
 Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models geprüft. Alle sieben Modelle im Renderer bestätigt. exec --help bestätigt JSONL und Sandbox. Die optionale --effort-Alternative erfordert keine Umstellung von model_reasoning_effort. Keine Änderungen an IPC, App-Server oder Benutzereinstellungen für den CSS-Verlauf erforderlich.

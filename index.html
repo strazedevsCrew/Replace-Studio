@@ -554,15 +554,6 @@ body.pref-reduceMotion .effort-model-panel{transition:none}
 .effort-rail{
   grid-column:1/-1;grid-row:1;position:relative;margin:2px 0;height:20px;border-radius:12px;
   background-color:white;color:#3185eb;transition:background-color .28s,color .28s;
-  background-image:radial-gradient(circle,currentColor 1px,transparent 1.4px),
-    radial-gradient(circle,currentColor .7px,transparent 1.1px),
-    radial-gradient(circle,currentColor .8px,transparent 1.2px);
-  background-size:37px 17px,23px 13px,53px 11px;
-  animation:effort-flow 6s linear infinite;
-}
-@keyframes effort-flow{
-  from{background-position:0 0,7px 3px,13px 6px}
-  to{background-position:148px -17px,99px 16px,225px 6px}
 }
 .is-high .effort-rail{background-color:#8951db;color:white}
 .effort-rail::before{

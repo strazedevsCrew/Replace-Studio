@@ -1,12 +1,12 @@
 {
-  "version": "2.0.702",
+  "version": "2.0.703",
   "date": "2027-01-01",
-  "title": "Sanfter Verlauf in der Minimap",
-  "intro": "Die Codevorschau am rechten Editorrand wird nach unten hin immer transparenter.",
+  "title": "Ruhigerer Schieberegler",
+  "intro": "Der Regler für die Denkleistung hat jetzt einen einfarbigen Hintergrund.",
   "sections": [
     {
-      "title": "Verlauf bis zur letzten Zeile",
-      "text": "Oben bleibt die Vorschau gut sichtbar. Am unteren Ende der Vorschau ist sie vollständig transparent."
+      "title": "Keine wandernden Punkte mehr",
+      "text": "Der Schiebeknopf und der Farbwechsel zeigen weiterhin die gewählte Stufe an."
     }
   ]
 }
