@@ -3986,21 +3986,11 @@ function drawUsage() {
   let resetButton = null;
   if (usage?.ok) {
     if (usage.primary) u.append(limitRow(usage.primary)); if (usage.secondary) u.append(limitRow(usage.secondary));
-    if (reached) {
-      const notice = el('div', 'limit-notice');
-      notice.append(el('b', '', 'Nutzungslimit erreicht'), el('span', '', limits.some(l => Number(l.used_percent) >= 100 && resetRemaining(l) > 0)
-        ? 'Deine Nutzung wird nach der angezeigten Wartezeit automatisch zurückgesetzt.'
-        : 'Codex hat noch keinen Zeitpunkt für die automatische Zurücksetzung gemeldet.'));
-      if (usage.resetCredits > 0) {
-        const reset = el('button', 'sm limit-reset');
-        updateResetButton(reset);
-        reset.onclick = () => redeemReset(reset);
-        resetButton = reset;
-      }
-      if (usage.resetCredits != null) notice.append(el('small', '', usage.resetCredits + ' Zurücksetzung(en) verfügbar'));
-      u.append(notice);
+    if (reached && usage.resetCredits > 0) {
+      resetButton = el('button', 'sm limit-reset');
+      updateResetButton(resetButton);
+      resetButton.onclick = () => redeemReset(resetButton);
     }
-    u.append(el('div', 'note', 'Letzte gemeldete Werte: ' + new Date(usage.ts).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) + '. Die Anzeige aktualisiert sich automatisch, sobald Codex neue Werte meldet.'));
   } else u.append(el('div', 'note', 'Noch keine Daten. Sobald du Codex eine Aufgabe gegeben hast, erscheinen hier deine Limits.'));
   const a = el('div', 'ua'), lo = el('button', 'sm');
   lo.append(icon('log-out', 13), document.createTextNode('Abmelden')); lo.onclick = async () => { setUsageOpen(false); await api.codexLogout(); await checkCodex(); say('Abgemeldet'); };
