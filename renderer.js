@@ -3581,7 +3581,6 @@ $('#account-avatar').setAttribute('aria-haspopup', 'menu');
 $('#account-avatar').setAttribute('aria-controls', 'account-menu');
 $('#account-avatar').setAttribute('aria-expanded', 'false');
 let accountMenuOpen = false, accountMenuMotion = null;
-let accountMenuPinned = false, accountLeaveTimer;
 function setAccountMenuOpen(open) {
   if (accountMenuOpen === open) return;
   accountMenuOpen = open;
@@ -3604,8 +3603,6 @@ function setAccountMenuOpen(open) {
   }).catch(() => {});
 }
 function closeAccountMenu(focus = false) {
-  clearTimeout(accountLeaveTimer);
-  accountMenuPinned = false;
   setAccountMenuOpen(false);
   if (focus) $('#account-avatar').focus();
 }
@@ -3643,30 +3640,15 @@ function showAccountMenu() {
   refreshUsage().then(() => { if (accountMenuOpen) { const index = Array.from(accountMenu.querySelectorAll('button')).indexOf(document.activeElement); drawAccountMenu(); if (index >= 0) accountMenu.querySelectorAll('button')[index]?.focus(); } });
 }
 const accountTrigger = $('#account-avatar');
-for (const surface of [accountTrigger, accountMenu]) {
-  surface.addEventListener('pointerenter', event => {
-    clearTimeout(accountLeaveTimer);
-    if (surface === accountTrigger && event.pointerType === 'mouse' && loggedIn === true) showAccountMenu();
-  });
-  surface.addEventListener('pointerleave', () => {
-    if (!accountMenuOpen || accountMenuPinned) return;
-    clearTimeout(accountLeaveTimer);
-    accountLeaveTimer = setTimeout(() => {
-      if (!accountMenuPinned) closeAccountMenu();
-    }, 220);
-  });
-}
 accountTrigger.onclick = () => {
   if (loggedIn !== true) { $('#login').click(); return; }
-  if (accountMenuPinned) { closeAccountMenu(); return; }
-  clearTimeout(accountLeaveTimer);
-  accountMenuPinned = true;
+  if (accountMenuOpen) { closeAccountMenu(); return; }
   showAccountMenu();
   accountMenu.querySelector('button')?.focus();
 };
 document.addEventListener('pointerdown', event => { if (!accountMenu.contains(event.target) && !accountTrigger.contains(event.target)) closeAccountMenu(); });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && accountMenuOpen && !accountMenuPinned) closeAccountMenu();
+  if (event.key === 'Escape' && accountMenuOpen) closeAccountMenu();
 });
 accountMenu.addEventListener('keydown', event => {
   if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeAccountMenu(true); }

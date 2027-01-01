@@ -1,12 +1,12 @@
 {
-  "version": "2.0.690",
+  "version": "2.0.691",
   "date": "2027-01-01",
-  "title": "Klarere Hover-Effekte im Chat",
-  "intro": "Beim Überfahren mit der Maus hebt sich die jeweilige Modellzeile sichtbar ab.",
+  "title": "Kontomenü per Klick",
+  "intro": "Das größere Kontologo wird beim Überfahren mit der Maus heller.",
   "sections": [
     {
-      "title": "Symbole ohne Hintergrund",
-      "text": "Oben rechts im Chat werden beim Überfahren nur die Symbole hervorgehoben. Die rechteckige Fläche dahinter entfällt."
+      "title": "Kontokarte öffnen und schließen",
+      "text": "Ein Klick auf das Logo öffnet die Karte. Sie bleibt offen, wenn du die Maus wegbewegst. Ein zweiter Klick auf das Logo oder ein Klick daneben schließt sie."
     }
   ]
 }

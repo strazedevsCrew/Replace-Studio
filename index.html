@@ -67,12 +67,12 @@ main{flex:1;display:grid;grid-template-columns:48px var(--side-width,260px) minm
 #activity-bar #account-avatar{margin-top:auto;margin-bottom:6px;flex-shrink:0;border:0;background:transparent}
 
 #account-avatar img,#account-avatar>.account-fallback{width:24px;height:24px;border-radius:50%;object-fit:cover}
-#activity-bar #account-avatar{background:transparent!important;transform:scale(1);transition:transform .18s ease,background-color .18s ease}
+#activity-bar #account-avatar{background:transparent!important;opacity:.76;transition:opacity .16s ease,background-color .16s ease}
 
-#activity-bar #account-avatar[aria-expanded="true"]{background:#ffffff12!important}
+#activity-bar #account-avatar:is(:hover,[aria-expanded="true"]){opacity:1}#activity-bar #account-avatar[aria-expanded="true"]{background:#ffffff12!important}
 #activity-bar #account-avatar .account-fallback{background:transparent;color:#eee}
 #account-avatar .account-fallback svg{width:15px;height:15px;stroke-width:1.75}
-#account-avatar>.account-fallback,#account-avatar .account-fallback img{width:21px;height:21px;border-radius:0}
+#account-avatar>.account-fallback,#account-avatar .account-fallback img{width:27px;height:27px;border-radius:0}
 .account-menu-avatar .account-fallback img{width:32px;height:32px;border-radius:0}
 #activity-bar #account-avatar{padding:0}
 #account-avatar span{display:grid;place-items:center;background:#444;color:#eee;font-size:11px;font-weight:600}
@@ -1072,9 +1072,7 @@ main.codex-closed #mid{border-top-right-radius:var(--workspace-radius);border-bo
 }
 #q[data-empty]::before{font-style:italic;transform:translateX(2px);color:#929292}
 #q:not([data-empty])::before{display:none}
-#activity-bar #account-avatar{background:transparent!important;transform:scale(1);transition:transform .18s ease,background-color .18s ease}
 
-#activity-bar #account-avatar[aria-expanded="true"]{background:#ffffff12!important}
 #activity-bar #account-avatar .account-fallback{background:transparent;color:#eee}
 #activity-bar #ts.on,#activity-bar #ts.on:hover:not(:disabled){color:#fff}
 #codex-open[hidden]{display:none!important}
