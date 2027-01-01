@@ -1722,7 +1722,7 @@ function effortMenu(btn) {
   const efforts = el('div', 'effort-options');
   efforts.setAttribute('role', 'group');
   for (const effort of EFFS) {
-    const option = el('button', 'effort-option', effort.id === 'persistent' ? '∞' : effort.n);
+    const option = el('button', 'effort-option', effort.n);
     option.setAttribute('aria-label', effort.n);
     option.type = 'button';
     option.onclick = () => {
@@ -1749,6 +1749,7 @@ function effortMenu(btn) {
     const level = Math.round(value);
     rail.style.setProperty('--position', String(value / Number(slider.max)));
     ticks.forEach((tick, i) => tick.classList.toggle('filled', i < value));
+    if (efforts.dataset.effort === EFFS[level].id) return;
     efforts.dataset.effort = EFFS[level].id;
     EFFS.forEach((_, i) => efforts.children[i].setAttribute('aria-pressed', String(i === level)));
     slider.setAttribute('aria-valuetext', EFFS[level].n);
@@ -1759,8 +1760,8 @@ function effortMenu(btn) {
   };
   slider.onchange = () => {
     const level = Math.round(slider.valueAsNumber);
-    efforts.children[level].click();
-    drawEffortControls();
+    if (selectedEffort().id === EFFS[level].id) drawEffortControls();
+    else efforts.children[level].click();
   };
   slider.onpointercancel = drawEffortControls;
   slider.onkeydown = event => {
@@ -1783,7 +1784,8 @@ function effortMenu(btn) {
     const selected = selectedEffort().id;
     const max = maxEffortIndex(set.model);
     slider.max = String(max);
-    efforts.style.gridTemplateColumns = 'repeat(' + (max + 1) + ',minmax(0,1fr))';
+    efforts.style.gridTemplateColumns = max === 4 ? 'repeat(4,minmax(0,1fr)) max-content'
+      : 'repeat(' + (max + 1) + ',minmax(0,1fr))';
     const position = EFFS.findIndex(item => item.id === selected);
     slider.value = String(position);
     slider.setAttribute('aria-label', efforts.getAttribute('aria-label'));

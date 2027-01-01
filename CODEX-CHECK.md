@@ -1,3 +1,7 @@
+## 2027-01-01 / 2.0.714
+
+CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli und https://developers.openai.com/codex/config-reference geprüft. Keine CLI-Änderung für die Regleranzeige erforderlich. main.js, preload.js und renderer.js geprüft. codex exec --help bestätigt JSON und Sandbox. Alle sieben Modelle von https://learn.chatgpt.com/docs/models.md im Modellabgleich vorhanden. Renderer-Syntax erfolgreich, keine Live-Anfrage.
+
 ## 2027-01-01 / 2.0.712
 
 Installierte CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli und https://developers.openai.com/codex/config-reference abgerufen. Keine Anpassung an exec --json, Sandbox oder Denkaufwand in main.js, preload.js und renderer.js für die CSS-Änderung erforderlich. codex exec --help und Abgleich aller sieben Modelle mit https://learn.chatgpt.com/docs/models.md erfolgreich. Renderer-Syntax und isolierter Electron-Test für Farbe, Übergang und Einrasten bestanden. Keine Live-Anfrage.

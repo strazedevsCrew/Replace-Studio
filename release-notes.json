@@ -1,9 +1,16 @@
 {
-  "version": "2.0.713",
-  "date": "2027-01-01",
-  "title": "Flüssigerer Anbieterwechsel",
-  "intro": "Die Markierung gleitet zwischen ChatGPT, Claude und Copilot. Die Menühöhe passt sich sanft an.",
-  "sections": [
-    { "title": "Mehr Abstand", "text": "Beim Überfahren mit der Maus bleibt zwischen dem hervorgehobenen und dem ausgewählten Modell eine sichtbare Lücke." }
-  ]
+    "version":  "2.0.714",
+    "date":  "2027-01-01",
+    "title":  "Flüssigerer Regler",
+    "intro":  "Der Griff folgt beim Ziehen direkt dem Zeiger.",
+    "sections":  [
+                     {
+                         "title":  "Bessere Lesbarkeit",
+                         "text":  "Die letzte Stufe heißt jetzt Persistent. Die freie Schiene ist grau."
+                     },
+                     {
+                         "title":  "Sanftes Einrasten",
+                         "text":  "Erst beim Loslassen gleitet der Griff zur nächsten Stufe."
+                     }
+                 ]
 }
