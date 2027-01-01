@@ -1,9 +1,9 @@
 {
-  "version": "2.0.712",
+  "version": "2.0.713",
   "date": "2027-01-01",
-  "title": "Flüssigerer Regler im Modellmenü",
-  "intro": "Der Regler für Denkaufwand und Limitexpress hat jetzt einen hellgrauen Knopf.",
+  "title": "Flüssigerer Anbieterwechsel",
+  "intro": "Die Markierung gleitet zwischen ChatGPT, Claude und Copilot. Die Menühöhe passt sich sanft an.",
   "sections": [
-    { "title": "Beim Ziehen", "text": "Knopf und blaue Füllung bewegen sich sanfter und rasten beim Loslassen gemeinsam auf der nächstgelegenen Stufe ein." }
+    { "title": "Mehr Abstand", "text": "Beim Überfahren mit der Maus bleibt zwischen dem hervorgehobenen und dem ausgewählten Modell eine sichtbare Lücke." }
   ]
 }

@@ -1670,18 +1670,34 @@ function effortMenu(btn) {
     return option;
   }
   const providers = el('div', 'providers');
+  let resizeMenu;
   const auth = el('button', 'provider-login');
   auth.onclick = () => updateProvider(true);
   for (const name of ['ChatGPT', 'Claude', 'Copilot']) {
     const button = el('button', '', name);
     button.onclick = () => {
       if (name === providerName()) return;
+      const previousHeight = m.offsetHeight;
+      resizeMenu?.cancel();
       if (!externalModel(set.model)) set.lastGPT = set.model;
       const id = name === 'Copilot' ? COPILOT : name === 'Claude' ? CLAUDE : set.lastGPT || '';
       selectModel(allModels().find(item => item.id === id) || {id, n:id || 'Standard'});
       drawAccount();
       if (externalModel(id)) updateProvider(false);
       else refreshUsage();
+      if (!prefs.reduceMotion && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const nextHeight = m.offsetHeight - modelPanel.offsetHeight;
+        if (previousHeight !== nextHeight) {
+          resizeMenu = m.animate({
+            height: [previousHeight + 'px', nextHeight + 'px'],
+            overflow: ['clip', 'clip'], boxSizing: ['border-box', 'border-box']
+          }, { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' });
+        }
+        for (const part of [header, efforts, auth]) {
+          part.getAnimations().forEach(animation => animation.cancel());
+          part.animate({ opacity: [0.25, 1], translate: ['0 3px', '0 0'] }, { duration: 170, easing: 'ease-out' });
+        }
+      }
     };
     providers.append(button);
   }
