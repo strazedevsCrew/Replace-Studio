@@ -12,10 +12,14 @@
 .account-menu{transform-origin:bottom left}.account-menu-item{transition:background-color 160ms ease}@media(prefers-reduced-motion:reduce){.account-menu-item{transition:none}}
 #account-avatar .account-fallback,.account-menu-avatar .account-fallback{display:grid;place-items:center;box-sizing:border-box;background:#3a3a3a;color:#ddd}
 #account-avatar .account-fallback .ic,.account-menu-avatar .account-fallback .ic{display:grid;place-items:center;width:auto;height:auto;border-radius:0;background:transparent;color:inherit;font:inherit}
-.account-menu-header{display:flex;align-items:center;gap:10px;padding:10px 9px 14px}
+.account-menu-header{display:flex;align-items:center;gap:8px;padding:4px 9px 5px}
+.account-menu-header + .account-menu-limits{padding-top:6px}
 .account-menu-avatar>img,.account-menu-avatar>.account-fallback{width:34px;height:34px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font-weight:600}
 .account-menu-avatar .account-fallback svg{width:19px;height:19px;stroke-width:1.75}
-.account-menu-identity{display:grid;gap:3px;min-width:0}.account-menu-identity b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.account-menu-identity span,.account-menu-caption{color:var(--mut);font-size:12px}
+.account-menu-identity{display:grid;gap:1px;min-width:0;line-height:1.15}
+.account-menu-identity b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
+.account-menu-identity span{color:var(--mut);font-size:14px}
+.account-menu-caption{color:var(--mut);font-size:12px}
 .account-menu-limits{padding:12px 9px 8px}.account-menu-caption{margin-bottom:12px}.account-menu-limits .ur{margin-bottom:12px}.account-menu-limits .t{display:flex;justify-content:space-between;gap:8px}.account-menu-limits .t b{font-weight:500}.account-menu-limits .t span,.account-menu-limits .s,.account-menu .note{color:var(--mut);font-size:11px}.account-menu-limits .s{margin-top:5px}.account-menu-limits .bar2{height:4px;background:var(--hov);border-radius:4px;margin-top:7px;overflow:hidden}.account-menu-limits .bar2 i{display:block;height:100%;background:var(--acc);border-radius:4px}
 .account-menu-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.account-menu-item:hover,.account-menu-item:focus-visible{background:var(--hov)}.account-menu-item:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}.account-menu-item svg{color:var(--mut);flex-shrink:0}.account-menu-separator{height:1px;background:var(--bd);margin:6px 9px}
 :root{--bg:#171717;--side:#202020;--bd:#393939;--fg:#f1f1f1;--mut:#a7a7a7;--acc:#dedede;--hov:#303030;--sel:#383838;--ai:#1c1c1c;--usr:#353535;--cb:#121212;--mono:"JetBrains Mono",Consolas,"Cascadia Code",ui-monospace,SFMono-Regular,Menlo,monospace;--code-bg:#191a1b;--code-gutter:#191a1b;--code-fg:#d4d4d4;--code-comment:#858b93;--code-keyword:#c586c0;--code-string:#ce9178;--code-number:#b5cea8;--code-name:#dcdcaa;--code-type:#4ec9b0;--code-tag:#569cd6;--code-attribute:#9cdcfe;--code-meta:#c586c0;color-scheme:dark}
@@ -73,6 +77,7 @@ main{flex:1;display:grid;grid-template-columns:48px var(--side-width,260px) minm
 #activity-bar #account-avatar .account-fallback{background:transparent;color:#eee}
 #account-avatar .account-fallback svg{width:15px;height:15px;stroke-width:1.75}
 #account-avatar>.account-fallback,#account-avatar .account-fallback img{width:27px;height:27px;border-radius:0}
+.account-menu-avatar .account-fallback{background:transparent;border-radius:0}
 .account-menu-avatar .account-fallback img{width:32px;height:32px;border-radius:0}
 #activity-bar #account-avatar{padding:0}
 #account-avatar span{display:grid;place-items:center;background:#444;color:#eee;font-size:11px;font-weight:600}
