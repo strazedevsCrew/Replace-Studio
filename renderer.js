@@ -1265,12 +1265,7 @@ function menu(btn, title, items, curId, pick) {
   const m = el('div', queue ? 'menu add-menu queue-menu' : 'menu');
   m.append(el('div', queue ? 'add-heading' : 'mt', title));
   const access = btn.id === 'pmo';
-  if (access) {
-    m.classList.add('access-menu');
-    const help = el('button', '', 'Mehr erfahren');
-    help.onclick = () => api.openExternal('https://developers.openai.com/codex/config-reference');
-    m.firstChild.append(help);
-  }
+  if (access) m.classList.add('access-menu');
   items.forEach(i => {
     if (queue) {
       const row = el('button', 'add-item');
