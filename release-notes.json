@@ -1,11 +1,9 @@
 {
-  "version": "2.0.711",
+  "version": "2.0.712",
   "date": "2027-01-01",
-  "title": "Limitexpress für Claude und Copilot",
-  "intro": "Wähle Limitexpress im Modellmenü von ChatGPT, Claude oder Copilot. Das Logo zeigt dir den aktiven Anbieter.",
+  "title": "Flüssigerer Regler im Modellmenü",
+  "intro": "Der Regler für Denkaufwand und Limitexpress hat jetzt einen hellgrauen Knopf.",
   "sections": [
-    { "title": "Claude", "text": "Gering verwendet Haiku, Mittel wählt je nach Aufgabe Sonnet oder Opus und Hoch verwendet Opus." },
-    { "title": "GitHub Copilot", "text": "Copilot Auto wählt das Modell. Die Stufe legt den gewünschten Denkaufwand fest." },
-    { "title": "Getrennte Einstellungen", "text": "Nodus merkt sich Auswahl und Stufe für jeden Anbieter. Claude und Copilot haben weiterhin nur Lesezugriff." }
+    { "title": "Beim Ziehen", "text": "Knopf und blaue Füllung bewegen sich sanfter und rasten beim Loslassen gemeinsam auf der nächstgelegenen Stufe ein." }
   ]
 }

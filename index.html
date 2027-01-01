@@ -576,11 +576,11 @@ body.pref-reduceMotion .effort-model-panel{transition:none}
 }
 .effort-tick{width:4px;height:4px;border-radius:50%;background:#0003;pointer-events:none}
 .effort-tick.filled{background:#ffffff55}
-.effort-rail.dragging{transition:none}
+.effort-rail:where(.dragging){transition:--effort-fill 64ms cubic-bezier(.22,.65,.38,1)}
 .effort-rail::before{
   content:"";position:absolute;top:-1px;width:26px;height:26px;z-index:1;pointer-events:none;
   left:calc(var(--center) - 13px);
-  border-radius:50%;background:white;box-shadow:0 0 0 1px #17295720,0 1px 4px #17295733;
+  border-radius:50%;background:#d6d8db;box-shadow:0 0 0 1px #17295720,0 1px 4px #17295733;
   display:grid;place-items:center;color:#5725ae;font:20px Arial;
 }
 .effort-options .effort-option[hidden]{display:none}

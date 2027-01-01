@@ -1,5 +1,17 @@
 [
     {
+        "version":  "2.0.712",
+        "date":  "2027-01-01",
+        "title":  "Flüssigerer Regler im Modellmenü",
+        "intro":  "Der Regler für Denkaufwand und Limitexpress hat jetzt einen hellgrauen Knopf.",
+        "sections":  [
+                         {
+                             "title":  "Beim Ziehen",
+                             "text":  "Knopf und blaue Füllung bewegen sich sanfter und rasten beim Loslassen gemeinsam auf der nächstgelegenen Stufe ein."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.711",
         "date":  "2027-01-01",
         "title":  "Limitexpress für Claude und Copilot",
