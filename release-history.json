@@ -1,5 +1,17 @@
 [
     {
+        "version":  "2.0.719",
+        "date":  "2027-01-01",
+        "title":  "Nutzungslimits auf einen Blick",
+        "intro":  "Neben jedem Limitbalken steht jetzt eine Nodus-Stoppuhr.",
+        "sections":  [
+                         {
+                             "title":  "Limitstatus",
+                             "text":  "Bei einem aufgebrauchten Limit wird die Stoppuhr rot. Solange Kontingent verfügbar ist, bleibt sie gelb."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.718",
         "date":  "2027-01-01",
         "title":  "Codex und Claude im Team",

@@ -3929,7 +3929,14 @@ function limitResetText() {
 function limitRow(l) {
   const used = Math.max(0, Math.min(100, Math.round(l.used_percent ?? 0))), r = el('div', 'ur'), t = el('div', 't');
   t.append(el('b', '', l.label || winName(l.window_minutes || l.limit_window_minutes)), el('span', '', (100 - used) + ' % frei'));
-  const bar = el('div', 'bar2'), i = el('i'); i.style.width = (100 - used) + '%'; bar.append(i); r.append(t, bar);
+  const bar = el('div', 'bar2'), i = el('i');
+  i.style.width = (100 - used) + '%';
+  bar.append(i);
+  const meter = el('div', 'usage-meter');
+  const statusIcon = chatIcons.image(Number(l.used_percent) >= 100 ? 'stoppuhr_rot' : 'stoppuhr_gelb');
+  statusIcon.removeAttribute('style');
+  meter.append(bar, statusIcon);
+  r.append(t, meter);
   const rem = resetRemaining(l);
   const txt = rem == null ? '' : (fmtDur(rem) ? 'Setzt in ' + fmtDur(rem) + ' zurück' : 'Wurde inzwischen zurückgesetzt');
   if (txt) r.append(el('div', 's', txt)); return r;

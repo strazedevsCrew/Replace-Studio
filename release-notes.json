@@ -1,12 +1,12 @@
 {
-  "version": "2.0.718",
+  "version": "2.0.719",
   "date": "2027-01-01",
-  "title": "Codex und Claude im Team",
-  "intro": "Wähle im ChatGPT-Modellmenü „Codex + Claude“ oder beginne deine Nachricht mit /team.",
+  "title": "Nutzungslimits auf einen Blick",
+  "intro": "Neben jedem Limitbalken steht jetzt eine Nodus-Stoppuhr.",
   "sections": [
     {
-      "title": "Eine Aufgabe für beide",
-      "text": "Nach deiner Bestätigung analysiert Claude das Projekt mit Leserechten. Codex prüft die Hinweise und übernimmt die Aufgabe mit den gewählten Berechtigungen."
+      "title": "Limitstatus",
+      "text": "Bei einem aufgebrauchten Limit wird die Stoppuhr rot. Solange Kontingent verfügbar ist, bleibt sie gelb."
     }
   ]
 }

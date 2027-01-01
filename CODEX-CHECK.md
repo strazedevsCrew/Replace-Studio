@@ -1,3 +1,9 @@
+## 2027-01-01 / 2.0.719
+
+- Installierte Codex CLI und npm `latest` stehen auf 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. Der Modellabgleich bestätigt alle sieben offiziellen IDs im Renderer.
+- Die Limitanzeige verwendet weiterhin `account/rateLimits/read` in main.js und `codex:usage` in preload.js. Die Symbole werden im Renderer aus den vorhandenen Daten bestimmt. Die neuen optionalen CLI-Flags und MCP-Fortschrittsmeldungen erfordern dafür keine Integrationsänderung.
+- Renderer-Syntax und Test zur Tokenaggregation bestanden. Keine Live-Modellanfrage.
+
 ## 2027-01-01 / 2.0.716
 
 - Codex CLI und npm latest stehen auf 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. Der Modellabgleich bestätigt alle sieben IDs im Renderer.
