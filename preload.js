@@ -73,6 +73,7 @@ contextBridge.exposeInMainWorld('api', {
   codexLogout: () => inv('codex:logout'),
   codexUsage: () => inv('codex:usage'),
   codexReset: () => inv('codex:reset'),
+  copilotAuth: login => inv('copilot:auth', login),
   claudeAuth: login => inv('claude:auth', login),
   codexLogin: () => inv('codex:login'),
   codexRun: o => inv('codex:run', o),

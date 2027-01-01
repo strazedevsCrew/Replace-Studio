@@ -1,10 +1,10 @@
 {
-  "version": "2.0.700",
+  "version": "2.0.701",
   "date": "2027-01-01",
-  "title": "Punkte und Fragezeichen beim Diktieren",
-  "intro": "Beim Übernehmen deutscher Diktate ergänzt Replace Studio Satzzeichen.",
+  "title": "GitHub Copilot in der Modellauswahl",
+  "intro": "Wechsle direkt zwischen ChatGPT, Claude und GitHub Copilot. Die Anmeldung der anderen Anbieter bleibt beim Wechsel erhalten.",
   "sections": [
-    {"title": "Fragen erkennen", "text": "Typische Fragen wie „Kannst du mir helfen?“ erhalten automatisch ein Fragezeichen. Aussagen enden mit einem Punkt."},
-    {"title": "Satzzeichen diktieren", "text": "Du kannst auch „Punkt“ oder „Fragezeichen“ mitsprechen."}
+    {"title": "Copilot anmelden", "text": "Starte die Anmeldung in der App und bestätige sie bei GitHub im Browser. Copilot kann Textfragen beantworten und Projektdateien lesen."},
+    {"title": "Logos und Limits", "text": "Die Symbole wechseln mit dem Anbieter. Sobald GitHub Prozentwerte liefert, siehst du dein verbleibendes Kontingent."}
   ]
 }

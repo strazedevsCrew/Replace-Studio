@@ -525,11 +525,11 @@ body.compact-files #tree .file-batch{contain-intrinsic-height:calc(var(--rows,48
 .effort-model{overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:400}
 .effort-heading{gap:8px}
 .effort-model{margin-right:auto}
-:is(.effort-heading,.effort-model-list .mi):is([data-model^="gpt-" i],[data-model^="claude" i],.claude-auth)::before{
+:is(.effort-heading,.effort-model-list .mi):is([data-model^="gpt-" i],[data-model="copilot"],[data-model^="claude" i],.claude-auth)::before{
   content:"";flex:0 0 16px;height:16px;align-self:center;background:currentColor;
   mask:url("icons-chat/openai.svg") center/contain no-repeat
 }
-:is(.effort-heading,.effort-model-list .mi):is([data-model^="claude" i],.claude-auth)::before{
+:is(.effort-heading,.effort-model-list .mi):is([data-model="copilot"],[data-model^="claude" i],.claude-auth)::before{
   background:#d97757;mask-image:url("icons-chat/claude.svg")
 }
 .effort-heading .ic{flex-shrink:0;color:var(--mut)}
@@ -1254,6 +1254,15 @@ main.codex-closed #mid{border-top-right-radius:var(--workspace-radius);border-bo
 .claude-mark{width:27px;height:27px}
 .using-claude .codex-limit-ring:after{width:14px;height:14px}
 .using-claude #ai .ah #codex-limit{width:auto;gap:4px;font-size:11px;white-space:nowrap}
+
+.menu.effort-menu{width:284px}
+.providers button{font-size:12px;gap:4px}
+.using-copilot .composer-model-name:before,.using-claude .composer-model-name:before{content:"";display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:5px;background:#d97757;mask:url("icons-chat/claude.svg") center/contain no-repeat}
+.using-copilot .composer-model-name:before{background:currentColor;mask-image:url("icons-chat/copilot-16.svg")}
+.providers button:last-child:before,.using-copilot .claude-mark,.using-copilot .codex-limit-ring:after,
+:is(.effort-heading,.effort-model-list .mi)[data-model="copilot"]::before{
+ background:currentColor;mask-image:url("icons-chat/copilot-16.svg")
+}
 </style>
 <style>
 #template-library{width:min(1000px,94vw);max-height:90vh;box-sizing:border-box;overflow:auto;background:var(--bg,#202020);color:var(--fg,#ddd);border:0;border-radius:22px;padding:30px;box-shadow:0 30px 100px #0009;font:13px var(--ui);animation:template-enter .24s ease-out}

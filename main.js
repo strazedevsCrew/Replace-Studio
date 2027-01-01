@@ -850,6 +850,7 @@ ipcMain.handle('codex:check', async () => {
     return { ok: false, err: String(error.message || error) };
   }
 });
+ipcMain.handle('copilot:auth', (_, login) => require('./copilot').auth(login === true));
 ipcMain.handle('claude:auth', (_, login) => require('./claude').auth(login === true));
 ipcMain.handle('codex:login', async e => run(['login'], { sender: e.sender }));
 ipcMain.handle('codex:run', async (e, { root, prompt, mode, effort, model, fast, images = [] }) => {
@@ -859,7 +860,7 @@ ipcMain.handle('codex:run', async (e, { root, prompt, mode, effort, model, fast,
   if (preferences.get().restrictFolders !== false && m === 'danger-full-access') m = 'workspace-write';
   const eff = ['low', 'medium', 'high'].includes(effort) ? effort : 'medium';
   safe(root);
-  if (model === 'claude-code') {
+  if (model === 'claude-code' || model === 'copilot') {
     if (!Array.isArray(images) || images.length > 15) throw new Error('Höchstens 15 Bilder pro Nachricht');
     const attachments = [];
     for (const id of images) {
@@ -868,7 +869,8 @@ ipcMain.handle('codex:run', async (e, { root, prompt, mode, effort, model, fast,
         media_type: imageTypes[path.extname(id).slice(1)], data: bytes.toString('base64') } });
     }
     if (proc) return { code: -1, err: 'Es läuft bereits ein Auftrag.' };
-    const job = require('./claude')(root, prompt, preferences.get(), attachments);
+    const run = model === 'copilot' ? require('./copilot').run : require('./claude');
+    const job = run(root, prompt, preferences.get(), attachments);
     if (!job.child) return job.result;
     proc = job.child;
     try { return await job.result; }
