@@ -1,12 +1,12 @@
 {
-  "version": "2.0.717",
+  "version": "2.0.718",
   "date": "2027-01-01",
-  "title": "Kompakter Update-Dialog",
-  "intro": "Der Update-Dialog zeigt den Status ohne zusätzliche Hinweise.",
+  "title": "Codex und Claude im Team",
+  "intro": "Wähle im ChatGPT-Modellmenü „Codex + Claude“ oder beginne deine Nachricht mit /team.",
   "sections": [
     {
-      "title": "Laufende Aufträge",
-      "text": "Solange ein Auftrag läuft, bleibt die Schaltfläche gesperrt. Der Hinweis darunter entfällt."
+      "title": "Eine Aufgabe für beide",
+      "text": "Nach deiner Bestätigung analysiert Claude das Projekt mit Leserechten. Codex prüft die Hinweise und übernimmt die Aufgabe mit den gewählten Berechtigungen."
     }
   ]
 }

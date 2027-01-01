@@ -3811,3 +3811,6 @@ Codex CLI und npm latest 0.180.0. Quellen https://developers.openai.com/codex/ch
 
 ## 2.0.717 - 2027-01-01
 Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference. main.js, preload.js und renderer.js geprüft. exec --help bestätigt --json, --ephemeral, --skip-git-repo-check und --sandbox. app-server --help erfolgreich. Der Update-Dialog berührt weder Modelle und Denkstufen noch Berechtigungen, JSON-Ereignisse oder App-Server. Keine Konfigurationsänderung, kein Live-Prompt.
+
+## 2.0.718 - 2027-01-01
+Codex CLI und npm latest 0.180.0. Geprüft wurden https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models. Modelltest für sieben Modelle bestanden. main.js, preload.js und renderer.js geprüft. exec --help bestätigt --json, --sandbox und --ephemeral. Die Übergabe nutzt den vorhandenen exec-Aufruf ohne Änderungen an Denkstufen, Rechten, JSON-Ereignissen oder App-Server. Syntax und tests/chat-send.cjs mit simulierter Übergabe bestanden. Claude meldete keine Anmeldung, daher kein gemeinsamer Live-Auftrag.
