@@ -3185,7 +3185,7 @@ function syncLimitActions() {
     }
     const answer = message.querySelector('.answer');
     answer.textContent = LIMIT_MESSAGE;
-    answer.prepend(el('strong', 'limit-title', 'Codex Limit ist abgelaufen'), el('br'));
+    answer.prepend(el('strong', 'limit-title', 'Codex-Nutzungslimit erreicht'), el('br'));
     const timing = el('div', 'limit-timing', limitResetText());
     answer.append(timing);
     let actions = message.querySelector('.limit-actions');
@@ -3727,6 +3727,7 @@ async function refreshUsage() {
     drawUsageIndicator();
     if (!$('#usg').hidden) drawUsage();
     syncLimitActions();
+    if (queuePaused) syncQueueResume();
   })();
   try { await usageRefresh; } finally { usageRefresh = null; }
 }
@@ -4383,11 +4384,26 @@ $('#cmp').addEventListener('drop', e => {
   if (images.length) { e.preventDefault(); attachImages(images); }
 });
 const promptQueue = [];
+let queuePaused = false;
+function quotaBlocked() {
+  return usage?.ok && [usage.primary, usage.secondary].some(l =>
+    l && Number(l.used_percent) >= 100 && (resetRemaining(l) ?? Infinity) > 0);
+}
+function syncQueueResume() {
+  const button = $('#queue-resume');
+  if (button) button.hidden = !!quotaBlocked();
+}
+function resumeQueue() {
+  if (!queuePaused || drainingQueue || busy || quotaBlocked()) return;
+  queuePaused = false;
+  drainQueue().catch(e => say(errMsg(e)));
+}
 let sending = false, drainingQueue = false;
 function removeQueuedJob(job, restoreDraft = false) {
   const index = promptQueue.indexOf(job);
   if (index < 0) return;
   promptQueue.splice(index, 1);
+  if (!promptQueue.length) queuePaused = false;
   if (restoreDraft) {
     setPrompt(job.user.format || job.user.t || '');
     pendingImages.push(...(job.user.images || []));
@@ -4402,6 +4418,18 @@ function drawQueue() {
   const waiting = promptQueue.filter(job => job.chat === chat);
   panel.hidden = !waiting.length;
   $('#ai').classList.toggle('queue-visible', !!waiting.length);
+  if (queuePaused && waiting.length) {
+    const row = el('div', 'queue-item');
+    const label = el('div', 'queue-summary');
+    label.append(el('span', '', 'Warteschlange pausiert · Codex-Limit'));
+    const resume = el('button', 'queue-action', 'Fortsetzen');
+    resume.id = 'queue-resume';
+    resume.type = 'button';
+    resume.onclick = resumeQueue;
+    row.append(label, resume);
+    panel.append(row);
+    syncQueueResume();
+  }
   waiting.forEach(job => {
     const row = el('div', 'queue-item');
     const summary = el('div', 'queue-summary');
@@ -4469,19 +4497,28 @@ async function send() {
     const user = { r: 'u', t: planPrefix + q, images };
     if (format) user.format = planPrefix ? [{ text: planPrefix }, ...format] : format;
     promptQueue.push({ chat, user, root, active, mode: planMode ? 'read-only' : set.mode, effort: selectedEffort().id, model: set.model, fast: !!set.fast });
-    if (drainingQueue) drawQueue();
+    if (drainingQueue || queuePaused) drawQueue();
     drainQueue().catch(e => say(errMsg(e)));
   } finally { sending = false; drawUpdate(); }
 }
 async function drainQueue() {
-  if (drainingQueue) return;
+  if (drainingQueue || queuePaused) return;
   drainingQueue = true;
   try {
   setBusy(true);
   while (promptQueue.length) {
+    if (promptQueue[0].model !== CLAUDE && quotaBlocked()) {
+      queuePaused = true;
+      drawQueue();
+      break;
+    }
     const job = promptQueue.shift();
     try {
     const targetChat = job.chat;
+    if (job.reuseUser && targetChat.msgs.at(-1) === job.x) {
+      targetChat.msgs.pop();
+      if (targetChat === chat) renderChat();
+    }
     if (!targetChat.msgs.length && !targetChat.customTitle) {
       targetChat.title = (job.user.t || 'Bild').slice(0, 40);
     }
@@ -4507,6 +4544,14 @@ async function drainQueue() {
     drawQueue();
     updateSendButton();
     await runQueued(job);
+    if (job.x.limit) {
+      job.reuseUser = true;
+      delete job.b;
+      promptQueue.unshift(job);
+      queuePaused = true;
+      drawQueue();
+      break;
+    }
     }
     catch (e) {
       const text = errMsg(e);
@@ -4526,7 +4571,7 @@ async function drainQueue() {
     setBusy(false);
   }
 }
-async function runQueued({ chat: jobChat, user, x, b, root: jobRoot, active: jobActive, mode, effort, model, fast }) {
+async function runQueued({ reuseUser, chat: jobChat, user, x, b, root: jobRoot, active: jobActive, mode, effort, model, fast }) {
   x.queued = false; cur = b; showActivity(b, 'Ich bereite deine Aufgabe vor. Gleich prüfe ich, welche Schritte nötig sind.'); updateDurationLabel(b.label, x); saveChats();
   api.miniOutput({ type: 'start' });
   const earlier = jobChat.msgs.slice(0, jobChat.msgs.indexOf(user));
@@ -4553,7 +4598,7 @@ async function runQueued({ chat: jobChat, user, x, b, root: jobRoot, active: job
     const paths = user.t?.includes('@') ? new Set(flat(tree)) : new Set();
     const mentions = [...new Set([...String(user.t || '').matchAll(/@`([^`]+)`|@([^\s@]+)/g)].map(m => m[1] || m[2]))].filter(p => paths.has(p));
     const instruction = [prefs.instructions, prefs.projectInstructions[jobRoot]].filter(Boolean).join('\n\n');
-    const task = promptMarkdown(user);
+    const task = (reuseUser ? 'Setze die durch das Nutzungslimit unterbrochene Aufgabe fort. Prüfe zuerst den aktuellen Stand und überspringe bereits erledigte Schritte.\n\n' : '') + promptMarkdown(user);
     const prompt = (automatic ? limitexpressInstruction(mode) : '') + (instruction ? 'Zusätzliche Anweisungen:\n' + instruction + '\n\n' : '') + (hist ? 'Bisheriger Chatverlauf (zur Orientierung):\n' + hist + '\n\n---\n\n' : '') + (jobActive ? 'Im Editor ist gerade diese Datei geöffnet: ' + jobActive + '\n\n' : '') + (mentions.length ? 'Erwähnte Projektdateien: ' + mentions.join(', ') + '\n\n' : '') + 'Aktuelle Aufgabe: ' + (task || 'Sieh dir die angehängten Bilder an.') + '\n\n(Antwortsprache: ' + (prefs.responseLanguage || 'Deutsch') + '.)';
     if (automatic && !x.cancelRequested) {
       ({ model, effort } = chooseLimitexpressModel({ text: user.t || task, images: user.images?.length, mentionedFiles: mentions.length, priority: effort }));
@@ -4566,7 +4611,11 @@ async function runQueued({ chat: jobChat, user, x, b, root: jobRoot, active: job
     }
     let r;
     try { r = x.cancelRequested ? { cancelled: true } : await api.codexRun({ root: jobRoot, prompt, mode, effort, model, fast, images: user.images }); }
-    catch (e) { return fail(errMsg(e)); }
+    catch (e) {
+      const error = errMsg(e);
+      if (chatErrorText(error) !== LIMIT_MESSAGE || model === CLAUDE) return fail(error);
+      r = { code: 1, err: 'usage_limit' };
+    }
     stopDurationTimer();
     clearActivity(b);
     x.duration = Math.max(1, Math.round((Date.now() - x.started) / 1000)); x.finished = true; x.interrupted = !!(x.cancelRequested || r.cancelled); b.a.classList.remove('running'); updateDurationLabel(b.label, x);
@@ -4587,7 +4636,8 @@ async function runQueued({ chat: jobChat, user, x, b, root: jobRoot, active: job
     updateDurationLabel(b.label, x); b.setActivityOpen(false);
     b.a.classList.toggle('e', !!x.e && !x.limit); b.a.classList.toggle('limit', !!x.limit); b.a.classList.toggle('interrupted', !!x.interrupted); b.a.classList.toggle('finished', !x.e && !x.limit && !x.interrupted); render(b.ans, x.t); drawChanges(b); syncLimitActions(); saveChats(); cur = null;
     api.miniOutput({ type: 'done', text: x.t, error: !!x.e });
-    if (!x.interrupted) api.notify('Codex-Auftrag abgeschlossen', jobChat.title || 'Deine Antwort ist fertig.');
+    if (x.limit) api.notify('Warteschlange pausiert', 'Codex-Nutzungslimit erreicht.');
+    else if (!x.interrupted && !x.e) api.notify('Codex-Auftrag abgeschlossen', jobChat.title || 'Deine Antwort ist fertig.');
     // Refreshes must not hold the prompt queue or update lock.
     reloadOpen().catch(e => say(errMsg(e)));
     refreshUsage().catch(() => {});

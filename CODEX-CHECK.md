@@ -3722,3 +3722,7 @@ CLI und npm stable 0.180.0. https://developers.openai.com/codex/changelog, https
 ## 2027-01-01 / 2.0.693
 
 CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models geprüft. Alle sieben Modelle im Abgleich vorhanden. codex exec --help bestätigt JSONL. Die Wellenform verarbeitet lokale Audiodaten im Renderer. Keine Änderungen an CLI, Modellwahl, Denkstufen, Sandbox oder app-server erforderlich.
+## 2027-01-01 / 2.0.694
+
+- Codex CLI über npm 0.180.0, npm latest 0.180.0. https://learn.chatgpt.com/docs/changelog, https://learn.chatgpt.com/docs/cli und https://learn.chatgpt.com/docs/config-file/config-reference geprüft. Die lokale Hilfe bestätigt exec --json und --sandbox. Für die Pause sind keine neuen Modelloptionen oder Berechtigungen nötig. main.js fragt account/rateLimits/read ab, preload.js gibt die Daten an renderer.js weiter. Alle sieben IDs aus https://learn.chatgpt.com/docs/models sind im Modellwähler vorhanden.
+- Node-Syntaxprüfungen erfolgreich. test-queue-limit.cjs prüft simulierte Limits, doppelte Klicks, erneute Unterbrechung und Reihenfolge. Kein echter Kontingentverbrauch zum Test. Die Warteschlange bleibt im Arbeitsspeicher.
