@@ -1,5 +1,17 @@
 [
     {
+        "version":  "2.0.709",
+        "date":  "2027-01-01",
+        "title":  "Einheitliche Modellauswahl",
+        "intro":  "Modell und Zugriffsmodus reagieren jetzt gleich auf den Mauszeiger.",
+        "sections":  [
+                         {
+                             "title":  "Modellauswahl",
+                             "text":  "Beim Darüberfahren wird die gesamte Schaltfläche einschließlich Denkaufwand und Pfeil hervorgehoben."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.708",
         "date":  "2027-01-01",
         "title":  "Kompakteres Profil und dezenteres Zugriffsmenü",

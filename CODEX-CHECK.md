@@ -3769,3 +3769,8 @@ Modellabgleich erfolgreich. main.js, preload.js und renderer.js geprüft. exec -
 
 ## 2027-01-01 · 2.0.707
 Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models geprüft. Alle sieben Modelle stimmen überein. main.js, preload.js und renderer.js geprüft. exec --help bestätigt --sandbox und --json. Optionale Effort-Flags und MCP-Fortschritt erfordern keine Umstellung der bestehenden exec-Integration. Node-Syntax und isolierter Electron-Test für Schalter und beide Auswahlzustände erfolgreich.
+## 2027-01-01 / 2.0.709
+
+- Codex CLI (npm) installiert und stabil 0.180.0. Geprüft auf https://learn.chatgpt.com/docs/changelog sowie https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models.
+- main.js, preload.js und renderer.js geprüft. exec --help bestätigt --json und --sandbox, app-server --help verfügbar. Zusätzliche Metadaten für Tool-Aufrufe erfordern keine Änderung an der Kontoabfrage oder den bisherigen JSON-Ereignissen. Denkaufwand und Berechtigungen bleiben unverändert. Online-Modellabgleich für alle sieben Modelle bestanden.
+- Electron bestätigte für beide Schaltflächen #303030 und brightness(1.16) bei Hover und transparenten Hintergrund ohne Filter danach.

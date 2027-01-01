@@ -1110,9 +1110,6 @@ main.codex-closed #mid{border-top-right-radius:var(--workspace-radius);border-bo
 #titlebar #codex-open:hover,#activity-bar #account-avatar:hover:not(:disabled),#ai .ah .ib:hover:not(:disabled),#ai #usgb:hover,#cmp .cr .composer-icon:not(.listening):hover,#title-menu-popup [aria-haspopup="menu"]:hover,#titlebar .title-menu[aria-expanded="false"]:hover{
   color:#fff!important;background:transparent!important;filter:brightness(1.45)
 }
-#cmp .cr #pe:hover{filter:none}
-#cmp #pe .composer-model-effort{transition:filter .15s}
-#cmp #pe:hover .composer-model-effort{filter:brightness(1.09)}
 #q[data-empty]::before{color:#929292}
 #q:not([data-empty])::before{display:none}
 
@@ -1325,7 +1322,8 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
 #cmp .cr>#pmo{width:auto;min-width:0;max-width:45%;flex:0 1 auto;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:28px;padding:0 9px;border-radius:16px;background:transparent;color:#ddd!important;font:400 12px var(--ui)}
 #cmp .cr>#pmo[hidden]{display:none}
 #cmp .cr>#pmo.full-access{color:#ffcb83!important}
-#cmp .cr>#pmo:hover{background:#303030!important;filter:brightness(1.16)}
+#cmp .cr>#pe{height:28px;border-radius:16px}
+#cmp .cr>:is(#pmo,#pe):hover{background:#303030!important;filter:brightness(1.16)}
 .menu.access-menu{width:444px;max-width:calc(100vw - 16px);background:#393939;border:0;border-radius:17px;padding:4px;box-shadow:none}
 .access-menu .mt{padding:5px 8px;color:#aaa;white-space:normal}
 .access-menu .mi{width:100%;text-align:left;border:0;background:transparent;border-radius:12px;padding:5px 8px;color:#ddd;font:400 12px/14px var(--ui);white-space:normal}
