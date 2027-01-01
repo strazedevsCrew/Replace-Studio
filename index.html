@@ -1061,11 +1061,13 @@ main.codex-closed #mid{border-top-right-radius:var(--workspace-radius);border-bo
 #pe .ic{flex-shrink:0;margin:0}
 .composer-model-effort{color:#999}
 #voice-input{position:relative;width:30px;overflow:hidden}
-#voice-input .voice-time{display:none}
-#cmp .cr #voice-input.listening{width:auto;flex:none;gap:6px;padding:0 10px;border-radius:16px;background:#ed535324;color:#ff8989!important}
+#voice-wave{display:none}
+#cmp .cr:has(.listening) :is(#pe,.sp){display:none}
 #voice-input.listening .voice-mic{display:none}
-#voice-input.listening .voice-time{display:flex;align-items:center;gap:6px;font:500 12px system-ui;font-variant-numeric:tabular-nums}
-#voice-input.listening .voice-time:before{content:"";width:8px;height:8px;border-radius:2px;background:currentColor}
+#cmp .cr:has(.listening) #voice-wave{order:4;display:flex;flex:1;min-width:0;max-width:290px;margin-left:auto;margin-right:8px;overflow:hidden;justify-content:flex-end;align-items:center;gap:5px;height:24px;color:var(--composer-control,#bbb);opacity:.85}
+#voice-wave i{flex:none;width:2px;height:2px;background:currentColor;border-radius:2px;transition:height 65ms linear}
+#cmp .cr #voice-input.listening{flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,currentColor 10%,transparent)}
+#voice-input.listening:before{content:"";display:block;width:11px;height:11px;border-radius:2px;background:currentColor;margin:auto}
 #titlebar #codex-open:hover,#activity-bar #account-avatar:hover:not(:disabled),#ai .ah .ib:hover:not(:disabled),#ai #usgb:hover,#cmp .cr .composer-icon:not(.listening):hover,#title-menu-popup [aria-haspopup="menu"]:hover,#titlebar .title-menu[aria-expanded="false"]:hover{
   color:#fff!important;background:transparent!important;filter:brightness(1.45)
 }
@@ -1385,14 +1387,15 @@ body.pref-reduceMotion #template-library,body.pref-reduceMotion #template-librar
    </section>
    <div id="mention-list" hidden></div>
    <div id="prompt-input">
-    <input id="voice-preview" hidden aria-label="Live-Diktat" placeholder="Sprich jetzt" autocomplete="off" spellcheck="false">
+
     <div id="q" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Nachricht an Codex" aria-placeholder="Leg einfach los" data-empty></div>
    </div>
    <div id="pending-images" class="pending-images" hidden></div>
    <input id="image-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
    <div class="cr">
     <button class="composer-icon" id="composer-add" type="button" data-i="plus" aria-label="Hinzufügen" aria-haspopup="menu" aria-controls="composer-add-menu" aria-expanded="false"></button>
-    <button class="composer-icon" id="voice-input" type="button" aria-label="Spracheingabe" aria-pressed="false"><svg class="voice-mic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span class="voice-time" aria-hidden="true"></span></button>
+    <span id="voice-wave" aria-hidden="true"></span>
+    <button class="composer-icon" id="voice-input" type="button" aria-label="Spracheingabe" aria-pressed="false"><svg class="voice-mic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button>
     <button class="composer-icon" id="pmo" aria-label="Zugriffsmodus wählen"></button>
     <button class="composer-icon" id="goal-chip" hidden type="button" data-i="target" aria-label="Ziel festlegen" aria-pressed="false" data-plan-hint="Ziel festlegen"></button>
     <button class="composer-icon" id="plan-chip" hidden type="button" data-i="lightbulb" aria-label="Plan erstellen" aria-pressed="false" data-plan-hint="Plan erstellen"></button>
