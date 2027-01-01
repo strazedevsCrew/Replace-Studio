@@ -853,7 +853,7 @@ ipcMain.handle('codex:check', async () => {
 ipcMain.handle('copilot:auth', (_, login) => require('./copilot').auth(login === true));
 ipcMain.handle('claude:auth', (_, login) => require('./claude').auth(login === true));
 ipcMain.handle('codex:login', async e => run(['login'], { sender: e.sender }));
-ipcMain.handle('codex:run', async (e, { root, prompt, mode, effort, model, fast, images = [] }) => {
+ipcMain.handle('codex:run', async (e, { root, prompt, mode, effort, model, providerModel, fast, images = [] }) => {
   prompt += '\n\nVerwende im Antworttext keine Emojis. Nodus fügt eigene Icons automatisch ein. Bewahre Code und wörtliche Zitate unverändert.';
   if (proc) return { code: -1, err: 'Es läuft bereits ein Auftrag.' };
   let m = ['read-only', 'workspace-write', 'danger-full-access'].includes(mode) ? mode : 'read-only';
@@ -870,7 +870,7 @@ ipcMain.handle('codex:run', async (e, { root, prompt, mode, effort, model, fast,
     }
     if (proc) return { code: -1, err: 'Es läuft bereits ein Auftrag.' };
     const run = model === 'copilot' ? require('./copilot').run : require('./claude');
-    const job = run(root, prompt, preferences.get(), attachments);
+    const job = run(root, prompt, preferences.get(), attachments, providerModel, eff);
     if (!job.child) return job.result;
     proc = job.child;
     try { return await job.result; }

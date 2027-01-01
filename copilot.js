@@ -47,10 +47,12 @@ exports.auth = login => {
   return pending;
 };
 
-exports.run = (root, prompt, prefs, images) => {
+exports.run = (root, prompt, prefs, images, model, effort) => {
   if (!exe) return { result: { code: 1, err: 'Copilot CLI fehlt.' } };
   if (images.length) return { result: { code: 1, err: 'Copilot unterstützt hier nur Text.' } };
-  const child = spawn(exe, ['--silent', '--stream', 'off', '--disable-builtin-mcps',
+  const routing = model === 'auto' && ['low', 'medium', 'high'].includes(effort)
+    ? ['--model', 'auto', '--reasoning-effort', effort] : [];
+  const child = spawn(exe, [...routing, '--silent', '--stream', 'off', '--disable-builtin-mcps',
     '--available-tools=view,grep,glob', '--allow-tool=read', '--sync-session=off', '--prompt', 'Beantworte die Anfrage aus der Standardeingabe.'],
     { ...options, cwd: root, timeout: Math.max(0, Math.min(1440, Number(prefs.maxDuration) || 0)) * 60000 });
   const result = new Promise(resolve => {

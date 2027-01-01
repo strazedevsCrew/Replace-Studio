@@ -3778,3 +3778,9 @@ Codex CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog,
 - Codex CLI (npm) installiert und stabil 0.180.0. Geprüft auf https://learn.chatgpt.com/docs/changelog sowie https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models.
 - main.js, preload.js und renderer.js geprüft. exec --help bestätigt --json und --sandbox, app-server --help verfügbar. Zusätzliche Metadaten für Tool-Aufrufe erfordern keine Änderung an der Kontoabfrage oder den bisherigen JSON-Ereignissen. Denkaufwand und Berechtigungen bleiben unverändert. Online-Modellabgleich für alle sieben Modelle bestanden.
 - Electron bestätigte für beide Schaltflächen #303030 und brightness(1.16) bei Hover und transparenten Hintergrund ohne Filter danach.
+
+## 2027-01-01 / 2.0.711
+
+- Codex CLI (npm) installiert und npm latest jeweils 0.180.0. Geprüft wurden https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models. Der Online-Abgleich bestätigt alle sieben GPT-Modelle.
+- main.js, preload.js und renderer.js geprüft. codex exec --help bestätigt --json, --ephemeral und --sandbox. Die neuen optionalen CLI-Schalter für Denkaufwand und Dienststufe erfordern keine Änderung an den bisherigen Konfigurationswerten. Berechtigungen, JSON-Verarbeitung und App-Server bleiben unverändert.
+- Limitexpress für Claude und Copilot ergänzt. Syntaxprüfung, isolierter Electron-Menütest und Warteschlangentest mit simulierter IPC-Antwort bestanden. CLI-Optionen lokal geprüft, keine kostenpflichtigen Testanfragen.

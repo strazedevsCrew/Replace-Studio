@@ -10,11 +10,15 @@ function executable() {
     .map(dir => path.join(dir, process.platform === 'win32' ? 'claude.exe' : 'claude')).find(file => existsSync(file));
 }
 
-module.exports = function runClaude(root, prompt, prefs, images = []) {
+module.exports = function runClaude(root, prompt, prefs, images = [], model, effort) {
   const exe = executable();
   if (!exe) return { result: { code: 1, err: 'Claude Code fehlt. Installiere die native CLI, starte Code Studio neu und melde dich im Claude-Menü an.' } };
   const args = ['-p', '--safe-mode', '--strict-mcp-config', '--permission-mode', 'dontAsk',
     '--tools', 'Read,Glob,Grep', '--output-format', 'stream-json', '--verbose'];
+  if (['haiku', 'sonnet', 'opus'].includes(model)) {
+    args.push('--model', model);
+    if (model !== 'haiku' && ['medium', 'high'].includes(effort)) args.push('--effort', effort);
+  }
   if (prefs.saveChats === false) args.push('--no-session-persistence');
   if (images.length) args.push('--input-format', 'stream-json');
   const minutes = Math.min(1440, Math.max(0, Number(prefs.maxDuration) || 0));

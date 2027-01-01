@@ -20,6 +20,12 @@ app.whenReady().then(async()=>{
     ${part('const winName =','\n')}
     ${part('function drawUsageIndicator()', 'let usageRefresh')}
     drawPills();drawAccount();$('#pe').click();
+    const express = $('.effort-model-list [data-model="limitexpress"]');
+    express.click();
+    for (const entry of [express, $('.effort-heading')]) {
+      const logo = getComputedStyle(entry, '::before');
+      if (logo.content === 'none' || !logo.maskImage.includes('icons-chat/openai.svg')) throw Error('Limitexpress logo');
+    }
     const range=$('.effort-slider'),rail=$('.effort-rail');
     for(const [model,max,label] of [['gpt-6.3-astra',4,'Persistent'],['gpt-6.2-sol',3,'Ultra'],['gpt-6-luna',2,'Hoch']]){
       $('.effort-model-list [data-model="'+model+'"]').click();
@@ -31,9 +37,26 @@ app.whenReady().then(async()=>{
     }
     const tabs = Array.from(document.querySelectorAll('.providers button'), b => b.getBoundingClientRect());
     if(tabs.length !== 3 || tabs.slice(1).some((r,i) => r.left - tabs[i].right < 4)) throw Error('Provider spacing');
+    function checkExpress(logo,level) {
+      const row = $('.effort-model-list [data-express="true"]');
+      if(!row || $('.effort-header').hidden || !$('.effort-options').hidden) throw Error('provider default');
+      row.click();
+      for (const entry of [row, $('.effort-heading')]) {
+        if(!getComputedStyle(entry,'::before').maskImage.includes(logo)) throw Error(logo);
+      }
+      if($('.effort-options').hidden || range.max!=='2' || selectedModelName()!=='Limitexpress' || !$('#pmo').hidden) throw Error('express controls');
+      range.value=level;range.oninput();range.onchange();
+      $('.effort-model-list [data-express="false"]').click();
+      if(providerExpress() || !$('.effort-options').hidden) throw Error('normal');
+      row.click();
+      if(selectedEffort().id!==EFFS[level].id) throw Error('level');
+    }
+    const route=(provider,priority,text='Hallo')=>chooseLimitexpressModel({provider,priority,text}).model;
+    if(route(CLAUDE,'low')!=='haiku'||route(CLAUDE,'medium')!=='sonnet'||route(CLAUDE,'medium','Debug')!=='opus'||route(CLAUDE,'high')!=='opus'||route(COPILOT,'low')!=='auto')throw Error('routing');
     $('.providers button:nth-child(2)').click();
     await Promise.resolve();
-    if(set.model!==CLAUDE || !$('.claude-mark') || $('#provider-free').textContent || !$('.effort-header').hidden) throw Error('Claude switch');
+    if(set.model!==CLAUDE || !$('.claude-mark') || $('#provider-free').textContent || $('.effort-header').hidden) throw Error('Claude switch');
+    checkExpress('claude.svg',2);
     accounts[CLAUDE].limits=[{used_percent:25,resets_at:Date.now()/1000+60,window_minutes:300}];
     drawUsageIndicator();
     if($('#provider-free').textContent!=='75 %') throw Error('Claude limit');
@@ -42,11 +65,12 @@ app.whenReady().then(async()=>{
     if(set.model!==COPILOT || $('#provider-free').textContent!=='64 %' ||
       !getComputedStyle($('.claude-mark')).maskImage.includes('copilot') ||
       !getComputedStyle($('.codex-limit-ring'),'::after').maskImage.includes('copilot')) throw Error([set.model,$('#provider-free').textContent,getComputedStyle($('.claude-mark')).maskImage,getComputedStyle($('.codex-limit-ring'),'::after').maskImage].join(' '));
+    checkExpress('copilot-16.svg',0);
     $('.providers button').click();
     if(set.model!=='gpt-6-luna'||!$('#account-avatar img')||!$('#usgb').textContent.includes('20 %')) throw Error('GPT restore');
     $('.providers button:nth-child(2)').click();
     await Promise.resolve();
-    if($('#provider-free').textContent!=='75 %'||!$('#login').hidden) throw Error('Claude restore');
+    if(!providerExpress() || selectedEffort().id!=='high' || $('#provider-free').textContent!=='75 %'||!$('#login').hidden) throw Error('Claude restore');
   })()`);
   console.log('Provider UI passed');app.exit(0);
 }).catch(e=>{console.error(e);app.exit(1)});

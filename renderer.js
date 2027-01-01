@@ -1564,8 +1564,9 @@ const allModels = () => {
   if (set.model && !models.some(item => item.id === set.model)) models.push({ id: set.model, n: set.model, d: 'Gespeicherte Auswahl' });
   return models;
 };
-const selectedModelName = () => allModels().find(item => item.id === set.model)?.n ?? (set.model || 'Standard');
-const effortSetting = () => set.model === LIMITEXPRESS ? 'limitexpressEffort' : 'effort';
+const providerExpress = () => externalModel(set.model) && set[set.model + 'Express'] === true;
+const selectedModelName = () => providerExpress() ? 'Limitexpress' : allModels().find(item => item.id === set.model)?.n ?? (set.model || 'Standard');
+const effortSetting = () => providerExpress() ? set.model + 'ExpressEffort' : set.model === LIMITEXPRESS ? 'limitexpressEffort' : 'effort';
 function maxEffortIndex(model) {
   if (model === 'gpt-6.3-astra') return 4;
   return /^gpt-6(?:\.[12])?-(astra|sol|terra)$/.test(model) ? 3 : 2;
@@ -1574,12 +1575,17 @@ function selectedEffort() {
   const index = EFFS.findIndex(item => item.id === set[effortSetting()]);
   return EFFS[index < 0 ? 1 : Math.min(index, maxEffortIndex(set.model))];
 }
-function chooseLimitexpressModel({ text, images, mentionedFiles, priority }) {
+function chooseLimitexpressModel({ text, images, mentionedFiles, priority, provider }) {
   // Bounded local classification, no extra model request.
   const effort = ['low', 'high'].includes(priority) ? priority : 'medium';
   const sample = text.slice(0, 4096).toLowerCase();
   const demanding = images > 0 || mentionedFiles >= 2 || text.length > 600 ||
     /architektur|architecture|refactor|migration|migrier|race condition|deadlock|regression|mehrere (dateien|dienste|module)|übergreifend|root cause|ursachenanalyse|komplex|complex|debug|fehler|implement|testen|erstell|einbau|fix\b/.test(sample);
+  if (provider === COPILOT) return { model: 'auto', effort };
+  if (provider === CLAUDE) {
+    const model = effort === 'low' ? 'haiku' : effort === 'high' || demanding ? 'opus' : 'sonnet';
+    return { model, effort };
+  }
   if (effort === 'low') return { model: 'gpt-6-luna', effort };
   if (effort === 'high') return { model: demanding ? 'gpt-6.3-astra' : 'gpt-6.2-astra', effort };
   return { model: demanding ? 'gpt-6.2-sol' : 'gpt-6.1-terra', effort };
@@ -1599,10 +1605,10 @@ function drawPills() {
   $('#pmo').classList.toggle('warn', set.mode != 'read-only');
   $('#pmo').classList.toggle('full-access', set.mode === 'danger-full-access');
   const automatic = set.model === LIMITEXPRESS;
-  const effortName = externalModel(set.model) ? 'Nur lesen' : selectedEffort().n;
+  const effortName = externalModel(set.model) && !providerExpress() ? 'Nur lesen' : selectedEffort().n;
   const modelName = selectedModelName();
   setPill('#pe', 'gauge', effortName, modelName);
-  $('#pe').dataset.effort = externalModel(set.model) ? '' : selectedEffort().id;
+  $('#pe').dataset.effort = externalModel(set.model) && !providerExpress() ? '' : selectedEffort().id;
   $('#pe').replaceChildren(...(set.fast && !externalModel(set.model) && !automatic ? [icon('zap', 14)] : []), el('span', 'composer-model-name', modelName), el('span', 'composer-model-effort', effortName), icon('chevron-down', 12));
 }
 $('#pmo').onclick = e => menu(e.currentTarget, 'Welche Zugriffsrechte soll Codex haben?', MODES, set.mode, i => { set.mode = i.id; saveSet(); drawPills(); if (i.id == 'danger-full-access') say('Voller Zugriff: Codex darf überall auf deinem Rechner arbeiten.'); });
@@ -1640,13 +1646,16 @@ function effortMenu(btn) {
   heading.onclick = () => toggleModels(modelPanel.inert);
 
   function selectModel(item) {
+    const changedProvider = providerName(item.id) !== providerName();
     set.model = item.id;
+    if (externalModel(item.id) && item.express !== undefined) set[item.id + 'Express'] = item.express;
+    if (changedProvider) drawModels();
     saveSet(); drawPills();
-    model.textContent = item.n;
+    model.textContent = selectedModelName();
     heading.dataset.model = item.id;
     drawEffortControls();
     modelList.querySelectorAll('[data-model]').forEach(option => {
-      option.setAttribute('aria-pressed', String(option.dataset.model === set.model));
+      option.setAttribute('aria-pressed', String(isSelected(option)));
     });
     toggleModels(false);
   }
@@ -1676,12 +1685,23 @@ function effortMenu(btn) {
     };
     providers.append(button);
   }
-  for (const item of allModels()) {
-    if (externalModel(item.id)) continue;
-    const option = modelButton(item, () => selectModel(item));
-    option.dataset.model = item.id;
-    option.setAttribute('aria-pressed', String(item.id === set.model));
+  function isSelected(option) {
+    return option.dataset.model === set.model && (option.dataset.express === 'true') === providerExpress();
   }
+  function drawModels() {
+    modelList.replaceChildren();
+    const items = externalModel(set.model)
+      ? [{ id: set.model, n: 'Limitexpress', express: true },
+         { ...MODELS.find(item => item.id === set.model), express: false }]
+      : allModels().filter(item => !externalModel(item.id));
+    for (const item of items) {
+      const option = modelButton(item, () => selectModel(item));
+      option.dataset.model = item.id;
+      option.dataset.express = String(!!item.express);
+      option.setAttribute('aria-pressed', String(isSelected(option)));
+    }
+  }
+  drawModels();
   header.append(heading);
   const efforts = el('div', 'effort-options');
   efforts.setAttribute('role', 'group');
@@ -1735,15 +1755,14 @@ function effortMenu(btn) {
     if (next >= 0 && next <= Number(slider.max)) efforts.children[next].click();
   };
   function drawEffortControls() {
-    const automatic = set.model === LIMITEXPRESS;
+    const automatic = set.model === LIMITEXPRESS || providerExpress();
     const external = externalModel(set.model);
     for (const button of providers.children)
       button.setAttribute('aria-pressed', String(button.textContent === providerName()));
-    header.hidden = external;
     auth.hidden = !external;
     auth.disabled = activeAccount()?.busy;
     auth.textContent = activeAccount()?.status;
-    efforts.hidden = externalModel(set.model);
+    efforts.hidden = external && !automatic;
     efforts.setAttribute('aria-label', automatic ? 'Limitexpress-Stufe' : 'Denkaufwand');
     const selected = selectedEffort().id;
     const max = maxEffortIndex(set.model);
@@ -1758,7 +1777,9 @@ function effortMenu(btn) {
       const option = efforts.children[index];
       option.hidden = index > max;
       ticks[index].hidden = index > max;
-      option.title = automatic ? LIMITEXPRESS_EFFORT_DESCRIPTIONS[effort.id] : effort.d;
+      option.title = set.model === CLAUDE ? ['Haiku', 'Sonnet oder Opus je nach Aufgabe', 'Opus'][index] || ''
+        : set.model === COPILOT ? 'Copilot Auto · ' + effort.n
+        : automatic ? LIMITEXPRESS_EFFORT_DESCRIPTIONS[effort.id] || '' : effort.d;
     });
     if (m.isConnected) {
       const collapsedHeight = m.offsetHeight - modelPanel.offsetHeight;
@@ -4811,7 +4832,7 @@ async function send() {
     const planPrefix = planMode ? 'Erstelle zuerst nur einen Plan für die folgende Aufgabe. Ändere keine Dateien und führe den Plan noch nicht aus.\n\n' : '';
     const user = { r: 'u', t: planPrefix + q, images };
     if (format) user.format = planPrefix ? [{ text: planPrefix }, ...format] : format;
-    promptQueue.push({ chat, user, root, active, mode: planMode ? 'read-only' : set.mode, effort: selectedEffort().id, model: set.model, fast: !!set.fast });
+    promptQueue.push({ chat, user, root, active, mode: planMode ? 'read-only' : set.mode, effort: selectedEffort().id, model: set.model, express: providerExpress(), fast: !!set.fast });
     if (drainingQueue || queuePaused) drawQueue();
     drainQueue().catch(e => say(errMsg(e)));
   } finally { sending = false; drawUpdate(); }
@@ -4886,11 +4907,11 @@ async function drainQueue() {
     setBusy(false);
   }
 }
-async function runQueued({ reuseUser, chat: jobChat, user, x, b, root: jobRoot, active: jobActive, mode, effort, model, fast }) {
+async function runQueued({ reuseUser, chat: jobChat, user, x, b, root: jobRoot, active: jobActive, mode, effort, model, express, fast }) {
   x.queued = false; cur = b; showActivity(b, 'Ich bereite deine Aufgabe vor. Gleich prüfe ich, welche Schritte nötig sind.'); updateDurationLabel(b.label, x); saveChats();
   api.miniOutput({ type: 'start' });
   const earlier = jobChat.msgs.slice(0, jobChat.msgs.indexOf(user));
-  const automatic = model === LIMITEXPRESS;
+  const automatic = model === LIMITEXPRESS || express;
   const hist = earlier.filter(m => m.t || m.images?.length).slice(automatic ? -4 : -6).map(m => (m.r == 'u' ? 'Nutzer: ' : 'Codex: ') + promptMarkdown(m).slice(0, automatic && m.r !== 'u' ? 600 : 1500) + (m.images?.length ? ' [Bildanhang]' : '')).join('\n\n');
   let durationTimer = null;
   const stopDurationTimer = () => { if (durationTimer) clearInterval(durationTimer); durationTimer = null; };
@@ -4914,18 +4935,23 @@ async function runQueued({ reuseUser, chat: jobChat, user, x, b, root: jobRoot, 
     const mentions = [...new Set([...String(user.t || '').matchAll(/@`([^`]+)`|@([^\s@]+)/g)].map(m => m[1] || m[2]))].filter(p => paths.has(p));
     const instruction = [prefs.instructions, prefs.projectInstructions[jobRoot]].filter(Boolean).join('\n\n');
     const task = (reuseUser ? 'Setze die durch das Nutzungslimit unterbrochene Aufgabe fort. Prüfe zuerst den aktuellen Stand und überspringe bereits erledigte Schritte.\n\n' : '') + promptMarkdown(user);
-    const prompt = (automatic ? limitexpressInstruction(mode) : '') + (instruction ? 'Zusätzliche Anweisungen:\n' + instruction + '\n\n' : '') + (hist ? 'Bisheriger Chatverlauf (zur Orientierung):\n' + hist + '\n\n---\n\n' : '') + (jobActive ? 'Im Editor ist gerade diese Datei geöffnet: ' + jobActive + '\n\n' : '') + (mentions.length ? 'Erwähnte Projektdateien: ' + mentions.join(', ') + '\n\n' : '') + 'Aktuelle Aufgabe: ' + (task || 'Sieh dir die angehängten Bilder an.') + '\n\n(Antwortsprache: ' + (prefs.responseLanguage || 'Deutsch') + '.)';
+    const prompt = (automatic ? limitexpressInstruction(externalModel(model) ? 'read-only' : mode) : '') + (instruction ? 'Zusätzliche Anweisungen:\n' + instruction + '\n\n' : '') + (hist ? 'Bisheriger Chatverlauf (zur Orientierung):\n' + hist + '\n\n---\n\n' : '') + (jobActive ? 'Im Editor ist gerade diese Datei geöffnet: ' + jobActive + '\n\n' : '') + (mentions.length ? 'Erwähnte Projektdateien: ' + mentions.join(', ') + '\n\n' : '') + 'Aktuelle Aufgabe: ' + (task || 'Sieh dir die angehängten Bilder an.') + '\n\n(Antwortsprache: ' + (prefs.responseLanguage || 'Deutsch') + '.)';
+    let providerModel;
     if (automatic && !x.cancelRequested) {
-      ({ model, effort } = chooseLimitexpressModel({ text: user.t || task, images: user.images?.length, mentionedFiles: mentions.length, priority: effort }));
+      const route = chooseLimitexpressModel({ text: user.t || task, images: user.images?.length, mentionedFiles: mentions.length, priority: effort, provider: model });
+      if (externalModel(model)) providerModel = route.model;
+      else model = route.model;
+      effort = route.effort;
       fast = false;
-      const modelName = MODELS.find(item => item.id === model).n;
+      const modelName = providerModel ? providerName(model) + ' ' + providerModel[0].toUpperCase() + providerModel.slice(1)
+        : MODELS.find(item => item.id === model).n;
       const effortName = EFFS.find(item => item.id === effort).n;
-      x.limitexpressRoute = modelName + ' · Denkaufwand ' + effortName.toLowerCase();
+      x.limitexpressRoute = modelName + ' · ' + (providerModel ? 'Stufe ' : 'Denkaufwand ') + effortName.toLowerCase();
       showActivity(b, 'Limitexpress verwendet ' + modelName + '.');
       updateDurationLabel(b.label, x);
     }
     let r;
-    try { r = x.cancelRequested ? { cancelled: true } : await api.codexRun({ root: jobRoot, prompt, mode, effort, model, fast, images: user.images }); }
+    try { r = x.cancelRequested ? { cancelled: true } : await api.codexRun({ root: jobRoot, prompt, mode, effort, model, providerModel, fast, images: user.images }); }
     catch (e) {
       const error = errMsg(e);
       if (chatErrorText(error) !== LIMIT_MESSAGE || externalModel(model)) return fail(error);

@@ -1,12 +1,11 @@
 {
-  "version": "2.0.710",
+  "version": "2.0.711",
   "date": "2027-01-01",
-  "title": "Kompaktere Modellauswahl",
-  "intro": "Die Liste beginnt direkt mit dem ersten Modell.",
+  "title": "Limitexpress für Claude und Copilot",
+  "intro": "Wähle Limitexpress im Modellmenü von ChatGPT, Claude oder Copilot. Das Logo zeigt dir den aktiven Anbieter.",
   "sections": [
-    {
-      "title": "Modellauswahl",
-      "text": "Der Hinweis „Modell auswählen“ entfällt auch beim Darüberfahren mit der Maus."
-    }
+    { "title": "Claude", "text": "Gering verwendet Haiku, Mittel wählt je nach Aufgabe Sonnet oder Opus und Hoch verwendet Opus." },
+    { "title": "GitHub Copilot", "text": "Copilot Auto wählt das Modell. Die Stufe legt den gewünschten Denkaufwand fest." },
+    { "title": "Getrennte Einstellungen", "text": "Nodus merkt sich Auswahl und Stufe für jeden Anbieter. Claude und Copilot haben weiterhin nur Lesezugriff." }
   ]
 }
