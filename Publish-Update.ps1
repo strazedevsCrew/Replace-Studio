@@ -118,8 +118,7 @@ try {
   if ($_.Exception.Response.StatusCode -ne [Net.HttpStatusCode]::NotFound) { throw }
 }
 
-$releaseText = "## $($notes.title)`n`n$($notes.intro)`n`n" + (($notes.sections | ForEach-Object { "### $($_.title)`n`n$($_.text)" }) -join "`n`n")
-$body = @{ tag_name = $tag; target_commitish = $repoInfo.default_branch; name = $tag; body = $releaseText; draft = $true; prerelease = $false; generate_release_notes = $false } | ConvertTo-Json
+$body = @{ tag_name = $tag; target_commitish = $repoInfo.default_branch; name = $tag; body = ''; draft = $true; prerelease = $false; generate_release_notes = $false } | ConvertTo-Json
 $release = Invoke-RestMethod -Method Post -Uri "$api/releases" -Headers $headers -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body))
 try {
   foreach ($file in @($installer, $manifest, $blockmap)) {
