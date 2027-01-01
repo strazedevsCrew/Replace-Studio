@@ -1,9 +1,10 @@
 {
-  "version": "2.0.694",
+  "version": "2.0.696",
   "date": "2027-01-01",
-  "title": "Warteschlange nach dem Codex-Limit fortsetzen",
-  "intro": "Wenn dein Nutzungslimit erreicht ist, pausiert die Warteschlange. Weitere Prompts bleiben in ihrer Reihenfolge erhalten.",
+  "title": "Logos in der Modellauswahl",
+  "intro": "Du erkennst GPT und Claude jetzt direkt am Logo.",
   "sections": [
-    {"title": "Fortsetzen", "text": "Sobald du wieder Kontingent hast, klicke in der Warteschlange auf „Fortsetzen“. Codex prüft zuerst den Stand der unterbrochenen Aufgabe. Danach laufen die übrigen Prompts automatisch weiter."}
+    {"title": "Modellauswahl", "text": "Links neben den GPT-Modellen steht das OpenAI-Logo. Claude Code und die Anmeldung tragen das orange Claude-Logo."},
+    {"title": "Editor", "text": "Der Scrollbalken der Codevorschau bleibt sichtbar. Der Platzhalter im Chat steht bündig mit dem eingegebenen Text."}
   ]
 }

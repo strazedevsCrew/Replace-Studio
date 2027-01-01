@@ -1,5 +1,37 @@
 [
     {
+        "version":  "2.0.696",
+        "date":  "2027-01-01",
+        "title":  "Logos in der Modellauswahl",
+        "intro":  "Du erkennst GPT und Claude jetzt direkt am Logo.",
+        "sections":  [
+                         {
+                             "title":  "Modellauswahl",
+                             "text":  "Links neben den GPT-Modellen steht das OpenAI-Logo. Claude Code und die Anmeldung tragen das orange Claude-Logo."
+                         },
+                         {
+                             "title":  "Editor",
+                             "text":  "Der Scrollbalken der Codevorschau bleibt sichtbar. Der Platzhalter im Chat steht bündig mit dem eingegebenen Text."
+                         }
+                     ]
+    },
+    {
+        "version":  "2.0.695",
+        "date":  "2027-01-01",
+        "title":  "Diktat und Modellauswahl",
+        "intro":  "Beim Diktieren kannst du jetzt leichter erkennen, welcher Text schon übernommen wurde.",
+        "sections":  [
+                         {
+                             "title":  "Mikrofon",
+                             "text":  "Während du sprichst, erscheint der Text grau und leicht eingerückt. Nach einer Pause wird er weiß. Neue Abschnitte beginnen in einer eigenen Zeile und das Eingabefeld scrollt mit."
+                         },
+                         {
+                             "title":  "Modellauswahl",
+                             "text":  "Balkensymbole zeigen die Denkstufen an. Die ausgewählte Stufe bleibt blau markiert."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.694",
         "date":  "2027-01-01",
         "title":  "Warteschlange nach dem Codex-Limit fortsetzen",

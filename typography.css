@@ -73,10 +73,6 @@
   pointer-events: none;
 }
 
-#ai:not(.chat-empty) #q[data-empty]::before {
-  font-size: 15px;
-}
-
 #q a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .m.u a.prompt-link,
 .m.u a.prompt-link:hover { text-decoration: underline; text-underline-offset: 2px; }

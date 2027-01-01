@@ -1573,6 +1573,7 @@ function effortMenu(btn) {
   heading.setAttribute('aria-controls', 'effort-models');
   heading.setAttribute('aria-expanded', 'false');
   const model = el('span', 'effort-model', selectedModelName());
+  heading.dataset.model = set.model;
   heading.append(model, icon('chevron-up', 12));
 
   const modelPanel = el('div', 'effort-model-panel'), modelClip = el('div', 'effort-model-clip');
@@ -1600,6 +1601,7 @@ function effortMenu(btn) {
     set.model = item.id;
     saveSet(); drawPills();
     model.textContent = item.n;
+    heading.dataset.model = item.id;
     drawEffortControls();
     modelList.querySelectorAll('[data-model]').forEach(option => {
       option.setAttribute('aria-pressed', String(option.dataset.model === set.model));
@@ -1623,6 +1625,7 @@ function effortMenu(btn) {
     option.append(icon('check', 15));
     if (item.id === CLAUDE) {
       const auth = modelButton({ n: 'Claude-Anmeldung prüfen …' }, () => refresh(true));
+      auth.classList.add('claude-auth');
       async function refresh(login) {
         auth.disabled = true;
         const label = auth.querySelector('.mn');
