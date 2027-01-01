@@ -4,8 +4,15 @@ const assert = require('node:assert/strict');
 const source = fs.readFileSync('renderer.js', 'utf8');
 const nodes = Object.fromEntries(['cursor-line','minimap-cursor','code-minimap','minimap-code','minimap-errors','minimap-viewport'].map(id => [id, {style:{}, children:[], clientHeight:500}]));
 const ta = {value:Array.from({length:200}, (_,i)=>`line ${i+1}`).join('\n'),selectionEnd:0,selectionStart:0,scrollTop:0,scrollHeight:4024,clientHeight:500};
-const context = vm.createContext({ta, active:'test.cjs', $:s=>nodes[s.slice(1)], syncCursorWord(){}, lineH:()=>20, cursorLineSource:null,cursorLineStarts:[]});
-for (const name of ['syncCursorLine','minimapMetrics','syncMinimap']) {
+nodes.ed = {classList: {contains: () => false}};
+nodes.ln = {children: [], querySelector: () => null};
+nodes['code-minimap'].style.setProperty = function (key, value) { this[key] = value; };
+const context = vm.createContext({
+  ta, active:'test.cjs', $:s=>nodes[s.slice(1)], syncCursorWord(){}, lineH:()=>20,
+  cursorLineSource:null, cursorLineStarts:[], cursorVisualRow:0, cursorLineMotion:null,
+  cursorLineFile:null, editorViewportFirst:0, editorReducedMotion:{matches:true}
+});
+for (const name of ['editorLineStarts','syncCursorLine','minimapMetrics','syncMinimap']) {
  const start = source.indexOf(`function ${name}(`);
  const end = source.indexOf('\n}',start)+2;
  vm.runInContext(source.slice(start,end),context);
