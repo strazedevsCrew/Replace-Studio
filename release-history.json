@@ -1,23 +1,35 @@
 [
     {
-        "version": "2.0.697",
-        "date": "2027-01-01",
-        "title": "Windows-Diktat und Denkstufen",
-        "intro": "Lange Diktate bleiben im Eingabefeld lesbar und scrollbar.",
-        "sections": [
-            {
-                "title": "Spracheingabe",
-                "text": "Das Windows-Diktat beginnt unter deinem Text in einem neuen Absatz. Laufender Text erscheint leicht grau und in derselben Schriftgröße."
-            },
-            {
-                "title": "Modellauswahl",
-                "text": "Mit dem violetten Regler wechselst du zwischen Gering, Mittel und Hoch. Logos kennzeichnen GPT und Claude."
-            },
-            {
-                "title": "Editor",
-                "text": "Eine deutlichere Trennlinie und ein deckender Hintergrund grenzen die Minimap vom Code ab."
-            }
-        ]
+        "version":  "2.0.698",
+        "date":  "2027-01-01",
+        "title":  "Minimap ohne Trennlinie",
+        "intro":  "Die Codeübersicht am rechten Rand geht weicher in den Editor über.",
+        "sections":  [
+                         {
+                             "title":  "Transparenter Leerraum",
+                             "text":  "Unter der letzten Codezeile wird der Hintergrund der Minimap allmählich zu 35 Prozent transparent. Hinter den Miniaturzeilen bleibt er deckend."
+                         }
+                     ]
+    },
+    {
+        "version":  "2.0.697",
+        "date":  "2027-01-01",
+        "title":  "Windows-Diktat und Denkstufen",
+        "intro":  "Lange Diktate bleiben im Eingabefeld lesbar und scrollbar.",
+        "sections":  [
+                         {
+                             "title":  "Spracheingabe",
+                             "text":  "Das Windows-Diktat beginnt unter deinem Text in einem neuen Absatz. Laufender Text erscheint leicht grau und in derselben Schriftgröße."
+                         },
+                         {
+                             "title":  "Modellauswahl",
+                             "text":  "Mit dem violetten Regler wechselst du zwischen Gering, Mittel und Hoch. Logos kennzeichnen GPT und Claude."
+                         },
+                         {
+                             "title":  "Editor",
+                             "text":  "Eine deutlichere Trennlinie und ein deckender Hintergrund grenzen die Minimap vom Code ab."
+                         }
+                     ]
     },
     {
         "version":  "2.0.696",
