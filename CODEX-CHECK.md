@@ -1,3 +1,10 @@
+## 2027-01-01 / 2.0.715
+
+- Die global per npm installierte Codex CLI und npm `latest` stehen auf 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. `node check-model-freshness.cjs` bestätigt alle sieben offiziellen Modell-IDs in `renderer.js`. Der Regressionstest für den Modellabgleich bestand.
+- Die CLI-Hilfe bestätigt `exec --json`, die drei Sandbox-Modi und stdio für den App-Server. `-c` gilt als veraltet, bleibt für ältere CLI-Versionen aber vorerst erhalten. Die lokale Konfigurationsprüfung mit `features list` akzeptierte alle fünf Denkstufen und `service_tier=fast`. Die neuen Optionen `--effort` und `--service-tier` erfordern für die Reglerbedienung keine Umstellung. Die MCP-Fortschrittsmeldungen betreffen die Kontoabfragen nicht.
+- `main.js`, `preload.js` und `renderer.js` geprüft. Der Regler behält die modellabhängigen Stufen und die bisherigen IPC-Daten bei. Keine Änderung an Berechtigungen oder globaler Konfiguration und keine Live-Modellanfrage.
+- Die Syntaxprüfung und acht Node-Tests bestanden. Im isolierten Electron-Fenster wurden Ziehen, Mausrad, Tastatur, der Modellwechsel von fünf auf drei Stufen und reduzierte Bewegung geprüft. Der Griff misst 20 Pixel und hält in der 24 Pixel hohen Schiene an beiden Enden 2 Pixel Abstand zum Rand.
+
 ## 2027-01-01 / 2.0.714
 
 CLI und npm latest 0.180.0. https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli und https://developers.openai.com/codex/config-reference geprüft. Keine CLI-Änderung für die Regleranzeige erforderlich. main.js, preload.js und renderer.js geprüft. codex exec --help bestätigt JSON und Sandbox. Alle sieben Modelle von https://learn.chatgpt.com/docs/models.md im Modellabgleich vorhanden. Renderer-Syntax erfolgreich, keine Live-Anfrage.

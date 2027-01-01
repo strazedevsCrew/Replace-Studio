@@ -1,5 +1,21 @@
 [
     {
+        "version":  "2.0.715",
+        "date":  "2027-01-01",
+        "title":  "Denkaufwand mit dem Mausrad einstellen",
+        "intro":  "Bewege den Zeiger über den Regler und scrolle nach oben für mehr oder nach unten für weniger Denkaufwand.",
+        "sections":  [
+                         {
+                             "title":  "Flüssigere Bewegung",
+                             "text":  "Beim Ziehen bewegen sich der Griff und die blaue Füllung gemeinsam. Der kleinere Griff bleibt auch an beiden Enden vollständig in der Schiene."
+                         },
+                         {
+                             "title":  "Kompaktere Hinweise",
+                             "text":  "Der Hinweis zum Codex-Nutzungslimit braucht weniger Platz. Die Update-Schaltfläche zeigt ein dezentes Download-Symbol."
+                         }
+                     ]
+    },
+    {
         "version":  "2.0.714",
         "date":  "2027-01-01",
         "title":  "Flüssigerer Regler",

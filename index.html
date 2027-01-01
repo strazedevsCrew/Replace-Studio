@@ -556,7 +556,6 @@ body.pref-reduceMotion .effort-model-panel{transition:none}
 @media(prefers-reduced-motion:reduce){.effort-model-panel{transition:none}}
 .effort-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px;padding-top:9px;border-top:1px solid color-mix(in srgb,var(--fg) 10%,transparent)}
 .effort-options[hidden]{display:none}
-@property --effort-fill{syntax:"<number>";inherits:true;initial-value:0}
 [data-effort]{--accent:#65acff;--end:#a8daff}
 [data-effort="high"]{--accent:#9992ff;--end:#908aff}
 [data-effort="ultra"]{--accent:#c18aff;--end:#ad68ff}
@@ -566,33 +565,34 @@ body.pref-reduceMotion .effort-model-panel{transition:none}
 .pref-light [data-effort="ultra"]{--accent:#932dff}
 .pref-light [data-effort="persistent"]{--accent:#5725ae}
 .effort-rail{
-  grid-column:1/-1;grid-row:1;position:relative;margin:2px 0;height:24px;border-radius:12px;
-  --effort-fill:var(--position);
-  --center:calc(12px + var(--effort-fill) * (100% - 24px));
-  display:flex;align-items:center;justify-content:space-between;padding:0 11px;
-  background:linear-gradient(#008aff,#008aff) left center/var(--center) 100% no-repeat,#a5a8ad;
-  box-shadow:inset 0 0 0 1px #0000000c;
-  transition:--effort-fill .22s cubic-bezier(.2,.8,.25,1);
+  --size:24px;
+  grid-column:1/-1;grid-row:1;position:relative;margin:2px 0;height:var(--size);border-radius:999px;overflow:hidden;
+  display:flex;align-items:center;justify-content:space-between;padding:0 calc((var(--size) - 4px) / 2);
+  background:#a5a8ad;box-shadow:inset 0 0 0 1px #0000000c;
 }
-.effort-tick{width:4px;height:4px;border-radius:50%;background:#0003;pointer-events:none}
+/* Fill and handle travel the same distance as the native range thumb. */
+.effort-rail::before,.effort-handle{
+  position:absolute;inset:0;pointer-events:none;
+  transform:translateX(calc(var(--position,0) * (100% - var(--size))));
+}
+.effort-rail::before{content:"";width:100%;left:calc(var(--size) / 2 - 100%);background:#008aff}
+.effort-tick{position:relative;width:4px;height:4px;border-radius:50%;background:#0003;pointer-events:none}
 .effort-tick.filled{background:#ffffff55}
-.effort-rail.dragging{transition:none}
-.effort-rail::before{
-  content:"";position:absolute;top:-1px;width:26px;height:26px;z-index:1;pointer-events:none;
-  left:calc(var(--center) - 13px);
-  border-radius:50%;background:#d6d8db;box-shadow:0 0 0 1px #17295720,0 1px 4px #17295733;
-  display:grid;place-items:center;color:#5725ae;font:20px Arial;
+.effort-handle{padding:2px}
+.effort-thumb{display:block;height:100%;aspect-ratio:1;border-radius:50%;background:#d6d8db;box-shadow:inset 0 0 0 1px #17295720}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.pref-reduceMotion) .effort-rail:not(.dragging)::before,
+  body:not(.pref-reduceMotion) .effort-rail:not(.dragging) .effort-handle{transition:transform 155ms cubic-bezier(.22,.75,.3,1)}
 }
 .effort-options .effort-option[hidden]{display:none}
 .effort-slider{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:grab;appearance:none;touch-action:none}
 .effort-slider:active{cursor:grabbing}
-.effort-slider::-webkit-slider-thumb{appearance:none;width:24px;height:24px}
+.effort-slider::-webkit-slider-thumb{appearance:none;width:var(--size);height:var(--size)}
 .effort-rail:has(:focus-visible){outline:2px solid #639fff;outline-offset:3px}
 .effort-options .effort-option{display:flex;justify-content:center;align-items:center;text-align:center;width:100%;border:0;background:transparent;color:var(--mut);font:inherit;font-size:12px;cursor:pointer;padding:3px 0}
 .effort-options .effort-option:hover{color:var(--fg)}
 .effort-options .effort-option[aria-pressed="true"]{color:var(--accent);font-weight:600}
 #pe[data-effort]:not([data-effort=""]) .composer-model-effort{color:var(--accent)}
-@media(prefers-reduced-motion:reduce){.effort-rail,.effort-rail::before{animation:none;transition:none}}
 .mt{padding:8px 10px 6px;font-size:12px;color:var(--mut)}
 .mi{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:7px;cursor:pointer}
 .mi:hover,.mi:focus-visible{background:var(--popover-hover)}.mi.on{background:var(--popover-hover)}

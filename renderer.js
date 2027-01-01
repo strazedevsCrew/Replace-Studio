@@ -292,7 +292,7 @@ const stamp = () => 'Automatisch gespeichert · ' + new Date().toLocaleTimeStrin
 const ta = $('#ta');
 // The textarea includes the native scrollbar, but its text cursor should only
 // appear over the editable area.
-document.addEventListener('mousemove', event => {
+ta.addEventListener('mousemove', event => {
   const rect = ta.getBoundingClientRect();
   const overScrollbar = ta.offsetHeight > ta.clientHeight &&
     event.clientX >= rect.left && event.clientX < rect.right &&
@@ -1721,16 +1721,11 @@ function effortMenu(btn) {
   header.append(heading);
   const efforts = el('div', 'effort-options');
   efforts.setAttribute('role', 'group');
-  for (const effort of EFFS) {
+  for (const [level, effort] of EFFS.entries()) {
     const option = el('button', 'effort-option', effort.n);
     option.setAttribute('aria-label', effort.n);
     option.type = 'button';
-    option.onclick = () => {
-      if (selectedEffort().id === effort.id) return;
-      set[effortSetting()] = effort.id;
-      saveSet(); drawPills();
-      drawEffortControls();
-    };
+    option.onclick = () => commitEffort(level);
     efforts.append(option);
   }
   const slider = el('input', 'effort-slider');
@@ -1743,33 +1738,67 @@ function effortMenu(btn) {
     rail.append(tick);
     return tick;
   });
+  const handle = el('span', 'effort-handle');
+  handle.append(el('span', 'effort-thumb'));
+  rail.append(handle);
   efforts.append(rail);
   slider.step = '0.001';
+  let wheelDelta = 0, lastWheel = 0;
+  let filledTicks = 0;
   function previewEffort(value) {
     const level = Math.round(value);
     rail.style.setProperty('--position', String(value / Number(slider.max)));
-    ticks.forEach((tick, i) => tick.classList.toggle('filled', i < value));
+    if (filledTicks !== Math.ceil(value)) {
+      filledTicks = Math.ceil(value);
+      ticks.forEach((tick, i) => tick.classList.toggle('filled', i < filledTicks));
+    }
     if (efforts.dataset.effort === EFFS[level].id) return;
     efforts.dataset.effort = EFFS[level].id;
     EFFS.forEach((_, i) => efforts.children[i].setAttribute('aria-pressed', String(i === level)));
     slider.setAttribute('aria-valuetext', EFFS[level].n);
   }
+  function showEffort(level) {
+    wheelDelta = 0;
+    rail.classList.remove('dragging');
+    slider.value = String(level);
+    previewEffort(level);
+  }
+  function commitEffort(level) {
+    showEffort(level);
+    if (selectedEffort().id === EFFS[level].id) return;
+    set[effortSetting()] = EFFS[level].id;
+    saveSet(); drawPills();
+  }
   slider.oninput = () => {
     rail.classList.add('dragging');
     previewEffort(slider.valueAsNumber);
   };
-  slider.onchange = () => {
-    const level = Math.round(slider.valueAsNumber);
-    if (selectedEffort().id === EFFS[level].id) drawEffortControls();
-    else efforts.children[level].click();
-  };
+  slider.onchange = () => commitEffort(Math.round(slider.valueAsNumber));
+  // Chromium skips change when a drag ends exactly where it began.
+  slider.onpointerup = () => rail.classList.remove('dragging');
   slider.onpointercancel = drawEffortControls;
+  function stepEffort(delta) {
+    const next = Math.round(slider.valueAsNumber) + delta;
+    if (next >= 0 && next <= Number(slider.max)) commitEffort(next);
+  }
+  rail.addEventListener('wheel', event => {
+    if (event.ctrlKey || event.metaKey || event.buttons || rail.classList.contains('dragging')) return;
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : -event.deltaY;
+    if (!delta) return;
+    event.preventDefault();
+    // Group small trackpad deltas, but respond immediately to a wheel notch.
+    if (event.timeStamp - lastWheel > 160 || Math.sign(wheelDelta) !== Math.sign(delta)) wheelDelta = 0;
+    lastWheel = event.timeStamp;
+    wheelDelta += delta;
+    if (event.deltaMode === 0 && Math.abs(wheelDelta) < 40) return;
+    wheelDelta = 0;
+    stepEffort(Math.sign(delta));
+  }, { passive: false });
   slider.onkeydown = event => {
     const delta = {ArrowLeft:-1, ArrowDown:-1, PageDown:-1, ArrowRight:1, ArrowUp:1, PageUp:1}[event.key];
     if (!delta) return;
     event.preventDefault();
-    const next = Math.round(slider.valueAsNumber) + delta;
-    if (next >= 0 && next <= Number(slider.max)) efforts.children[next].click();
+    stepEffort(delta);
   };
   function drawEffortControls() {
     const automatic = set.model === LIMITEXPRESS || providerExpress();
@@ -1787,10 +1816,8 @@ function effortMenu(btn) {
     efforts.style.gridTemplateColumns = max === 4 ? 'repeat(4,minmax(0,1fr)) max-content'
       : 'repeat(' + (max + 1) + ',minmax(0,1fr))';
     const position = EFFS.findIndex(item => item.id === selected);
-    slider.value = String(position);
     slider.setAttribute('aria-label', efforts.getAttribute('aria-label'));
-    rail.classList.remove('dragging');
-    previewEffort(position);
+    showEffort(position);
     EFFS.forEach((effort, index) => {
       const option = efforts.children[index];
       option.hidden = index > max;
