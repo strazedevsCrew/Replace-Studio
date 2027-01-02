@@ -3886,3 +3886,11 @@ Die Integration in main.js, preload.js und renderer.js benötigt für den Anbiet
 - Neuer isolierter Electron-Test check-queue-reorder-727.cjs bestanden: Drag-and-drop vom Ende an den Anfang, Einfügemarkierung und Menüaktionen. Sandbox-Start fehlgeschlagen, freigegebene Wiederholung erfolgreich.
 - Veröffentlichung blockiert: .git fehlt; Git weder in PATH noch in den geprüften üblichen Installationspfaden vorhanden. Kein Commit, Push oder öffentlicher Release erfolgt.
 - BuildOnly erfolgreich: Installer 2.0.727, Blockmap und latest.yml erstellt; Versions- und SHA-512-Abgleich im Release-Skript bestanden. Neue deutsche UI-Texte und Release-Notizen auf UTF-8-Korruption geprüft.
+
+## 2.0.728 – 2027-01-02 (Veröffentlichung ausstehend)
+
+- Erneute Prüfung vor dem Upload: installierte npm-CLI 0.180.0 und npm dist-tag latest 0.180.0. Kein Upgrade erforderlich.
+- Offizielle Quellen einschließlich Weiterleitungen gelesen: https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models.
+- Online-Modellabgleich erfolgreich: alle sieben offiziellen IDs im Renderer vorhanden. main.js, preload.js und renderer.js geprüft; exec-JSONL, Sandbox und App Server bleiben kompatibel. Lokale exec- und app-server-Hilfe erfolgreich. Migration der veralteten, weiterhin unterstützten -c-Argumente auf dedizierte Flags bewusst auf eine separate Integrationsänderung verschoben. Gespeicherte Modelle, Denkstufen und globale Konfiguration unverändert.
+- GitHub-Verbindung, Modellparser und Update-Service: alle sechs Tests bestanden. Vorhandener Build 2.0.728 einschließlich Blockmap und latest.yml vorhanden.
+- Netzwerkprüfung in der Sandbox fehlgeschlagen; Online-Modellvergleich und npm-Abfrage mit Netzwerkfreigabe erfolgreich. GitHub CLI meldet keine gespeicherte Anmeldung. Neue Geräteanmeldung gestartet; Upload wartet auf persönliche Kontofreigabe. Remote main steht noch auf b1bd68f, lokaler Anwendungscode auf 355fb1c.
