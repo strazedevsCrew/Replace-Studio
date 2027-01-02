@@ -3,6 +3,12 @@ const { app, BrowserWindow, ipcMain, dialog, shell, Notification, globalShortcut
 const path = require('path'), os = require('os'), fs = require('fs/promises'), crypto = require('crypto');
 const { existsSync, cpSync, renameSync, rmSync } = require('fs');
 const { spawn } = require('child_process');
+const githubConnection = require('./github-connection').createConnection();
+ipcMain.handle('github:state', (_event, refresh) => refresh ? githubConnection.check() : githubConnection.snapshot());
+ipcMain.handle('github:login', () => githubConnection.login());
+ipcMain.handle('github:cancel', () => githubConnection.cancel());
+ipcMain.handle('github:setup-git', () => githubConnection.setupGit());
+app.on('before-quit', () => githubConnection.cancel());
 const readTokenUsage = require('./token-usage').createTokenReader();
 
 // Keep existing projects, chats, and Discord settings after the app is renamed.

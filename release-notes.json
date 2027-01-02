@@ -1,16 +1,16 @@
 {
-  "version": "2.0.722",
-  "date": "2027-01-01",
-  "title": "Anmeldestatus für Claude und Copilot",
-  "intro": "Nodus prüft vorhandene CLI-Anmeldungen, bevor es den Browser zur Anmeldung öffnet.",
-  "sections": [
-    {
-      "title": "Claude im Browser",
-      "text": "Das Claude-Menü öffnet den kostenlosen Webchat direkt im Browser."
-    },
-    {
-      "title": "Copilot-Kontingent",
-      "text": "Auch wenn GitHub gerade keine Kontingentdaten liefert, zeigt Nodus eine erkannte Copilot-Anmeldung an."
-    }
-  ]
+    "date":  "2027-01-02",
+    "title":  "GitHub direkt verbinden",
+    "intro":  "Verbinde dein GitHub-Konto jetzt direkt aus Code Studio heraus.",
+    "version":  "2.0.728",
+    "sections":  [
+                     {
+                         "text":  "Öffne unter „Ansicht → Hilfe“ den Eintrag „GitHub verbinden …“. Der neue Dialog zeigt den Anmeldecode, öffnet die GitHub-Freigabe im Browser und zeigt anschließend dein verbundenes Konto. Du kannst den Code kopieren oder die Anmeldung abbrechen. Die GitHub CLI muss installiert sein; bei Bedarf führt dich der Dialog zur offiziellen Installation.",
+                         "title":  "Anmeldung mit Gerätecode"
+                     },
+                     {
+                         "text":  "Mit „Für Git verwenden“ richtest du die Anmeldung für HTTPS-Verbindungen von Git ein. Standardinstallationen von Git unter Windows werden jetzt auch ohne aktualisierten Suchpfad gefunden. Die Verbindung allein lädt keine Projektdateien hoch.",
+                         "title":  "GitHub auch für Git verwenden"
+                     }
+                 ]
 }

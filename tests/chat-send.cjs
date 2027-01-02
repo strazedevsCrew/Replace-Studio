@@ -7,6 +7,7 @@ const send = source.slice(source.indexOf('async function send()'), source.indexO
 const noop = () => {};
 let draft = 'Hallo Codex', started = 0;
 const context = vm.createContext({
+  CLAUDE: 'claude-code', COPILOT: 'github-copilot',
   dictation: null, queuePaused: false, providerExpress: () => false, externalModel: () => false,
   api: { preferencesConfirm: async () => false },
   sending: false, requestingUpdate: false, update: {}, busy: false, drainingQueue: false,

@@ -2,6 +2,10 @@ const { contextBridge, ipcRenderer } = require('electron');
 const inv = (c, ...a) => ipcRenderer.invoke(c, ...a);
 const on = (ch, f) => ipcRenderer.on(ch, (_e, d) => f(d));
 contextBridge.exposeInMainWorld('api', {
+  githubState: refresh => inv('github:state', refresh === true),
+  githubLogin: () => inv('github:login'),
+  githubCancel: () => inv('github:cancel'),
+  githubSetupGit: () => inv('github:setup-git'),
   voiceChoose: () => inv('voice:choose'),
   voiceWindows: () => inv('voice:windows'),
   voiceStart: language => inv('voice:start', language),

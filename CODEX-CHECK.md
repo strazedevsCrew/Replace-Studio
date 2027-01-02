@@ -1,3 +1,32 @@
+## 2027-01-02 / 2.0.728
+
+- Installierte npm-CLI im PATH: `codex-cli 0.180.0`; aktueller npm-dist-tag `latest`: `0.180.0`. Kein Upgrade erforderlich. Erste Netzwerkprüfung in der Sandbox scheiterte mit EACCES; erneute Prüfung mit freigegebenem Netzwerkzugriff erfolgreich.
+- Offizielle Quellen erneut gelesen, Weiterleitungen verfolgt: https://developers.openai.com/codex/changelog → https://learn.chatgpt.com/docs/changelog, https://developers.openai.com/codex/cli → https://learn.chatgpt.com/docs/codex/cli, https://developers.openai.com/codex/config-reference → https://learn.chatgpt.com/docs/config-file/config-reference sowie https://learn.chatgpt.com/docs/models.
+- `check-model-freshness.cjs` am 2027-01-02 erfolgreich: alle sieben offiziellen Modell-IDs sind im Renderer enthalten. Gespeicherte und eigene Modelle bleiben erhalten.
+- main.js, preload.js und renderer.js geprüft. `codex exec --help` bestätigt JSON, Sandbox, Modelle, --effort und das weiterhin unterstützte, veraltete -c. Die neue GitHub-Anmeldung verwendet getrennte IPC-Aufrufe. Keine Änderung an Codex-Berechtigungen oder globaler Konfiguration erforderlich. Optionale neue Flags, MCP-Fortschritt und App-Server-Erweiterungen werden für diese Änderung nicht benötigt. Keine Live-Modellanfrage und kein CLI-Update auf anderen Geräten.
+- Node-Syntaxprüfungen und vier GitHub-Verbindungstests erfolgreich. Isolierter Electron-Test: Gerätecode, Abbrechen, verbundener Zustand, fehlender Außenrahmen und Fokuswiederherstellung erfolgreich. Erster GUI-Versuch innerhalb der Sandbox scheiterte beim Rendererstart; erneuter Lauf mit Freigabe erfolgreich. Browserfreigabe des echten GitHub-Kontos noch ausstehend; Live-Anmeldung daher noch nicht bestätigt.
+
+- BuildOnly für 2.0.728 erfolgreich: Installer, Blockmap und latest.yml erstellt; Installer-Prüfsumme vom Release-Skript bestätigt. Warteschlangen- und Modellparser-Regressionstests sowie UTF-8-Prüfung bestanden. Git installiert und origin/main ohne Änderungen an der lokalen Arbeitskopie wiederhergestellt. Veröffentlichung wartet auf eine gültige GitHub-CLI-Anmeldung; noch kein öffentlicher Download für diese Version.
+
+## 2027-01-01 / 2.0.725
+
+- Codex CLI 0.180.0 aus der npm-Installation im PATH; npm latest ebenfalls 0.180.0. Kein Upgrade erforderlich. Changelog https://developers.openai.com/codex/changelog, CLI https://developers.openai.com/codex/cli, Konfiguration https://developers.openai.com/codex/config-reference und Modelle https://learn.chatgpt.com/docs/models aktuell mit offiziellen Weiterleitungen gelesen.
+- main.js, preload.js und renderer.js geprüft. exec --help bestätigt --json, --sandbox, --effort und das weiterhin akzeptierte, veraltete -c. Die bestehende model_reasoning_effort-Übergabe bleibt für ältere Clients erhalten. Optionale neue Flags, MCP-Fortschritt und App-Server-Änderungen erfordern für die reine Reglerdarstellung keine Anpassung. Gespeicherte Einstellungen und eigene Modelle bleiben erhalten.
+- Die erste Netzwerkprüfung in der Sandbox scheiterte; mit freigegebenem Netzwerkzugriff bestätigt check-model-freshness.cjs alle sieben offiziellen Modell-IDs. Node-Syntaxprüfung bestanden. Der isolierte Electron-Test scheiterte zunächst an der Sandbox, bestand außerhalb davon jedoch Geometrie, volle Stufenfarbe, Ziehen, Mausrad und Tastatur. Keine Live-Modellanfrage.
+- BuildOnly für 2.0.725 erfolgreich; Installer, Blockmap und latest.yml erstellt, Installer-Prüfsumme durch Publish-Update.ps1 bestätigt.
+- Veröffentlichung blockiert: Der bereitgestellte ZIP-Projektordner besitzt keine .git-Metadaten; Git ist nicht im PATH oder den geprüften Standardinstallationen vorhanden. Ohne passenden Commit und Push wird kein Release veröffentlicht.
+## 2027-01-01 / 2.0.724
+
+- Lokal und npm latest 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modelle](https://learn.chatgpt.com/docs/models) geprüft. check-model-freshness.cjs bestätigt alle sieben IDs.
+- renderer.js verwendet imageRead über preload.js und main.js. codex exec --help bestätigt --image, --sandbox und --json. Die reine Vorschau benötigt keine Änderungen an Berechtigungen, JSON-Ereignissen oder der Konfiguration. Die neue Option --effort und Fortschrittsmeldungen des App-Servers sind für die Anzeige lokaler Bilder nicht erforderlich.
+- node --check renderer.js, test-queue-limit.cjs und der isolierte Electron-Test check-queue-images.cjs bestanden. Kein Live-Prompt.
+
+## 2027-01-01 / 2.0.723
+
+- Codex CLI und npm latest 0.180.0. [Changelog](https://developers.openai.com/codex/changelog), [CLI](https://developers.openai.com/codex/cli), [Konfiguration](https://developers.openai.com/codex/config-reference) und [Modelle](https://learn.chatgpt.com/docs/models) abgerufen. check-model-freshness.cjs bestätigt alle sieben IDs.
+- renderer.js übergibt die Claude-Auswahl über das vorhandene Feld providerModel in preload.js und main.js. Codex-Argumente und Berechtigungen bleiben unverändert.
+- Node-Syntax und Electron-Anbietertest bestanden. Lokale Claude-Statusabfrage meldet ein abgemeldetes Konto. Keine Live-Modellanfrage.
+
 ## 2027-01-01 / 2.0.722
 
 - Installierte Codex CLI und npm `latest` stehen auf 0.180.0. [Changelog](https://learn.chatgpt.com/docs/changelog), [CLI](https://learn.chatgpt.com/docs/codex/cli), [Konfiguration](https://learn.chatgpt.com/docs/config-file/config-reference) und [Modellkatalog](https://learn.chatgpt.com/docs/models) geprüft. Der Modellabgleich meldet alle sieben offiziellen IDs im Renderer.
@@ -3725,7 +3754,7 @@ Installierte und aktuelle stabile Codex CLI: 0.177.1. Geprüft: https://develope
 - Installed Codex CLI: 0.177.1. Stable npm tag: 0.180.0; the CLI is installed separately, so it was not upgraded.
 - Reviewed the official Codex changelog, CLI documentation, configuration reference and model catalog. Changelog 0.180.0 includes CLI effort, verbosity and reasoning-summary controls; the existing integration needs no change for this UI update. The official model freshness check passed with all seven picker IDs.
 - Removed Windows Win+H invocation; voice input now uses renderer speech recognition and a continuous wave animation. Removed the voice IPC bridge. Removed collaboration references from active app files. Updated logo, hover and chat divider styling.
-- Verification: node --check passed for main.js, preload.js and renderer.js. 
+- Verification: node --check passed for main.js, preload.js and renderer.js.
 Syntax checks only; no GUI or speech-recognition session was run.
 
 ## 2026-12-31 / 2.0.657
@@ -3836,3 +3865,24 @@ Die Integration in main.js, preload.js und renderer.js verwendet weiterhin exec 
 Codex CLI und npm latest melden 0.180.0. Geprüft wurden https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference und https://learn.chatgpt.com/docs/models. Der Online-Abgleich bestätigt alle sieben GPT-Modelle.
 
 Die Integration in main.js, preload.js und renderer.js benötigt für den Anbieterwechsel keine neuen CLI-Optionen. Die lokale Hilfe führt JSONL, Sandbox, Ephemeral und App Server auf. Die Syntaxprüfung und der isolierte Electron-Test für schnelle Wechsel, die Claude-Symbolfarbe vor der Kontoantwort und die simulierten Limits sind bestanden.
+
+## 2.0.726 – 2027-01-02 (Veröffentlichung ausstehend)
+
+- Installierte npm-CLI über PATH: 0.180.0; aktuelles npm dist-tag latest: 0.180.0. Kein Upgrade erforderlich.
+- Offizielle Quellen erneut gelesen, einschließlich Weiterleitungen: https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference, https://learn.chatgpt.com/docs/models.
+- main.js, preload.js und renderer.js geprüft: exec mit JSONL, Sandbox, optionalem Ephemeral und App Server. Lokale exec- und app-server-Hilfe erfolgreich. Neue dedizierte CLI-Flags sind optional; die noch unterstützten Konfigurationsargumente bleiben für diesen CSS-Patch unverändert. Keine Änderung an Modellen, Denkstufen, Rechten oder globaler Konfiguration; kein kostenpflichtiger Live-Auftrag.
+- Online-Modellcheck nach Netzwerkfreigabe erfolgreich: alle sieben offiziellen Modell-IDs im Picker vorhanden, gespeicherte und eigene Modelle unverändert. Erster Sandbox-Versuch scheiterte mit fetch failed; npm mit EACCES. Wiederholung außerhalb der Sandbox erfolgreich.
+- Hover-Skalierung des Nutzungsrings entfernt. Isolierter Electron-Test mit erzwungenem CSS-Hoverzustand bestanden: Position, Größe und Rautenrotation unverändert. Erster Rendererstart innerhalb der Sandbox fehlgeschlagen; Test außerhalb der Sandbox erfolgreich.
+- Veröffentlichung blockiert: kein Git in PATH oder üblichen Installationspfaden und keine .git-Metadaten in diesem Quellarchiv. Kein Commit, Push oder Release behauptet.
+- BuildOnly erfolgreich: Windows-Installer 2.0.726, Blockmap und latest.yml erstellt; Versions- und SHA-512-Abgleich im Release-Skript bestanden. Node-Syntaxprüfungen für main.js, preload.js und renderer.js bestanden. Temporäres Diagnoseskript entfernt.
+
+## 2.0.727 – 2027-01-02 (Veröffentlichung ausstehend)
+
+- Installierte CLI über npm/PATH und npm dist-tag latest: 0.180.0. Kein Upgrade nötig.
+- Offizielle Quellen erneut gelesen: https://developers.openai.com/codex/changelog, https://developers.openai.com/codex/cli, https://developers.openai.com/codex/config-reference (Weiterleitungen berücksichtigt) und https://learn.chatgpt.com/docs/models.
+- main.js, preload.js und renderer.js geprüft: exec-JSONL, Sandbox, Ephemeral und App Server bleiben kompatibel; lokale Hilfe bestätigt diese Schnittstellen. Die dedizierten neuen Flags sind optional. Migration der noch unterstützten -c-Argumente bewusst nicht mit der Warteschlangenänderung vermischt. Keine Änderung an Modellen, Denkstufen, Rechten oder globaler Konfiguration und kein kostenpflichtiger Live-Auftrag.
+- Online-Modellabgleich erfolgreich: alle sieben offiziellen IDs im Picker vorhanden, eigene und gespeicherte Auswahl bleibt erhalten. Erster Sandbox-Abruf scheiterte mit fetch failed; Wiederholung mit Netzwerkfreigabe erfolgreich.
+- Node-Syntaxprüfung sowie tests/queue-reorder.cjs und tests/chat-send.cjs bestanden. Fehlende Anbieter-Konstanten im bestehenden Sendetest ergänzt. Geprüft: andere Chats behalten ihre Plätze, aktive/entfernte Aufgaben werden nicht zurückgeschoben, Nutzdaten bleiben identisch und Ausführungsreihenfolge folgt der Sortierung.
+- Neuer isolierter Electron-Test check-queue-reorder-727.cjs bestanden: Drag-and-drop vom Ende an den Anfang, Einfügemarkierung und Menüaktionen. Sandbox-Start fehlgeschlagen, freigegebene Wiederholung erfolgreich.
+- Veröffentlichung blockiert: .git fehlt; Git weder in PATH noch in den geprüften üblichen Installationspfaden vorhanden. Kein Commit, Push oder öffentlicher Release erfolgt.
+- BuildOnly erfolgreich: Installer 2.0.727, Blockmap und latest.yml erstellt; Versions- und SHA-512-Abgleich im Release-Skript bestanden. Neue deutsche UI-Texte und Release-Notizen auf UTF-8-Korruption geprüft.

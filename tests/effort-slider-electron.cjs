@@ -53,13 +53,14 @@ async function verifySlider(web, profile) {
   const state = () => run(`(() => {
     const track = document.querySelector('.effort-rail');
     const rail = track.getBoundingClientRect();
-    const fill = getComputedStyle(track, '::before');
+    const style = getComputedStyle(track);
     const thumb = document.querySelector('.effort-thumb').getBoundingClientRect();
     const slider = document.querySelector('.effort-slider');
     return {
       x: thumb.left + thumb.width / 2, y: thumb.top + thumb.height / 2,
-      left: rail.left + rail.height / 2, right: rail.right - rail.height / 2,
-      fillEnd: rail.left + parseFloat(fill.left) + parseFloat(fill.width) + new DOMMatrix(fill.transform).m41,
+      left: rail.left + thumb.width / 2, right: rail.right - thumb.width / 2,
+      color: style.backgroundColor, accent: style.getPropertyValue('--accent').trim(),
+      overflow: style.overflow, railHeight: rail.height,
       inset: Math.min(thumb.top - rail.top, rail.bottom - thumb.bottom,
         thumb.left - rail.left, rail.right - thumb.right),
       size: [thumb.width, thumb.height], value: slider.valueAsNumber, max: Number(slider.max),
@@ -74,9 +75,12 @@ async function verifySlider(web, profile) {
     do {
       await delay(20);
       s = await state();
-      assert.ok(s.size.every(px => Math.abs(px - 20) < .001), JSON.stringify(s.size));
-      assert.ok(s.inset >= 1.99, JSON.stringify(s));
-      assert.ok(Math.abs(s.fillEnd - s.x) < 1, JSON.stringify(s));
+      assert.ok(s.size.every(px => Math.abs(px - 28) < .001), JSON.stringify(s.size));
+      assert.equal(s.inset, -2);
+      assert.equal(s.railHeight, 24);
+      assert.equal(s.overflow, 'visible');
+      const rgb = s.accent.slice(1).match(/../g).map(hex => parseInt(hex, 16));
+      assert.equal(s.color, `rgb(${rgb.join(', ')})`);
       x = s.left + (s.right - s.left) * value / s.max;
       if (Math.abs(s.value - value) <= tolerance && s.saved === saved && Math.abs(s.x - x) < 1) break;
     } while (Date.now() < until);

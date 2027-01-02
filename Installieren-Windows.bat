@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-echo === Nodus wird installiert - das dauert einige Minuten ===
+echo === Code Studio wird installiert - das dauert einige Minuten ===
 where node >nul 2>nul
 if errorlevel 1 (
   echo Node.js fehlt. Die Download-Seite oeffnet sich jetzt. Installiere die LTS-Version und starte dieses Skript danach erneut.
@@ -26,7 +26,7 @@ for /f "delims=" %%f in ('dir /b /o-d "dist\*Setup*.exe"') do if not defined set
 if not defined setup goto fehler
 start "" "dist\%setup%"
 echo.
-echo Fertig. Der Installer startet. Danach findest du Nodus ueber die Windows-Suche.
+echo Fertig. Der Installer startet. Danach findest du Code Studio über die Windows-Suche.
 pause
 exit /b 0
 :fehler

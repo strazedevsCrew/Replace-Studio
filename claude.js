@@ -6,6 +6,10 @@ const { existsSync } = require('node:fs');
 
 function executable() {
   const dirs = [path.join(homedir(), '.local', 'bin'), path.join(homedir(), 'AppData', 'Local', 'Microsoft', 'WinGet', 'Links'), ...(process.env.PATH || '').split(path.delimiter)];
+  if (process.platform === 'win32') {
+    const local = process.env.LOCALAPPDATA || path.join(homedir(), 'AppData', 'Local');
+    dirs.push(path.join(local, 'Microsoft', 'WinGet', 'Packages', 'Anthropic.ClaudeCode_Microsoft.Winget.Source_8wekyb3d8bbwe'));
+  }
   return dirs.filter(dir => path.isAbsolute(dir))
     .map(dir => path.join(dir, process.platform === 'win32' ? 'claude.exe' : 'claude')).find(file => existsSync(file));
 }

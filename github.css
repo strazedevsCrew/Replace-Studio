@@ -1,0 +1,15 @@
+#github-dialog{border:0;border-radius:16px;padding:24px;width:min(520px,calc(100vw - 48px));box-sizing:border-box;background:var(--bg,#202124);color:var(--fg,#eee);box-shadow:0 20px 70px #0007}
+#github-dialog::backdrop{background:#0007}
+#github-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#github-dialog h2{margin:0;font-size:20px}
+#github-dialog p{line-height:1.55;font-size:14px}
+#github-dialog .github-hint{color:var(--mut,#aaa);font-size:12px}
+#github-dialog button{border:0;border-radius:7px;padding:9px 12px;background:var(--hover,#34363a);color:inherit;cursor:pointer;font:inherit}
+#github-dialog button:hover{filter:brightness(1.2)}
+#github-dialog button:focus-visible{outline:2px solid #008aff;outline-offset:3px}
+#github-dialog button:disabled{opacity:.5;cursor:wait}
+#github-dialog footer,#github-device{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#github-dialog [hidden]{display:none}
+#github-dialog footer{margin-top:22px}
+#github-code{font-family:monospace;font-size:24px;letter-spacing:2px;user-select:text}
+#github-dialog [data-action=login]{background:#087aca;color:#fff}

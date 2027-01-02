@@ -1555,7 +1555,15 @@ const allModels = () => {
   return models;
 };
 const providerExpress = () => externalModel(set.model) && set[set.model + 'Express'] === true;
-const selectedModelName = () => providerExpress() ? 'Limitexpress' : allModels().find(item => item.id === set.model)?.n ?? (set.model || 'Standard');
+const claudeModels = [
+  { key: '', n: 'Standard', d: 'Vorgabe von Claude Code' },
+  { key: 'haiku', n: 'Haiku', d: 'Für kurze Fragen' },
+  { key: 'sonnet', n: 'Sonnet', d: 'Für den Programmieralltag' },
+  { key: 'opus', n: 'Opus', d: 'Für komplexe Aufgaben' }
+];
+const selectedClaude = () => claudeModels.find(item => item.key === set.claudeModel) || claudeModels[0];
+const selectedModelName = () => providerExpress() ? 'Limitexpress' :
+  set.model === CLAUDE ? 'Claude ' + selectedClaude().n : allModels().find(item => item.id === set.model)?.n ?? (set.model || 'Standard');
 const effortSetting = () => providerExpress() ? set.model + 'ExpressEffort' : set.model === LIMITEXPRESS ? 'limitexpressEffort' : 'effort';
 function maxEffortIndex(model) {
   if (model === 'gpt-6.3-astra') return 4;
@@ -1638,6 +1646,7 @@ function effortMenu(btn) {
   function selectModel(item) {
     const changedProvider = providerName(item.id) !== providerName();
     set.model = item.id;
+    if (item.id === CLAUDE && item.key !== undefined) set.claudeModel = item.key;
     if (externalModel(item.id) && item.express !== undefined) set[item.id + 'Express'] = item.express;
     if (changedProvider) drawModels();
     saveSet(); drawPills();
@@ -1647,7 +1656,7 @@ function effortMenu(btn) {
     modelList.querySelectorAll('[data-model]').forEach(option => {
       option.setAttribute('aria-pressed', String(isSelected(option)));
     });
-    toggleModels(false);
+    toggleModels(changedProvider && item.id === CLAUDE);
   }
   function modelButton(item, pick) {
     const option = el('button', 'mi'), content = el('span', 'mc');
@@ -1662,7 +1671,14 @@ function effortMenu(btn) {
   const providers = el('div', 'providers');
   let resizeMenu;
   const auth = el('button', 'provider-login');
-  const claudeWeb = el('button', 'provider-login', 'Kostenlosen Claude-Webchat öffnen');
+  const account = el('div', 'claude-account');
+  const info = el('div', 'claude-info');
+  const status = el('span', 'claude-status');
+  status.setAttribute('role', 'status');
+  info.append(el('b', '', 'Claude Code'), status);
+  const action = el('button', 'claude-action');
+  account.append(info, action);
+  const claudeWeb = el('button', 'provider-login claude-web', 'Webchat öffnen ↗');
   claudeWeb.onclick = () => api.openExternal('https://claude.ai/').catch(e => say(errMsg(e)));
   const team = el('button', 'provider-login', 'Codex + Claude');
   team.title = 'Claude analysiert, Codex übernimmt die nächste Aufgabe';
@@ -1703,17 +1719,22 @@ function effortMenu(btn) {
     providers.append(button);
   }
   function isSelected(option) {
-    return option.dataset.model === set.model && (option.dataset.express === 'true') === providerExpress();
+    return option.dataset.model === set.model &&
+      (set.model !== CLAUDE || providerExpress() || option.dataset.key === selectedClaude().key) && (option.dataset.express === 'true') === providerExpress();
   }
   function drawModels() {
     modelList.replaceChildren();
-    const items = externalModel(set.model)
+    const items = set.model === CLAUDE
+      ? [{ id: CLAUDE, n: 'Limitexpress', express: true },
+         ...claudeModels.map(item => ({ ...item, id: CLAUDE, express: false }))]
+      : externalModel(set.model)
       ? [{ id: set.model, n: 'Limitexpress', express: true },
          { ...MODELS.find(item => item.id === set.model), express: false }]
       : allModels().filter(item => !externalModel(item.id));
     for (const item of items) {
       const option = modelButton(item, () => selectModel(item));
       option.dataset.model = item.id;
+      if (item.key !== undefined) option.dataset.key = item.key;
       option.dataset.express = String(!!item.express);
       option.setAttribute('aria-pressed', String(isSelected(option)));
     }
@@ -1810,7 +1831,9 @@ function effortMenu(btn) {
     const external = externalModel(set.model);
     for (const button of providers.children)
       button.setAttribute('aria-pressed', String(button.textContent === providerName()));
-    auth.hidden = !external;
+    auth.hidden = set.model !== COPILOT;
+    account.hidden = set.model !== CLAUDE;
+    if (!account.hidden) drawClaudeAccount(account);
     claudeWeb.hidden = set.model !== CLAUDE;
     team.hidden = external;
     auth.disabled = activeAccount()?.busy;
@@ -1844,8 +1867,9 @@ function effortMenu(btn) {
     else { closeMenu(); btn.focus(); }
   };
   drawEffortControls();
-  m.append(providers, modelPanel, header, efforts, auth, claudeWeb, team); document.body.append(m);
+  m.append(providers, modelPanel, header, efforts, auth, account, claudeWeb, team); document.body.append(m);
   showEffortMenu(m, btn);
+  if (set.model === CLAUDE) toggleModels(true);
   (externalModel(set.model) ? providers.querySelector('[aria-pressed="true"]') : heading).focus();
 }
 $('#pe').onclick = e => effortMenu(e.currentTarget);
@@ -3723,6 +3747,21 @@ const accounts = {
   [COPILOT]: { status: 'Bei GitHub anmelden', limits: [], request: 0 }
 };
 const activeAccount = () => accounts[set.model];
+function drawClaudeAccount(panel) {
+  const { status, busy } = accounts[CLAUDE];
+  const connected = status.startsWith('Angemeldet');
+  const missing = status.startsWith('Claude Code fehlt');
+  const signedOut = status.startsWith('Bei ') || status.includes('Anmeldung erneut');
+  const button = panel.querySelector('.claude-action');
+  panel.dataset.connected = String(connected);
+  panel.querySelector('.claude-status').textContent = busy ? status : connected ? 'Angemeldet'
+    : missing ? 'Nicht installiert' : signedOut ? 'Abgemeldet' : 'Status unbekannt';
+  button.disabled = !!busy;
+  button.textContent = busy ? 'Bitte warten' : connected ? 'Aktualisieren' : missing ? 'Installation ↗' : signedOut ? 'Anmelden' : 'Prüfen';
+  button.title = status;
+  button.onclick = missing ? () => api.openExternal('https://code.claude.com/docs/de/setup').catch(e => say(errMsg(e)))
+    : () => updateProvider(signedOut);
+}
 async function updateProvider(login) {
   const id = set.model, account = accounts[id];
   if (!account || account.busy) return;
@@ -3792,6 +3831,8 @@ function drawAccount() {
   $('#usg').setAttribute('aria-label', (external ? providerName() : 'Codex') + '-Nutzungslimits');
   if (!$('#usg').hidden) drawUsage();
   if (external) {
+    const panel = document.querySelector('.effort-menu:not(.closing) .claude-account');
+    if (panel && set.model === CLAUDE) drawClaudeAccount(panel);
     const auth = document.querySelector('.provider-login');
     if (auth) { auth.textContent = activeAccount()?.status; auth.disabled = activeAccount()?.busy; }
     $('#login').hidden = activeAccount()?.status.startsWith('Angemeldet');
@@ -4796,6 +4837,18 @@ $('#cmp').addEventListener('drop', e => {
   if (images.length) { e.preventDefault(); attachImages(images); }
 });
 const promptQueue = [];
+let draggedQueueJob = null;
+function moveQueuedJob(job, target, after = false) {
+  if (job === target || job.chat !== chat || target.chat !== chat) return;
+  const slots = promptQueue.map((entry, index) => entry.chat === chat ? index : -1).filter(index => index >= 0);
+  const waiting = slots.map(index => promptQueue[index]);
+  const from = waiting.indexOf(job);
+  if (from < 0 || !waiting.includes(target)) return;
+  waiting.splice(from, 1);
+  waiting.splice(waiting.indexOf(target) + Number(after), 0, job);
+  slots.forEach((index, position) => { promptQueue[index] = waiting[position]; });
+  drawQueue();
+}
 let queuePaused = false;
 function quotaBlocked() {
   return usage?.ok && [usage.primary, usage.secondary].some(l =>
@@ -4823,6 +4876,28 @@ function removeQueuedJob(job, restoreDraft = false) {
   }
   drawQueue();
 }
+function queuePreview(images = []) {
+  if (!images.length) return icon('message', 13);
+  const strip = el('div', 'queue-images');
+  const visible = images.slice(0, 3);
+  visible.forEach(id => {
+    const img = el('img');
+    img.alt = 'Bildanhang';
+    img.draggable = false;
+    const failed = () => {
+      img.remove();
+      if (!strip.querySelector('img')) strip.replaceWith(icon('message', 13));
+    };
+    img.onerror = failed;
+    strip.append(img);
+    api.imageRead(id).then(src => {
+      if (src) img.src = src;
+      else failed();
+    }).catch(failed);
+  });
+  if (images.length > visible.length) strip.append('+' + (images.length - visible.length));
+  return strip;
+}
 function drawQueue() {
   drawUpdate();
   const panel = $('#queue-panel');
@@ -4842,12 +4917,40 @@ function drawQueue() {
     panel.append(row);
     syncQueueResume();
   }
-  waiting.forEach(job => {
+  waiting.forEach((job, position) => {
     const row = el('div', 'queue-item');
     const summary = el('div', 'queue-summary');
+    summary.draggable = waiting.length > 1;
+    summary.title = 'Ziehen, um die Reihenfolge zu ändern';
+    summary.ondragstart = e => {
+      draggedQueueJob = job;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('application/x-nodus-queue', 'move');
+      row.classList.add('queue-dragging');
+    };
+    const clearDrop = () => panel.querySelectorAll('.queue-drop-before, .queue-drop-after').forEach(item => item.classList.remove('queue-drop-before', 'queue-drop-after'));
+    summary.ondragend = () => { draggedQueueJob = null; row.classList.remove('queue-dragging'); clearDrop(); };
+    row.ondragover = e => {
+      if (!draggedQueueJob || draggedQueueJob === job || !promptQueue.includes(draggedQueueJob) || draggedQueueJob.chat !== chat) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      clearDrop();
+      const bounds = row.getBoundingClientRect();
+      row.classList.add(e.clientY > bounds.top + bounds.height / 2 ? 'queue-drop-after' : 'queue-drop-before');
+    };
+    row.ondragleave = e => { if (!row.contains(e.relatedTarget)) clearDrop(); };
+    row.ondrop = e => {
+      if (!draggedQueueJob) return;
+      e.preventDefault(); e.stopPropagation();
+      const source = draggedQueueJob;
+      draggedQueueJob = null;
+      const bounds = row.getBoundingClientRect();
+      clearDrop();
+      moveQueuedJob(source, job, e.clientY > bounds.top + bounds.height / 2);
+    };
     const title = el('span', '', job.user.t || (job.user.images?.length ? 'Bildanhang' : 'Aufgabe'));
     title.title = job.user.t || 'Bildanhang';
-    summary.append(icon('message', 13), title);
+    summary.append(queuePreview(job.user.images), title);
     const edit = el('button', 'queue-action', 'Bearbeiten');
     edit.type = 'button'; edit.title = 'Aus der Warteschlange nehmen und im Eingabefeld bearbeiten';
     edit.onclick = () => removeQueuedJob(job, true);
@@ -4857,10 +4960,15 @@ function drawQueue() {
     const more = el('button', 'queue-action icon-only', '···');
     more.type = 'button'; more.title = 'Weitere Optionen'; more.setAttribute('aria-label', more.title);
     more.onclick = () => menu(more, 'Wartende Aufgabe', [
+      ...(position > 0 ? [{ id: 'first', n: 'An den Anfang', ic: 'chevron-up' }, { id: 'up', n: 'Nach oben', ic: 'chevron-up' }] : []),
+      ...(position < waiting.length - 1 ? [{ id: 'down', n: 'Nach unten', ic: 'chevron-down' }] : []),
       { id: 'edit', n: 'Bearbeiten', ic: 'pencil' },
       { id: 'copy', n: 'Text kopieren', ic: 'copy' },
       { id: 'remove', n: 'Entfernen', ic: 'trash' }
     ], null, item => {
+      if (item.id === 'first') moveQueuedJob(job, waiting[0]);
+      if (item.id === 'up') moveQueuedJob(job, waiting[position - 1]);
+      if (item.id === 'down') moveQueuedJob(job, waiting[position + 1], true);
       if (item.id === 'edit') removeQueuedJob(job, true);
       if (item.id === 'copy') navigator.clipboard.writeText(job.user.t || '');
       if (item.id === 'remove') removeQueuedJob(job);
@@ -4917,7 +5025,7 @@ async function send() {
     const user = { r: 'u', t: planPrefix + q, images };
     if (team) user.team = true;
     if (format) user.format = planPrefix ? [{ text: planPrefix }, ...format] : format;
-    promptQueue.push({ chat, user, root, active, mode: planMode ? 'read-only' : set.mode, effort: selectedEffort().id, model: set.model, express: providerExpress(), fast: !!set.fast });
+    promptQueue.push({ chat, user, root, active, mode: planMode ? 'read-only' : set.mode, effort: selectedEffort().id, model: set.model, express: providerExpress(), providerModel: set.model === CLAUDE && !providerExpress() ? selectedClaude().key || undefined : undefined, fast: !!set.fast });
     if (drainingQueue || queuePaused) drawQueue();
     drainQueue().catch(e => say(errMsg(e)));
   } finally { sending = false; drawUpdate(); }
@@ -4992,7 +5100,7 @@ async function drainQueue() {
     setBusy(false);
   }
 }
-async function runQueued({ reuseUser, chat: jobChat, user, x, b, root: jobRoot, active: jobActive, mode, effort, model, express, fast }) {
+async function runQueued({ reuseUser, chat: jobChat, user, x, b, root: jobRoot, active: jobActive, mode, effort, model, express, providerModel, fast }) {
   x.queued = false; cur = b; showActivity(b, 'Ich bereite deine Aufgabe vor. Gleich prüfe ich, welche Schritte nötig sind.'); updateDurationLabel(b.label, x); saveChats();
   api.miniOutput({ type: 'start' });
   const earlier = jobChat.msgs.slice(0, jobChat.msgs.indexOf(user));
@@ -5021,7 +5129,6 @@ async function runQueued({ reuseUser, chat: jobChat, user, x, b, root: jobRoot, 
     const instruction = [prefs.instructions, prefs.projectInstructions[jobRoot]].filter(Boolean).join('\n\n');
     const task = (reuseUser ? 'Setze die durch das Nutzungslimit unterbrochene Aufgabe fort. Prüfe zuerst den aktuellen Stand und überspringe bereits erledigte Schritte.\n\n' : '') + promptMarkdown(user);
     const prompt = (automatic ? limitexpressInstruction(externalModel(model) ? 'read-only' : mode) : '') + (instruction ? 'Zusätzliche Anweisungen:\n' + instruction + '\n\n' : '') + (hist ? 'Bisheriger Chatverlauf (zur Orientierung):\n' + hist + '\n\n---\n\n' : '') + (jobActive ? 'Im Editor ist gerade diese Datei geöffnet: ' + jobActive + '\n\n' : '') + (mentions.length ? 'Erwähnte Projektdateien: ' + mentions.join(', ') + '\n\n' : '') + 'Aktuelle Aufgabe: ' + (task || 'Sieh dir die angehängten Bilder an.') + '\n\n(Antwortsprache: ' + (prefs.responseLanguage || 'Deutsch') + '.)';
-    let providerModel;
     if (automatic && !x.cancelRequested) {
       const route = chooseLimitexpressModel({ text: user.t || task, images: user.images?.length, mentionedFiles: mentions.length, priority: effort, provider: model });
       if (externalModel(model)) providerModel = route.model;
@@ -6080,9 +6187,11 @@ const menuDefinitions = {
       command('Terminal leeren', () => $('#tclr').click()),
       command('Laufenden Befehl abbrechen', () => $('#tstop').click(), null, () => tbusy),
       command('Git-Status anzeigen', showGitOutput, null, hasProject),
+      command('GitHub verbinden …', () => window.openGitHubConnection()),
       command('Commit-Nachricht vorschlagen', suggestGitCommit, null, hasProject)
     ]),
     submenu('Hilfe', [
+      command('GitHub verbinden …', () => window.openGitHubConnection()),
       command('Codex-Dokumentation öffnen', () => api.openExternal('https://learn.chatgpt.com/docs/codex/cli')),
       command('Nach Updates suchen', () => $('#upopen').click()),
       command('Neuer Codex-Chat', () => { setCodexOpen(true); $('#newc').click(); }),

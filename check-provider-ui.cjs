@@ -67,8 +67,19 @@ app.whenReady().then(async()=>{
     const accountMark = $('#account-avatar .claude-mark');
     if (!accountMark || getComputedStyle(accountMark).backgroundColor !== 'rgb(217, 119, 87)')
       throw Error('Claude account icon before auth response');
-    await Promise.resolve();
+    await new Promise(resolve => setTimeout(resolve, 0));
     if(set.model!==CLAUDE || !$('.claude-mark') || $('#provider-free').textContent || $('.effort-header').hidden) throw Error('Claude switch');
+    for(const key of ['haiku','sonnet','opus','']){
+      $('.effort-model-list [data-key="'+key+'"]').click();
+      if(selectedClaude().key!==key || $('.effort-model-list [aria-pressed=true]').dataset.key!==key ||
+        !$('.composer-model-name').textContent.includes(selectedClaude().n)) throw Error('Claude '+key);
+    }
+    await updateProvider(false);
+    if($('.claude-status').textContent!=='Angemeldet') throw Error('Claude status');
+    accounts[CLAUDE].status='Bei Claude Code anmelden';
+    drawAccount();
+    if($('.claude-action').textContent!=='Anmelden') throw Error('Login action');
+    await updateProvider(false);
     checkExpress('claude.svg',2);
     accounts[CLAUDE].limits=[{used_percent:25,resets_at:Date.now()/1000+60,window_minutes:300}];
     drawUsageIndicator();
@@ -83,7 +94,7 @@ app.whenReady().then(async()=>{
     $('.claude-usage-header button').click();
     if(openedUrl!=='https://claude.ai/settings/usage') throw Error('Claude usage link');
     $('.providers button:last-child').click();
-    await Promise.resolve();
+    await new Promise(resolve => setTimeout(resolve, 0));
     if(set.model!==COPILOT || $('#provider-free').textContent!=='64 %' ||
       !getComputedStyle($('.claude-mark')).maskImage.includes('copilot') ||
       !getComputedStyle($('.codex-limit-ring'),'::after').maskImage.includes('copilot')) throw Error([set.model,$('#provider-free').textContent,getComputedStyle($('.claude-mark')).maskImage,getComputedStyle($('.codex-limit-ring'),'::after').maskImage].join(' '));
@@ -91,7 +102,7 @@ app.whenReady().then(async()=>{
     $('.providers button').click();
     if(set.model!=='gpt-6-luna'||!$('#account-avatar img')||!$('#usgb').textContent.includes('20 %')) throw Error('GPT restore');
     $('.providers button:nth-child(2)').click();
-    await Promise.resolve();
+    await new Promise(resolve => setTimeout(resolve, 0));
     if(!providerExpress() || selectedEffort().id!=='high' || $('#provider-free').textContent!=='75 %'||!$('#login').hidden) throw Error('Claude restore');
     const menu = $('.effort-menu');
     const providerButtons = [...$('.providers').children];

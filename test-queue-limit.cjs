@@ -9,7 +9,7 @@ const calls = [];
 const target = { msgs: [] };
 const context = {
   usage: { ok: true, primary: { used_percent: 5 } }, busy: false, chat: null,
-  CLAUDE: 'claude', setBusy: noop, saveChats: noop, drawQueue: noop,
+  externalModel: () => false, setBusy: noop, saveChats: noop, drawQueue: noop,
   updateSendButton: noop, bubbleFor: () => ({}), cur: null,
   runQueued(job) {
     calls.push(job.user.t);
